@@ -286,6 +286,27 @@ khoản vay`);
     await T(() => { scrollTo(0, 0); document.body.classList.remove("nav-hide"); }); await pg.waitForTimeout(300); await tab("Chat"); await tab("Tài sản"); await pg.locator("#loanSeg button").filter({ hasText:"Đi vay" }).click(); await pg.waitForTimeout(300);
     ok("rời tab rồi quay lại: nhóm vay thu gọn, không tự bung", !(await pg.locator("details.lgrp-bank").evaluate(e => e.open)));
 
+    /* v249: lịch sử khoản vay có cả lần trả lãi (nút Ghi lãi đã trả có lid; thông báo "thu nợ lãi LD…" khớp theo mã LD) */
+    await T(() => { const S = __T.state, ym = __T.todayKey().slice(0, 7);
+      S.loans.push({ id:"t249", type:"borrow", who:"LD2499902490", amt:50000000, date:"2026-01-05", rate:6, payments:[{ id:"t249p", amt:2000000, date:ym + "-02", t:1 }], draws:[], prepaid:0, t:1 });
+      (S.days[ym + "-02"] = S.days[ym + "-02"] || []).push({ id:"t249a", amt:250000, cat:"laivay", fx:1, note:"Lãi vay LD2499902490", t:1, lid:"t249", lai:1 });
+      (S.days[ym + "-03"] = S.days[ym + "-03"] || []).push({ id:"t249b", amt:180000, cat:"laivay", fx:1, note:"Lãi vay LD2499902490", t:2 });
+      __T.persist(); });
+    await pg.reload(); await pg.waitForTimeout(1800);
+    await tab("Tài sản"); await pg.locator("#loanSeg button").filter({ hasText:"Đi vay" }).click(); await pg.waitForTimeout(300);
+    await T(() => { const d = document.querySelector("details.lgrp-bank"); if(d) d.open = true; }); await pg.waitForTimeout(200);
+    await pg.locator("details.lgrp-bank .loan").filter({ hasText:"LD2499902490" }).click(); await pg.waitForTimeout(400);
+    const h249 = await T(() => [...document.querySelectorAll("#loanDetail .rec")].map(r => r.innerText.replace(/\s+/g, " ")));
+    ok("lịch sử khoản vay: có 2 lần trả lãi, 1 lần trả gốc, khoản ban đầu", h249.length === 4 && h249.filter(t => /lãi/.test(t)).length === 2 && h249.some(t => /2\.000\.000.*gốc/.test(t)), JSON.stringify(h249));
+    ok("lịch sử khoản vay: Đã trả lãi cộng cả lãi ghi từ thông báo", /Đã trả lãi\s*430\.000/.test(await pg.locator("#loanDetail .lai-box").innerText()));
+    await pg.locator("#loanDetail .rec").filter({ hasText:"180.000" }).locator(".rb-edit").click(); await pg.waitForTimeout(300);
+    await pg.locator(".eAmt").fill("200000"); await pg.locator(".eSave").click(); await pg.waitForTimeout(400);
+    ok("sửa lần trả lãi trong lịch sử: đổi đúng khoản chi", await T(() => { for(const k in __T.state.days) for(const x of __T.state.days[k]) if(x.id === "t249b") return x.amt; }) === 200000);
+    const del = pg.locator("#loanDetail .rec").filter({ hasText:"250.000" }).locator(".rb-del");
+    await del.click(); await del.click(); await pg.waitForTimeout(400);
+    ok("xoá lần trả lãi trong lịch sử: khoản chi biến mất khỏi sổ", await T(() => { for(const k in __T.state.days) if(__T.state.days[k].some(x => x.id === "t249a")) return false; return true; }));
+    await T(() => { const S = __T.state; S.loans = S.loans.filter(x => x.id !== "t249"); for(const k in S.days) S.days[k] = S.days[k].filter(x => x.id !== "t249b"); __T.persist(); });
+
     ok("không có lỗi JavaScript", !errs.length, errs.slice(0, 5).join("\n   "));
   }catch(e){
     ok("chạy hết các bước", false, e && e.stack ? e.stack.split("\n").slice(0, 3).join("\n   ") : String(e));

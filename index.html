@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v248";
+  var K = "ngay50k:errlog", VER = "v249";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -1161,6 +1161,7 @@ body.searching header{display:none}
 
 .rec.draw .num{color:var(--over)}
 .loan .rec.draw .num, .rec.draw .rd .num{display:flex; align-items:baseline; gap:8px}
+.rec .rd .num{display:flex; align-items:baseline; gap:8px}   /* v249: nhãn gốc / lãi cạnh số tiền */
 .rtag{font-size:.64rem; font-weight:700; letter-spacing:.02em; text-transform:lowercase;
   color:var(--muted); background:var(--line); border-radius:999px; padding:2px 7px}
 .pay-form.draw .primary{background:linear-gradient(180deg,#F0A33C,#B45309); box-shadow:0 6px 16px rgba(180,83,9,.24)}
@@ -3328,7 +3329,7 @@ li.txg > details.txd > ul{margin:0 !important}
         <div><dt>Dữ liệu của bạn</dt><dd class="num" id="storData">–</dd></div>
         <div><dt>Bản lưu để mở offline</dt><dd class="num" id="storCache">–</dd></div>
       </dl>
-      <p class="sync" id="appVersion">Phiên bản v248</p>
+      <p class="sync" id="appVersion">Phiên bản v249</p>
       <p class="sync" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
 
       <h4 class="sub">Nhật ký lỗi</h4>
@@ -5841,11 +5842,20 @@ function startNgay50k(){
      hoặc khoản chi nhóm Lãi vay (đi vay) mang lid = mã khoản vay, ghi bằng nút "Ghi lãi đã thu / đã trả" ở chi tiết khoản vay. */
   const laiBasis = l => l.type === "borrow" && (Number(l.per) > 0 || hasGrace(l)) && Number(l.day) > 0 ? 360 : 365;
   const dayNo = k => Math.round(new Date(k + "T12:00:00").getTime() / 86400000);
-  function laiGot(l){
-    let a = 0; const bag = l.type === "lend" ? state.income : state.days;
-    for(const k in bag) (bag[k] || []).forEach(x => { if(x && x.lid === l.id) a += Number(x.amt) || 0; });
-    return a;
+  /* v249: các lần đã trả / đã thu lãi của một khoản vay, để hiện trong Lịch sử và cộng vào "Đã trả lãi".
+     Gồm khoản mang lid = mã khoản vay (nút "Ghi lãi đã …"); khoản đi vay có mã LD thì thêm khoản chi nhóm Lãi vay
+     chưa có lid mà ghi chú có mã đó (ghi từ thông báo "thu nợ lãi LD…"). Trả về [{ k:ngày, x:bản ghi, bag }]. */
+  const laiCode = l => l.type === "borrow" ? (((String(l.who || "") + " " + String(l.note || "")).match(/LD\d{8,12}/i) || [""])[0]).toUpperCase() : "";
+  function laiRecs(l){
+    const out = [], bag = l.type === "lend" ? state.income : state.days, code = laiCode(l);
+    for(const k in bag) (bag[k] || []).forEach(x => {
+      if(!x) return;
+      if(x.lid === l.id || (code && !x.lid && x.cat === "laivay" && String(x.note || "").toUpperCase().includes(code))) out.push({ k, x, bag });
+    });
+    return out;
   }
+  function laiDrop(o){ const a = o.bag[o.k]; if(!a) return; o.bag[o.k] = a.filter(y => y !== o.x); if(!o.bag[o.k].length) delete o.bag[o.k]; }
+  function laiGot(l){ return laiRecs(l).reduce((a, r) => a + (Number(r.x.amt) || 0), 0); }
   function loanInterest(l, to){
     const r = Number(l && l.rate);
     if(!(r > 0) || !l.date || l.card) return null;
@@ -6203,6 +6213,10 @@ function startNgay50k(){
     if(l.prepaid) recs.push({ id:"__prepaid", amt:l.prepaid, kind:"pay", date:l.date, note: l.prepaid < 0 ? "Điều chỉnh" : "Đã " + v + " (nhập tay)" });
     (l.draws||[]).forEach(d => recs.push(Object.assign({ kind:"draw" }, d)));
     (l.payments||[]).forEach(p => recs.push(Object.assign({ kind:"pay" }, p)));
+    /* v249: lần trả / thu lãi (khoản chi Lãi vay hoặc khoản thu gắn với khoản vay), sửa / xoá ngay ở đây */
+    const autoNote = ["Lãi " + (l.type === "lend" ? "cho vay " : "vay ") + l.who, laiCode(l) ? "Lãi vay " + laiCode(l) : ""];
+    laiRecs(l).forEach(o => recs.push({ id:"__lai" + o.x.id, kind:"lai", amt:+o.x.amt || 0, date:o.k, note:autoNote.includes(o.x.note) ? "" : (o.x.note || ""), lai:o }));
+    const hasLai = recs.some(r => r.kind === "lai");
     if(l.card) (instAlloc().hist[l.id] || []).forEach(h => recs.push({ id:"__ip" + h.id, kind:"pay", amt:h.amt, date:h.date, inst:true, note:"trừ khi trả thẻ " + (cardName(h.cardId) || "") }));   /* v220: tính từ các lần trả thẻ, không sửa ở đây */
     recs.sort((a,b)=> (b.date||"").localeCompare(a.date||"") || (a.id==="__origin" ? 1 : b.id==="__origin" ? -1 : 0));
 
@@ -6212,6 +6226,7 @@ function startNgay50k(){
       const clr = el("button","mini danger","Xoá hết lịch sử");
       clr.onclick = (e) => {
         if(!armed(e.currentTarget)) return;
+        laiRecs(l).forEach(o => laiDrop(o));   /* v249: cả các lần trả / thu lãi */
         l.payments = []; l.prepaid = 0; l.draws = []; editRecId = null; persist(); renderAll(); flash("detailMsg", "✓ Đã xoá hết lịch sử, giữ lại khoản ban đầu");
       };
       hh.appendChild(clr);
@@ -6227,7 +6242,7 @@ function startNgay50k(){
             <div class="field" style="margin-top:0"><label><span>Ngày</span></label><input class="inp eDate" type="date"></div>
           </div>
           <div class="field"><label><span>Ghi chú</span></label><textarea class="inp note-ta eNote" rows="2" maxlength="300"></textarea></div>
-          ` + (r.id === "__origin" || r.id === "__prepaid" ? "" : nwRowHtml(l, r.kind === "draw" ? "draw" : "pay", "eNw")) + `
+          ` + (r.id === "__origin" || r.id === "__prepaid" || r.kind === "lai" ? "" : nwRowHtml(l, r.kind === "draw" ? "draw" : "pay", "eNw")) + `
           <div class="acts"><button class="mini main eSave">Lưu</button><button class="mini eCancel">Huỷ</button></div>`;
         const ea = f.querySelector(".eAmt"), ed = f.querySelector(".eDate"), en = f.querySelector(".eNote");
         ea.value = money(Math.abs(r.amt)); ed.value = r.date || todayKey(); en.value = (r.id==="__prepaid" || r.id==="__origin") ? "" : (r.note||"");
@@ -6240,7 +6255,12 @@ function startNgay50k(){
         f.querySelector(".eCancel").onclick = () => { editRecId = null; renderLoanDetail(); };
         f.querySelector(".eSave").onclick = () => {
           const x = parseInt(digits(ea.value),10)||0; if(!x){ ea.classList.add("missing"); return; }
-          if(r.kind === "draw"){
+          if(r.kind === "lai"){   /* v249: sửa khoản lãi; đổi ngày thì chuyển sang ngày mới trong sổ */
+            const o = r.lai, nk = /^\d{4}-\d{2}-\d{2}$/.test(ed.value) ? ed.value : o.k, nt = en.value.trim();
+            o.x.amt = x; o.x.note = nt || o.x.note || autoNote[0];
+            if(nk !== o.k){ laiDrop(o); o.x.t = nk === todayKey() ? Date.now() : new Date(nk + "T12:00:00").getTime(); (o.bag[nk] = o.bag[nk] || []).push(o.x); }
+          }
+          else if(r.kind === "draw"){
             const others = totalOf(l) - r.amt;
             if(others + x < paidOf(l)){ ea.classList.add("missing"); flash("detailMsg", "Tổng gốc sẽ nhỏ hơn số đã " + v + ", hãy nhập lớn hơn."); return; }
             if(r.id === "__origin"){ l.amt = x; l.date = ed.value || l.date; }
@@ -6256,10 +6276,12 @@ function startNgay50k(){
         ul.appendChild(f);
         return;
       }
-      const row = el("div","rec" + (r.kind === "draw" ? " draw" : ""));
+      const row = el("div","rec" + (r.kind === "draw" ? " draw" : r.kind === "lai" ? " lai" : ""));
       const rd = el("div","rd");
       const amtLine = el("div","num", (r.kind === "draw" ? "+" : r.amt<0 ? "−" : "") + fmt(Math.abs(r.amt)));
       if(r.kind === "draw") amtLine.appendChild(el("span","rtag", r.id === "__origin" ? "ban đầu" : moreWord(l)));
+      else if(r.kind === "lai") amtLine.appendChild(el("span","rtag", l.type === "lend" ? "lãi đã thu" : "lãi"));
+      else if(hasLai) amtLine.appendChild(el("span","rtag", "gốc"));   /* chỉ khi lịch sử có cả gốc lẫn lãi */
       rd.appendChild(amtLine);
       rd.appendChild(el("div",null, fmtDate(r.date) + (r.nw ? " · không tính vào ví" : "") + (r.note && r.id !== "__origin" ? " · " + r.note : "")));
       row.appendChild(rd);
@@ -6271,6 +6293,7 @@ function startNgay50k(){
       db_.onclick = (e) => {
         if(!armed(e.currentTarget)) return;
         if(r.id==="__prepaid") l.prepaid = 0;
+        else if(r.kind === "lai") laiDrop(r.lai);
         else if(r.kind === "draw") l.draws = (l.draws||[]).filter(y=>y.id!==r.id);
         else l.payments = l.payments.filter(y=>y.id!==r.id);
         persist(); renderAll(); flash("detailMsg", "✓ Đã xoá bản ghi");

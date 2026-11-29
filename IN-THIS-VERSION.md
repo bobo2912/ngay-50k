@@ -1,6 +1,16 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v248, ngày 27/11/2026
+**Phiên bản hiện tại:** v249, ngày 29/11/2026
+
+---
+
+## Có gì mới trong v249 (so với v248) – Lịch sử khoản vay có lần trả lãi
+
+- **Lịch sử** trong chi tiết khoản vay giờ hiện cả các lần **trả lãi** (đi vay) / **thu lãi** (cho vay), xếp chung theo ngày với các lần trả gốc. Mỗi dòng có nhãn **gốc** hoặc **lãi** (nhãn gốc chỉ hiện khi lịch sử có cả hai loại).
+- Lần trả lãi gồm: khoản ghi bằng nút **Ghi lãi đã trả / đã thu** (mang `lid`), và với khoản đi vay có mã LD: khoản chi nhóm Lãi vay ghi từ thông báo "thu nợ lãi LD…" có mã đó trong ghi chú.
+- **Đã trả lãi** / **Lãi còn phải trả** tính cả các khoản lãi ghi từ thông báo đó (trước chỉ tính khoản ghi bằng nút).
+- Sửa (số tiền, ngày, ghi chú) và xoá lần trả lãi ngay trong lịch sử; sửa / xoá ở đây là sửa / xoá đúng khoản chi (hoặc khoản thu) đó trong sổ. **Xoá hết lịch sử** cũng xoá các lần trả lãi.
+- Bài thử: thêm 4 bước trong `tests-trinh-duyet.js`.
 
 ---
 
