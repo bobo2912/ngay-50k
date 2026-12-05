@@ -1,6 +1,17 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v249, ngày 29/11/2026
+**Phiên bản hiện tại:** v250, ngày 05/12/2026
+
+---
+
+## Có gì mới trong v250 (so với v249) – Gửi ảnh "Thông tin trả góp" là tự nhập khoản trả góp thẻ
+
+- Gửi ảnh chụp màn **Thông tin trả góp** (lịch thanh toán Kỳ 1, 2, 3…, kỳ hạn, phí trả góp hàng tháng, mã khoản trả góp) vào Chat: bộ đọc chữ trên máy nhận ra và hiện thẻ **Đi vay · trả góp thẻ** điền sẵn. Bộ đọc mới: `N50KVay.parseInst` trong `doc-khoan-vay.js`, chịu được lỗi đọc chữ hay gặp ("trẻ góp", "trỏ góp", "hàng thóng") và màn hai cột bị tách.
+- **Phí trả góp tính là lãi.** Số phải trả = gốc + phí của mọi kỳ (vd 1.073.749 gốc + 6 × 12.885 phí → 1.151.058); mỗi kỳ trừ đúng số ngân hàng báo (191.843). Khoản lưu thêm `goc` (tổng gốc), `fee` (phí mỗi kỳ), `n` (số kỳ), `acct` (mã khoản trả góp); kỳ cuối = kỳ đầu + (n − 1) tháng làm hạn trả.
+- **Chọn thẻ** ngay trên thẻ xác nhận (ảnh không ghi thẻ nào): có một thẻ thì chọn luôn; nhiều thẻ thì chọn sẵn thẻ của khoản trả góp gần nhất, chưa có thì phải chọn mới Ghi được.
+- Chi tiết khoản: **Tổng phải trả**, Trong đó gốc + lãi (phí trả góp), **Kỳ tới** tách gốc + lãi, số kỳ, mã khoản trả góp.
+- Gửi lại ảnh có mã khoản đã có trong sổ: thẻ báo trùng để xem kỹ trước khi Ghi.
+- Bài thử: 7 bài trong `tests-khoan-vay.js` (gồm chữ đọc thật từ ảnh), 7 bước trong `tests-trinh-duyet.js`.
 
 ---
 

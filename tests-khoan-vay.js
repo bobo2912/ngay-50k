@@ -91,5 +91,125 @@ Ngày đáo hạn 12/10/2027`, null);
 P("thông báo chuyển khoản", `TK 1234xxx567 -500,000 VND luc 19/11/2026 10:20. SD 2,100,000 VND. ND: an trua`, null);
 P("chỉ có chữ trả nợ, không số liệu", `Trả nợ thành công`, null);
 
+/* ---- v250: màn "Thông tin trả góp" (parseInst). Chữ thật bộ đọc chữ lấy ra từ ảnh chụp, hai cột bị tách, sai dấu ---- */
+const I = (name, s, want) => chk(name, V.parseInst(s), want);
+const TG1 = `6:49
+
+< Thông tin trẻ góp
+
+0 VND/1,073,749 VND
+
+Lịch thanh toán
+Kỳ 1
+11/12/2026
+Kỳ 2
+11/01/2027
+Kỳ 3
+11/02/2027
+
+Xem tất cả v
+
+Thông tin chỉ tiết
+Kỳ hạn tra góp
+
+Lãi suất
+
+Phí tra góp hang thang
+
+Ma khoản trad góp
+Ngày đăng ky
+Ngày bắt đầu
+
+Ngày kết thúc
+
+191,843 VND
+
+191,843 VND
+
+191,843 VND
+
+6 tháng
+0%
+
+12,885 VND
+
+403232980
+05/12/2026
+11/12/2026
+
+25/05/2027`;
+const TG2 = `6:49
+
+< Thông tin trẻ góp
+
+0 VND/1,073,749 VND
+
+Lịch thanh toán
+Kỳ 1
+11/12/2026
+Kỳ 2
+11/01/2027
+Kỳ 3
+11/02/2027
+
+Xem tất cả v
+
+Thông tin chỉ tiết
+Kỳ hạn trẻ góp
+
+Lãi suất
+
+Phí trả góp hàng thóng
+
+Mã khoản trỏ góp
+Ngày đăng ký
+Ngày bắt đầu
+
+Ngày kết thúc
+
+191,843 VND
+
+191,843 VND
+
+191,843 VND
+
+6 tháng
+0%
+
+12,885 VND
+
+403232980
+05/12/2026
+11/12/2026
+
+25/05/2027`;
+const TGW = { goc:1073749, n:6, ky:191843, fee:12885, kyGoc:178958, start:"2026-12-11", reg:"2026-12-05", end:"2027-05-25", acct:"403232980", paid:0 };
+I("trả góp, vie+eng", TG1, TGW);
+I("trả góp, chỉ vie (trẻ góp / trỏ góp / hàng thóng)", TG2, TGW);
+P("màn trả góp không bị đọc thành khoản vay", TG1, null);
+I("trả góp cùng dòng", `Chi tiết trả góp
+Số tiền trả góp: 12.000.000đ
+Kỳ hạn: 12 tháng
+Số tiền mỗi kỳ: 1.050.000đ
+Phí trả góp hàng tháng: 50.000đ
+Ngày bắt đầu: 20/01/2027
+Mã khoản trả góp: TG88123456`, { goc:12000000, n:12, ky:1050000, fee:50000, kyGoc:1000000, start:"2027-01-20", acct:"TG88123456" });
+I("trả góp đã trả 2 kỳ, không phí", `Thông tin trả góp
+600,000 VND/1,800,000 VND
+Lịch thanh toán
+Kỳ 3 300,000 VND
+15/03/2027
+Kỳ hạn trả góp 6 tháng
+Lãi suất 0%`, { goc:1800000, paid:600000, n:6, ky:300000, fee:0, kyGoc:300000 });
+I("sổ tiết kiệm không phải trả góp", `Tiền gửi số tích lũy
+217,996 VND
+Kỳ hạn & lãi suất 12 tháng - 4.75%/năm
+Ngày đáo hạn 12/10/2027`, null);
+I("sao kê thẻ", `Thẻ tín dụng Visa
+Dư nợ hiện tại 5,200,000 VND
+Thanh toán tối thiểu 260,000 VND
+Ngày đến hạn 25/11/2026`, null);
+I("câu chat có chữ trả góp", `trả góp điện thoại 1tr5 tháng này`, null);
+
 console.log(fail ? "✗ " + fail + " lỗi / " + n + " bài thử" : "✓ " + n + " bài thử");
 process.exitCode = fail ? 1 : 0;

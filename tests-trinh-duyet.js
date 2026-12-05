@@ -307,6 +307,110 @@ khoản vay`);
     ok("xoá lần trả lãi trong lịch sử: khoản chi biến mất khỏi sổ", await T(() => { for(const k in __T.state.days) if(__T.state.days[k].some(x => x.id === "t249a")) return false; return true; }));
     await T(() => { const S = __T.state; S.loans = S.loans.filter(x => x.id !== "t249"); for(const k in S.days) S.days[k] = S.days[k].filter(x => x.id !== "t249b"); __T.persist(); });
 
+    /* v250: ảnh "Thông tin trả góp" → thẻ trả góp thẻ (chữ thật bộ đọc chữ lấy ra từ ảnh), chọn thẻ, phí tính là lãi */
+    await tab("Chat");
+    await T(() => { const S = __T.state; if(!(S.cards || []).length) S.cards = [{ id:"t250c", name:"Visa 250", last4:"2500" }]; S.cards.push({ id:"t250d", name:"Thẻ thứ hai" }); S.loans = S.loans.filter(l => !l.card); __T.persist(); });
+    ok("ảnh trả góp: bộ đọc nhận ra màn trả góp", await T(t => __T.instOcr(t, ""), `6:49
+
+< Thông tin trẻ góp
+
+0 VND/1,073,749 VND
+
+Lịch thanh toán
+Kỳ 1
+11/12/2026
+Kỳ 2
+11/01/2027
+Kỳ 3
+11/02/2027
+
+Xem tất cả v
+
+Thông tin chỉ tiết
+Kỳ hạn tra góp
+
+Lãi suất
+
+Phí tra góp hang thang
+
+Ma khoản trad góp
+Ngày đăng ky
+Ngày bắt đầu
+
+Ngày kết thúc
+
+191,843 VND
+
+191,843 VND
+
+191,843 VND
+
+6 tháng
+0%
+
+12,885 VND
+
+403232980
+05/12/2026
+11/12/2026
+
+25/05/2027`));
+    await pg.waitForTimeout(400);
+    ok("ảnh trả góp: thẻ xác nhận hiện gốc, số kỳ, phí là lãi", /Gốc 1\.073\.749.*lãi.*= 1\.151\.058/s.test(await lastCard().innerText()) && /6 kỳ × 191\.843/.test(await lastCard().innerText()));
+    ok("ảnh trả góp: nhiều thẻ, chưa chọn thẻ thì chưa Ghi", !(await lastCard().locator(".ok").isEnabled()) || /Chọn thẻ/.test(await lastCard().innerText()));
+    const c250 = await T(() => __T.state.cards[0].id);
+    await lastCard().locator(".pic").selectOption(c250); await pg.waitForTimeout(200);
+    ok("ảnh trả góp: chọn thẻ xong thì Ghi được", await ghi());
+    const l250 = await T(() => __T.state.loans.find(l => l.acct === "403232980"));
+    ok("ảnh trả góp: lưu thành khoản trả góp thẻ đúng số", !!l250 && l250.card === c250 && l250.amt === 1151058 && l250.per === 191843 && l250.fee === 12885 && l250.goc === 1073749 && l250.n === 6 && l250.from === "2026-12-11" && l250.due === "2027-05-11", JSON.stringify(l250));
+    ok("ảnh trả góp: kỳ tới tách gốc + lãi", await T(() => { const n = __T.nextDue(__T.state.loans.find(l => l.acct === "403232980")); return n && n.card && n.tot === 191843 && n.lai === 12885 && n.goc === 178958 && n.periods === 6; }));
+    ok("ảnh trả góp: gửi lại ảnh thì báo đã có mã khoản này", await T(t => __T.instOcr(t, ""), `6:49
+
+< Thông tin trẻ góp
+
+0 VND/1,073,749 VND
+
+Lịch thanh toán
+Kỳ 1
+11/12/2026
+Kỳ 2
+11/01/2027
+Kỳ 3
+11/02/2027
+
+Xem tất cả v
+
+Thông tin chỉ tiết
+Kỳ hạn tra góp
+
+Lãi suất
+
+Phí tra góp hang thang
+
+Ma khoản trad góp
+Ngày đăng ky
+Ngày bắt đầu
+
+Ngày kết thúc
+
+191,843 VND
+
+191,843 VND
+
+191,843 VND
+
+6 tháng
+0%
+
+12,885 VND
+
+403232980
+05/12/2026
+11/12/2026
+
+25/05/2027`) && /đã có trong sổ/.test(await pg.locator(".msg.bot").last().innerText()));
+    await T(() => { const S = __T.state; S.loans = S.loans.filter(l => l.acct !== "403232980"); S.cards = S.cards.filter(c => c.id !== "t250d" && c.id !== "t250c"); __T.persist(); });
+
     ok("không có lỗi JavaScript", !errs.length, errs.slice(0, 5).join("\n   "));
   }catch(e){
     ok("chạy hết các bước", false, e && e.stack ? e.stack.split("\n").slice(0, 3).join("\n   ") : String(e));

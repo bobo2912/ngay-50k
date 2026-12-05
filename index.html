@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v249";
+  var K = "ngay50k:errlog", VER = "v250";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -3329,7 +3329,7 @@ li.txg > details.txd > ul{margin:0 !important}
         <div><dt>Dữ liệu của bạn</dt><dd class="num" id="storData">–</dd></div>
         <div><dt>Bản lưu để mở offline</dt><dd class="num" id="storCache">–</dd></div>
       </dl>
-      <p class="sync" id="appVersion">Phiên bản v249</p>
+      <p class="sync" id="appVersion">Phiên bản v250</p>
       <p class="sync" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
 
       <h4 class="sub">Nhật ký lỗi</h4>
@@ -3886,15 +3886,15 @@ li.txg > details.txd > ul{margin:0 !important}
 <input type="file" id="phFile" accept="image/*" hidden>
 <div class="ph-view" id="phView" role="dialog" aria-modal="true" aria-label="Ảnh hoá đơn" hidden><img id="phImg" alt="Ảnh hoá đơn"><div class="ph-bar"><button type="button" id="phDel">Bỏ ảnh này</button><button type="button" id="phClose">Đóng</button></div></div>
 <div class="update-bar notif-bar" id="notifBar" role="status" hidden><p>📋 Vừa có thông báo ngân hàng?</p><button id="notifGo" type="button">Ghi</button><button id="notifGo2" type="button" hidden>Chọn tệp</button><button class="nx" id="notifX" type="button" aria-label="Ẩn">✕</button></div>
-<script src="parse-vi.js?v=235"></script>
-<script src="thu-vien-cau.js?v=235"></script>
-<script src="quy-tac.js?v=235"></script>
-<script src="du-lieu.js?v=235"></script>
-<script src="doc-so-tk.js?v=235"></script>
-<script src="doc-khoan-vay.js?v=235"></script>
-<script src="tich-luy.js?v=235"></script>
-<script src="native.js?v=235"></script>
-<script src="lock.js?v=235"></script>
+<script src="parse-vi.js?v=236"></script>
+<script src="thu-vien-cau.js?v=236"></script>
+<script src="quy-tac.js?v=236"></script>
+<script src="du-lieu.js?v=236"></script>
+<script src="doc-so-tk.js?v=236"></script>
+<script src="doc-khoan-vay.js?v=236"></script>
+<script src="tich-luy.js?v=236"></script>
+<script src="native.js?v=236"></script>
+<script src="lock.js?v=236"></script>
 <script>
 /* ---------- kho dữ liệu ----------
    Dữ liệu chính nằm trong IndexedDB (cơ sở dữ liệu "ngay50k", bảng "kv"), không còn chung giới hạn 5 MB của localStorage.
@@ -4394,7 +4394,8 @@ function startNgay50k(){
     clearTimeout(persist.gc); persist.gc = setTimeout(() => { try{ phGc(); }catch(e){} }, 2000);   /* v169: dọn ảnh hoá đơn của khoản đã xoá */
   }
   /* v211: lối vào cho bài thử trình duyệt (tests-trinh-duyet.js), chỉ có khi mở trang với ?test=1 */
-  if(/[?&]test=1(&|$)/.test(location.search)) window.__T = { get state(){ return state; }, set state(v){ state = v; }, balCalc:(a, w) => balCalc(a, w), todayKey:() => todayKey(), persist:() => persist(), mergeStates:(a, b) => mergeStates(a, b), loanInterest:(l, to) => loanInterest(l, to), nextDue:l => nextDue(l), perOf:l => perOf(l) };
+  if(/[?&]test=1(&|$)/.test(location.search)) window.__T = { get state(){ return state; }, set state(v){ state = v; }, balCalc:(a, w) => balCalc(a, w), todayKey:() => todayKey(), persist:() => persist(), mergeStates:(a, b) => mergeStates(a, b), loanInterest:(l, to) => loanInterest(l, to), nextDue:l => nextDue(l), perOf:l => perOf(l),
+    instOcr:(txt, cap) => { const ip = window.N50KVay.parseInst(txt); if(!ip) return false; if(!chat) chatLoad(); chat.msgs.push(instMsg(ip, cap || "")); chatSave(); renderChat(); return true; } };   /* v250 */
   /* ---------- số dư ví ----------
      Số dư = số bạn nhập ở lần đối chiếu gần nhất, rồi tính tiếp mọi khoản xảy ra SAU thời điểm đó:
      + khoản thu, − chi thường, − tiền trả thẻ, ± tiền vay/cho vay/trả nợ.
@@ -5820,7 +5821,8 @@ function startNgay50k(){
       const paidThis = gotM > 0 && gotM >= Math.min(Number(l.per), left + gotM);   /* v222: đủ kỳ tháng này mới chuyển sang tháng sau */
       const f0 = l.from ? new Date(l.from + "T00:00:00") : null;   /* chưa tới ngày bắt đầu trừ → kỳ tới là tháng của ngày đó */
       const m = f0 && f0 > now ? f0 : paidThis ? new Date(now.getFullYear(), now.getMonth() + 1, 1) : now;
-      return { card:true, goc, lai:0, tot:goc, month:pad(m.getMonth() + 1) + "/" + m.getFullYear(), periods, endM:(d => pad(d.getMonth() + 1) + "/" + d.getFullYear())(new Date(m.getFullYear(), m.getMonth() + periods - 1, 1)) };
+      const fe = Number(l.fee) > 0 ? Math.min(Number(l.fee), goc) : 0;   /* v250: phí trả góp mỗi kỳ tính là lãi */
+      return { card:true, goc:goc - fe, lai:fe, tot:goc, month:pad(m.getMonth() + 1) + "/" + m.getFullYear(), periods, endM:(d => pad(d.getMonth() + 1) + "/" + d.getFullYear())(new Date(m.getFullYear(), m.getMonth() + periods - 1, 1)) };
     }
     const D = Number(l.day) || 0; if(!D) return { goc, lai:0, tot:goc, periods };   /* (trả góp thẻ đã return ở trên) */
     /* đã trả trong tháng này (có lần trả từ ngày 1) → kỳ tới là tháng sau */
@@ -6051,13 +6053,14 @@ function startNgay50k(){
     const kv = el("div","kv");
     const add = (k, val, cls) => { kv.appendChild(el("span",null,k)); kv.appendChild(el("b",cls||"num",val)); };
     const nd = (l.draws||[]).length;
-    add("Tổng " + (l.type==="borrow" ? "đã vay" : "đã cho vay"), fmt(totalOf(l)));
+    add(l.card && Number(l.goc) > 0 && +l.goc < +l.amt && !nd ? "Tổng phải trả" : "Tổng " + (l.type==="borrow" ? "đã vay" : "đã cho vay"), fmt(totalOf(l)));   /* v250: trả góp có phí */
     if(nd) add("Trong đó", fmt(l.amt) + " ban đầu, " + fmt(drawOnly(l)) + " qua " + nd + " lần " + moreWord(l), "");
+    else if(l.card && Number(l.goc) > 0 && +l.goc < +l.amt) add("Trong đó", "gốc " + fmt(+l.goc) + " + lãi (phí trả góp) " + fmt(l.amt - l.goc), "");   /* v250 */
     add("Đã " + v, fmt(paid));
     add(l.type==="borrow" ? "Ngày vay" : "Ngày cho vay", fmtDate(l.date));
     if(l.due){ const dt = dueText(l); add("Hạn trả", fmtDate(l.due) + (done ? "" : " · " + dt.txt), dt.late && !done ? "num tag-borrow" : "num"); }
     const nx = nextDue(l);
-    if(nx && nx.card) add("Kỳ tới", fmt(nx.tot) + " · trừ khi trả thẻ tháng " + nx.month, "num");
+    if(nx && nx.card){ add("Kỳ tới", fmt(nx.tot) + " · trừ khi trả thẻ tháng " + nx.month, "num"); if(nx.lai) add("Trong đó", "gốc " + fmt(nx.goc) + " + lãi (phí) " + fmt(nx.lai), ""); }
     else if(nx){
       add("Kỳ tới" + (nx.date ? " " + fmtDate(nx.date) : ""), fmt(nx.tot) + (nx.grace ? " chỉ lãi" : nx.lai ? "" : " gốc"), "num");
       if(nx.lai && !nx.grace) add("Trong đó", "gốc " + fmt(nx.goc) + " + lãi ≈ " + fmt(nx.lai) + " (" + nx.days + " ngày, " + String(l.rate).replace(".", ",") + "%/năm)", "");
@@ -6072,7 +6075,8 @@ function startNgay50k(){
       add("Ân hạn gốc", n > 0 ? "đến hết " + g + " · còn " + n + " tháng chỉ trả lãi" : "đã hết từ " + g, "");
       if(!(Number(l.per) > 0) && perOf(l) > 0) add("Gốc mỗi kỳ sau ân hạn", "≈ " + fmt(perOf(l)) + " (chia đều tới hạn trả)", "num");
     }
-    if(l.card) add("Trả góp qua thẻ", (cardName(l.card) || "thẻ đã xoá") + (l.per ? " · " + fmt(+l.per) + "/kỳ" : "") + (l.from ? " · từ " + fmtDate(l.from) : ""), "");
+    if(l.card) add("Trả góp qua thẻ", (cardName(l.card) || "thẻ đã xoá") + (l.per ? " · " + fmt(+l.per) + "/kỳ" : "") + (l.n ? " × " + l.n + " kỳ" : "") + (l.from ? " · từ " + fmtDate(l.from) : ""), "");
+    if(l.card && l.acct) add("Mã khoản trả góp", l.acct, "");   /* v250 */
     if(l.note) add("Ghi chú", l.note, "");
     card.appendChild(kv);
     const LI = loanInterest(l), lv = l.type === "lend" ? "thu" : "trả";   /* v230: lãi theo ngày */
@@ -8441,7 +8445,8 @@ function startNgay50k(){
     if(it.ask === "tra") return "Chọn tiền vào hay tiền ra ở trên";
     if(it.ask) return "Chọn một cách hiểu ở trên";                     /* v200: thẻ đang hỏi lại */
     if((it.kind === "repay" || it.kind === "collect") && !it.loanId) return it.kind === "collect" ? "Chọn khoản cho vay được trả" : "Chọn khoản vay để trả";
-    if((it.kind === "lend" || it.kind === "borrow") && !it.loanId && !String(it.who || "").trim()) return "Ghi tên người";
+    if((it.kind === "lend" || it.kind === "borrow") && !it.loanId && !String(it.who || "").trim()) return it.inst ? "Ghi tên khoản trả góp" : "Ghi tên người";
+    if(it.kind === "borrow" && it.inst && !it.loanId && !(it.inst.card && cardOf(it.inst.card))) return (state.cards || []).length ? "Chọn thẻ trả góp" : "Chưa có thẻ nào, thêm thẻ ở tab Ví → Thêm ví → Thẻ tín dụng";   /* v250 */
     if((it.kind === "lend" || it.kind === "borrow") && !it.loanId && it.rateTxt != null && String(it.rateTxt).trim() && !(Number(it.rate) > 0 && Number(it.rate) < 100)) return "Lãi suất %/năm chưa đúng, vd 5,7";   /* v232 */
     if((it.kind === "lend" || it.kind === "borrow") && !it.loanId && it.due && it.due <= (it.date || todayKey())) return "Hạn trả phải sau ngày vay";
     if(it.kind === "card" && !(state.cards || []).length) return "Chưa có thẻ nào, thêm thẻ ở tab Ví → Thêm ví → Thẻ tín dụng";
@@ -8475,6 +8480,16 @@ function startNgay50k(){
         const nl = Object.assign({ id, type:it.kind, who:String(it.who).trim(), amt:it.amt, date:k, due:/^\d{4}-\d{2}-\d{2}$/.test(it.due || "") && it.due > k ? it.due : "", note:String(it.lnote || "").trim().slice(0, 500), payments:[], draws:[], prepaid:Math.max(0, Math.min(it.amt, Math.round(Number(it.paid) || 0))), t }, lw && lw !== MAIN_W ? { w:lw } : {});
         if(Number(it.rate) > 0 && Number(it.rate) < 100) nl.rate = Math.round(Number(it.rate) * 100) / 100;
         if(it.acct) nl.acct = String(it.acct).slice(0, 24);
+        /* v250: trả góp thẻ đọc từ ảnh: per = số mỗi kỳ (gốc + phí), fee = phí mỗi kỳ (tính là lãi), goc = tổng gốc, n = số kỳ.
+           amt = tổng phải trả (gốc + phí của mọi kỳ) nên mỗi lần trả thẻ trừ đúng một kỳ như ngân hàng báo */
+        const s0 = it.inst;
+        if(s0 && s0.card && Number(s0.per) > 0){
+          delete nl.w; delete nl.rate; nl.card = s0.card; nl.per = Math.round(+s0.per); nl.from = /^\d{4}-\d{2}-\d{2}$/.test(s0.from || "") ? s0.from : k;
+          if(Number(s0.fee) > 0) nl.fee = Math.round(+s0.fee);
+          if(Number(s0.goc) > 0 && +s0.goc < nl.amt) nl.goc = Math.round(+s0.goc);
+          if(Number(s0.n) > 0) nl.n = Math.round(+s0.n);
+          const ek = instEnd(nl.from, nl.n || 1); if(ek > k) nl.due = ek;
+        }
         state.loans.push(nl); ref.sub = "loan";
       }
     }
@@ -8596,7 +8611,17 @@ function startNgay50k(){
       html += '<div class="paskd">' + lg.map((g, i) => '<p>' + (g.auto ? "↺ Theo lần trước: " : "✓ ") + esc(window.N50KLib.hoiLaiNhan(g, cx)) + (i === lg.length - 1 ? ' <button type="button" data-reask>Chọn lại</button>' : "") + "</p>").join("") + "</div>";
     }
     if(it.kind === "out" || it.kind === "card" || it.kind === "in") html += '<div class="prow"><input class="pn" placeholder="Nội dung" aria-label="Nội dung" value="' + esc(it.note) + '"></div>';
-    if(it.kind === "lend" || it.kind === "borrow"){
+    if(it.kind === "borrow" && it.inst && !it.loanId){
+      /* v250: khoản trả góp thẻ đọc từ ảnh: chọn thẻ, xem lịch kỳ; phí trả góp tính là lãi */
+      const s0 = it.inst, lai = (Number(it.amt) || 0) - (Number(s0.goc) || 0), cs = state.cards || [];
+      html += '<div class="prow"><input class="pw" placeholder="Tên khoản trả góp" aria-label="Tên khoản" value="' + esc(it.who) + '"></div>';
+      html += '<div class="prow"><select class="pic" aria-label="Trả góp qua thẻ">' + optionList([["", cs.length ? "— trả góp qua thẻ nào? —" : "— chưa có thẻ —"]].concat(cs.map(c => [c.id, c.name])), s0.card || "") + "</select></div>";
+      const end = instEnd(s0.from || todayKey(), s0.n);
+      html += '<p class="pinfo">' + s0.n + " kỳ × " + fmt(s0.per) + " · kỳ đầu " + fmtDate(s0.from) + " · kỳ cuối " + fmtDate(end)
+        + "<br>Gốc " + fmt(s0.goc) + (lai > 0 ? " + lãi (phí trả góp " + fmt(s0.fee) + "/kỳ) " + fmt(lai) : "") + " = " + fmt(it.amt)
+        + (Number(it.paid) > 0 ? "<br>Đã trả " + fmt(it.paid) : "") + "</p>";
+    }
+    else if(it.kind === "lend" || it.kind === "borrow"){
       const l = loansFor(it.kind);
       html += '<div class="prow"><select class="pl" aria-label="Khoản vay">' + optionList([["", "＋ Khoản mới"]].concat(l.map(x => [x.id, x.who + " · còn " + fmt(leftOf(x))])), it.loanId || "") + "</select></div>";
       if(!it.loanId){
@@ -8677,6 +8702,7 @@ function startNgay50k(){
     if(q(".pl")) q(".pl").onchange = e => { it.loanId = e.target.value || null; if(it.loanId){ const l = getLoan(it.loanId); if(l) it.who = l.who; } chatSave(); renderChat(true); };
     if(q(".ptb")) q(".ptb").onclick = () => openTagSheet(it.cat || "khac", id => { it.cat = id; chatSave(); renderChat(true); });
     else if(q(".pt")) q(".pt").onchange = e => { it.cat = e.target.value; chatSave(); };
+    if(q(".pic")) q(".pic").onchange = e => { it.inst.card = e.target.value || ""; chatSave(); check(); };   /* v250 */
     if(q(".pc")) q(".pc").onchange = e => { it.cardId = e.target.value || null; chatSave(); if(it.kind === "cardpay") renderChat(true); };
     if(q(".pinst")) q(".pinst").onchange = e => { const v = e.target.value; it.inst = v === "a" ? null : v === "0" ? 0 : Math.min(it.amt || 0, (instGap(it.cardId, it.date || todayKey(), null) || {}).need || it.amt || 0) || it.amt; chatSave(); renderChat(true); };
     if(q(".pinsta")) q(".pinsta").oninput = e => { const v = parseInt(digits(e.target.value), 10) || 0; e.target.value = v ? v.toLocaleString("vi-VN") : ""; it.inst = v > 0 ? v : null; chatSave(); };
@@ -9718,13 +9744,16 @@ function startNgay50k(){
     return n ? " <i>Có " + (n === items.length && n > 1 ? "cả " : "") + n + " khoản trùng số tiền với khoản đã ghi cùng ngày, xem kỹ trước khi bấm Ghi nhé.</i>" : "";
   }
   async function imgLocal(files, onMsg){
-    const raw = [], deps = [], loans = [];
+    const raw = [], deps = [], loans = [], insts = [];
     for(let k = 0; k < files.length; k++){
       const f = files[k], tag = files.length > 1 ? " (ảnh " + (k + 1) + "/" + files.length + ")" : "";
       if(onMsg) onMsg("Đang mở bộ đọc chữ trên máy" + tag + "…");
       const txt = await ocrImage(f, pr => onMsg && onMsg("Đang đọc ảnh" + tag + "… " + Math.round(pr * 100) + "%"), m => onMsg && onMsg(m.replace(/…$/, "") + tag + "…"));
       /* v208: ảnh chụp màn hình sổ tiết kiệm / chứng chỉ tiền gửi → thẻ tạo sổ, không đọc như thông báo giao dịch */
       let dp = null; try{ dp = window.N50KSoTK ? N50KSoTK.parse(txt) : null; }catch(e){}
+      /* v250: ảnh "Thông tin trả góp" (lịch kỳ, phí trả góp hàng tháng) → thẻ trả góp thẻ điền sẵn */
+      let ip = null; try{ ip = window.N50KVay && N50KVay.parseInst ? N50KVay.parseInst(txt) : null; }catch(e){}
+      if(ip){ insts.push(ip); continue; }
       /* v232: ảnh chụp màn hình khoản vay / thấu chi → thẻ Đi vay điền sẵn (số tiền, ngày vay, hạn trả, lãi suất…) */
       let lp = null; try{ lp = window.N50KVay ? N50KVay.parse(txt) : null; }catch(e){}
       if(lp && (!dp || lp.amtFrom === "used" || lp.product === "Thấu chi")){ loans.push(lp); continue; }
@@ -9736,7 +9765,7 @@ function startNgay50k(){
         raw.push({ kind: c ? "card" : "out", amt:p.amt, note:p.where || "", date:p.day, time:pad(p.hm) + ":" + pad(p.mi), cardId: c ? c.id : null });
       });
     }
-    const r = aiClean({ items:raw, reply:"" }); r.deps = deps; r.loans = loans; return r;
+    const r = aiClean({ items:raw, reply:"" }); r.deps = deps; r.loans = loans; r.insts = insts; return r;
   }
   /* v232: khoản vay đọc từ ảnh → thẻ Đi vay. Chữ gõ kèm ảnh ("vay 20tr lãi 5,7%") được ưu tiên hơn số đọc từ ảnh. */
   function loanFromImg(lp, cap){
@@ -9754,6 +9783,38 @@ function startNgay50k(){
     const dup = it.acct ? state.loans.find(l => l.acct === it.acct) : null;
     if(dup){ it.loanDup = dup.id; it.dupWho = dup.who; }
     return it;
+  }
+  /* v250: khoản trả góp thẻ đọc từ ảnh. Phí trả góp mỗi kỳ tính là lãi: số phải trả = gốc + phí của mọi kỳ,
+     mỗi kỳ trừ đúng số ngân hàng báo (gốc + phí). Thẻ: ảnh không ghi thẻ nào → một thẻ thì chọn luôn,
+     nhiều thẻ thì chọn sẵn thẻ của khoản trả góp gần nhất, chưa có thì để người dùng chọn. */
+  /* ngày kỳ cuối = ngày kỳ đầu + (số kỳ − 1) tháng (ngày 31 lùi về cuối tháng ngắn) */
+  function instEnd(from, n){ try{ return window.N50KVay._addMonths(from, Math.max(0, (Number(n) || 1) - 1)); }catch(e){ return from; } }
+  function instFromImg(ip, cap){
+    const tk = todayKey(), n = ip.n, ky = ip.ky, fee = ip.fee || 0;
+    const tot = ky * n, paid = Math.max(0, Math.min(tot, Math.round((ip.paid || 0) * (ky / Math.max(1, ip.kyGoc || ky)))));
+    const date = ip.reg && ip.reg <= tk ? ip.reg : ip.start && ip.start <= tk ? ip.start : tk;
+    const from = ip.start || date, cs = state.cards || [];
+    let card = cs.length === 1 ? cs[0].id : "";
+    if(!card){ const last = state.loans.filter(l => l.card && cs.some(c => c.id === l.card)).sort((a, b) => (b.t || 0) - (a.t || 0))[0]; if(last) card = last.card; }
+    const who = "Trả góp" + (ip.bank ? " " + ip.bank : "") + (ip.acct ? " ·" + String(ip.acct).slice(-4) : "");
+    const it = { kind:"borrow", amt:tot, note:"", cat:"", cardId:null, loanId:null, who, whoSug:who, src:"tk", img:1,
+      date, t: date === tk ? Date.now() : new Date(date + "T09:00:00").getTime(), due:"", rate:0, lnote:"", acct:ip.acct || "", paid,
+      inst:{ card, per:ky, fee, n, goc:ip.goc || (ky - fee) * n, from, end:ip.end || "" } };
+    if(cap){ const c = String(cap).trim(); if(c && !/\d/.test(c) && c.length <= 60) it.who = c; }   /* chữ gõ kèm ảnh (không có số) → tên khoản */
+    const dup = it.acct ? state.loans.find(l => l.acct === it.acct) : null;
+    if(dup){ it.loanDup = dup.id; it.dupWho = dup.who; }
+    return it;
+  }
+  function instMsg(ip, cap){ const it = instFromImg(ip, cap); return { id:uid(), role:"bot", items:[it], intro:instImgIntro(it), introHtml:true, status:["pending"], refs:[null], t:Date.now(), src:"local" }; }
+  function instImgIntro(it){
+    const s = it.inst, lai = it.amt - s.goc;
+    let h = "Mình đọc được một <b>khoản trả góp</b> trong ảnh (bằng bộ đọc chữ trên máy): gốc <b>" + fmt(s.goc) + "</b>, " + s.n + " kỳ × " + fmt(s.per)
+      + (s.fee ? " (gốc " + fmt(s.per - s.fee) + " + phí " + fmt(s.fee) + ")" : "") + ", kỳ đầu " + fmtDate(s.from) + ".";
+    if(lai > 0) h += " Phí trả góp tính là <b>lãi</b>: tổng lãi " + fmt(lai) + ", tổng phải trả " + fmt(it.amt) + ".";
+    if(!(state.cards || []).length) h += " <i>Bạn chưa có thẻ tín dụng nào trong app, thêm thẻ ở tab Ví trước nhé.</i>";
+    else if(!s.card) h += " Ảnh không ghi trả qua thẻ nào, bạn chọn thẻ ở dưới.";
+    if(it.loanDup) h += " <i>Mã khoản này đã có trong sổ (" + esc(it.dupWho || "") + "), xem kỹ trước khi bấm Ghi.</i>";
+    return h + "\nBạn xem lại rồi bấm Ghi nhé:";
   }
   function loanImgIntro(it, lp){
     const bits = [];
@@ -9791,7 +9852,8 @@ function startNgay50k(){
     if(!r){ msgs.push({ id:uid(), role:"bot", html: err && err.message === "offline"
         ? "Lần đầu đọc ảnh cần mạng để tải bộ đọc chữ (chỉ tải một lần). Bật mạng rồi gửi lại ảnh nhé."
         : "Chưa đọc được ảnh này. Thử chụp gần phần thông báo có số tiền, hoặc chép chữ trong ảnh bằng iPhone rồi dán vào ô chat.", t:Date.now() }); }
-    else if(r.items.length || (r.deps && r.deps.length) || (r.loans && r.loans.length)){
+    else if(r.items.length || (r.deps && r.deps.length) || (r.loans && r.loans.length) || (r.insts && r.insts.length)){
+      (r.insts || []).forEach(ip => msgs.push(instMsg(ip, cap)));
       (r.deps || []).forEach(dp => msgs.push({ id:uid(), role:"bot", dep:dp, depSt:"pending", t:Date.now(), src:"local" }));
       (r.loans || []).forEach(lp => { const it = loanFromImg(lp, cap); msgs.push({ id:uid(), role:"bot", items:[it], intro:loanImgIntro(it, lp), introHtml:true, status:["pending"], refs:[null], t:Date.now(), src:"local" }); });
       if(r.items.length){

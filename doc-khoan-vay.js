@@ -203,7 +203,113 @@
     return res;
   }
 
-  const api = { parse, textInfo, _rateIn:t => rateIn(" " + fold(t) + " "), _addMonths:addMonths };
+  /* ---------- v250: màn "Thông tin trả góp" (trả góp thẻ / mua trước trả sau) ----------
+     parseInst(ocrText) → null nếu không phải, ngược lại:
+       { goc, n, ky, fee, kyGoc, start, reg, end, acct, paid, bank, rate0 }
+       goc  = tổng tiền gốc (số sau dấu "/" ở thanh tiến độ, hoặc nhãn tổng tiền / số tiền trả góp)
+       n    = số kỳ; ky = số phải trả mỗi kỳ (đã gồm phí); fee = phí (lãi) mỗi kỳ; kyGoc = ky − fee
+       start = ngày kỳ 1 (hoặc "Ngày bắt đầu"); reg = ngày đăng ký; end = ngày kết thúc; acct = mã khoản trả góp
+     Chữ OCR hay sai: "trẻ góp", "trả góp" → tre/tra/trad/tro gop; "hàng tháng" → hang thong. */
+  const TG = "tr[a-z]{1,3} gop";
+  const ILABELS = [
+    ["acct",  new RegExp("ma (khoan |hop dong |giao dich )?(" + TG + "|vay)|so hop dong")],
+    ["fee",   new RegExp("phi (" + TG + "|chuyen doi|dich vu|quan ly)?\\s*(hang|moi) (th[a-z]{1,3}ng|ky)|phi (" + TG + "|chuyen doi)")],
+    ["kyAmt", /so tien (moi ky|hang thang|phai tra moi ky|tra moi thang)|tra (moi ky|hang thang)/],
+    ["term",  new RegExp("(ky han|thoi han|so ky)( " + TG + ")?")],
+    ["rate",  /lai suat/],
+    ["total", new RegExp("(tong (so )?tien|so tien|gia tri) ?(" + TG + "|goc|vay|chuyen doi|don hang|giao dich)?")],
+    ["reg",   /ngay (dang ky|giao dich|mua|tao)/],
+    ["start", /ngay bat dau|ngay (tra|thanh toan) (ky )?dau( tien)?/],
+    ["end",   /ngay ket thuc|ngay (tra|thanh toan) (ky )?cuoi/]
+  ];
+  const INEED = { acct:"acct", fee:"amt", kyAmt:"amt", term:"term", rate:"pct", total:"amt", reg:"date", start:"date", end:"date" };
+  function iLabelOf(fl){
+    if(/^ky \d{1,2}\b/.test(fl)) return null;
+    for(const [k, re] of ILABELS){ const m = fl.match(re); if(m) return { k, end:m.index + m[0].length }; }
+    return null;
+  }
+  function iType(s){
+    const fs = fold(s).trim();
+    if(/^\d{1,3}\s*(thang|th[a-z]{1,2}ng|ky)$/.test(fs)) return "term";
+    if(/^\d{1,2}([.,]\d{1,3})?\s*%/.test(fs)) return "pct";
+    return valType(s);
+  }
+  function iVal(k, s){
+    const fs = fold(s);
+    if(k === "term"){ const m = fs.match(/(\d{1,3})\s*(thang|th[a-z]{1,2}ng|ky)/); return m ? +m[1] : null; }
+    if(k === "rate"){ const m = fs.match(/(\d{1,2}(?:[.,]\d{1,3})?)\s*%/); return m ? parseFloat(m[1].replace(",", ".")) : null; }
+    if(k === "reg" || k === "start" || k === "end") return dateIn(fs);
+    if(k === "acct"){ const m = s.replace(/[\s.\-]/g, "").match(/[A-Za-z0-9]{6,24}/); return m && /\d{6}/.test(m[0]) ? m[0] : null; }
+    return amountIn(s);
+  }
+  function parseInst(text){
+    const lines = String(text || "").split(/\r?\n/).map(s => s.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const F = lines.map(l => fold(l)), all = F.join("\n");
+    const tg = new RegExp("\\b" + TG + "\\b").test(all);
+    const sched = /lich (thanh toan|tra)|\bky 1\b/.test(all), fee0 = /phi [a-z ]{0,20}(hang|moi) (th[a-z]{1,3}ng|ky)/.test(all);
+    if(!(tg && (sched || fee0 || /ky han/.test(all)))) return null;
+    if(/tien gui|tiet kiem/.test(all) && !sched) return null;
+    const res = { goc:0, n:0, ky:0, fee:0, kyGoc:0, start:"", reg:"", end:"", acct:"", paid:0, bank:bankIn(all), rate0:false };
+    const got = {};
+    const put = (k, v) => { if(v != null && got[k] == null) got[k] = v; };
+    /* thanh tiến độ "0 VND/1,073,749 VND" → đã trả / tổng gốc */
+    F.forEach((fl, i) => {
+      const m = lines[i].match(/(\d[\d.,]*)\s*(?:vnd|vnđ|đ|d)?\s*\/\s*(\d{1,3}(?:[.,]\d{3})+)\s*(?:vnd|vnđ|đ|d)?/i);
+      if(m && got.total == null){ const a = money(m[1]), b = money(m[2]); if(b > 0 && a != null && a <= b){ got.total = b; res.paid = a; } }
+    });
+    /* lịch: "Kỳ 1" rồi ngày (cùng dòng hoặc dòng dưới); số tiền mỗi kỳ cùng dòng nếu có */
+    const kys = [];
+    F.forEach((fl, i) => {
+      const m = fl.match(/^ky (\d{1,2})\b(.*)$/); if(!m) return;
+      let d = dateIn(m[2]) || (lines[i + 1] && dateIn(F[i + 1])) || null, a = amountIn(lines[i].slice(m[0].length - m[2].length));
+      kys.push({ no:+m[1], d, a });
+    });
+    const lbs = F.map(iLabelOf), used = new Set(), open = [];
+    F.forEach((fl, i) => {
+      const lb = lbs[i]; if(!lb) return;
+      const v = iVal(lb.k, lines[i].slice(Math.min(lines[i].length, lb.end)));
+      if(v != null && !(lb.k === "total" && /\//.test(lines[i]))){ put(lb.k, v); return; }
+      const nx = lines[i + 1], nx2 = lines[i + 2];
+      if(nx && !lbs[i + 1] && iType(nx) === INEED[lb.k] && !(nx2 && !lbs[i + 2] && iType(nx2))){ put(lb.k, iVal(lb.k, nx)); used.add(i + 1); return; }
+      open.push(i);
+    });
+    /* màn hai cột bị đọc thành cột nhãn rồi cột giá trị: ghép theo thứ tự, đúng kiểu */
+    const vals = [];
+    lines.forEach((l, j) => { if(!lbs[j] && !used.has(j) && !/^ky \d/.test(F[j])){ const t = iType(l); if(t) vals.push({ j, t, l }); } });
+    if(open.length){
+      let p = 0;
+      open.forEach(i => {
+        const k = lbs[i].k;
+        for(let q = p; q < vals.length; q++){ if(vals[q].j > i && vals[q].t === INEED[k]){ put(k, iVal(k, vals[q].l)); p = q + 1; break; } }
+      });
+    }
+    /* số tiền mỗi kỳ: nhãn riêng, hoặc số cạnh "Kỳ n", hoặc số lặp lại nhiều lần trong ảnh (cột số tiền của lịch) */
+    let ky = got.kyAmt || 0;
+    if(!ky){ const ka = kys.map(k => k.a).filter(Boolean); if(ka.length) ky = ka[0]; }
+    if(!ky){
+      const cnt = {};
+      vals.forEach(v => { if(v.t === "amt"){ const a = amountIn(v.l); if(a && a !== got.total && a !== got.fee) cnt[a] = (cnt[a] || 0) + 1; } });
+      const best = Object.keys(cnt).filter(a => cnt[a] >= 2).sort((a, b) => cnt[b] - cnt[a])[0];
+      if(best) ky = +best;
+    }
+    res.goc = got.total || 0; res.fee = got.fee || 0; res.ky = ky; res.acct = got.acct || "";
+    res.reg = got.reg || ""; res.end = got.end || "";
+    res.rate0 = got.rate === 0;
+    const k1 = kys.find(k => k.no === 1);
+    res.start = (k1 && k1.d) || got.start || "";
+    res.n = got.term || (kys.length ? Math.max(...kys.map(k => k.no)) : 0);
+    /* suy các số còn thiếu từ nhau */
+    if(!res.n && res.goc && res.ky) res.n = Math.round(res.goc / Math.max(1, res.ky - res.fee));
+    if(!res.ky && res.goc && res.n) res.ky = Math.ceil(res.goc / res.n) + res.fee;
+    if(!res.goc && res.ky && res.n) res.goc = (res.ky - res.fee) * res.n;
+    if(!(res.ky > 0 && res.n > 0 && res.n <= 120)) return null;
+    if(res.fee >= res.ky) res.fee = 0;
+    res.kyGoc = res.ky - res.fee;
+    if(!res.start && res.reg) res.start = res.reg;
+    return res;
+  }
+
+  const api = { parse, parseInst, textInfo, _rateIn:t => rateIn(" " + fold(t) + " "), _addMonths:addMonths };
   if(typeof module !== "undefined" && module.exports) module.exports = api;
   else root.N50KVay = api;
 })(typeof window !== "undefined" ? window : this);
