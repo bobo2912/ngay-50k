@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v252";
+  var K = "ngay50k:errlog", VER = "v253";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -2609,6 +2609,94 @@ body.has-demo .h-pad{display:none}
 .wstrip{margin-left:-14px; margin-right:-14px; padding-left:14px; padding-right:14px}
 .wtabs-box .wstrip, #wStrip{margin-left:-14px!important; margin-right:-14px!important; width:auto!important; padding-left:14px!important; padding-right:14px!important}
 .lock{background:var(--hero)!important}
+
+/* ================= v253: ICON TRỢ LÝ, CÀI ĐẶT DẠNG DANH SÁCH NHÓM ================= */
+svg.spk .b{fill:currentColor; stroke:none} svg.spk .k{fill:var(--spk, var(--hero)); stroke:none}
+.tabs .mid i svg.spk{width:28px; height:28px}
+:root[data-theme="dark"] .tabs .mid{--spk:#2F55C0}
+body[data-tab="chat"] .tabs .mid i{width:32px; height:32px; margin:-3px 0 -2px}
+body[data-tab="chat"] .tabs .mid i svg.spk{width:21px; height:21px}
+.h-ask svg.spk{color:var(--note); --spk:var(--bg); width:21px; height:21px}
+
+#settings .settings-head{display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; margin:0 -14px 0; padding:calc(var(--safe-top) + 4px) 4px 6px; min-height:0; border-radius:0}
+#settings .settings-in{padding:0 14px calc(40px + var(--safe-bot))}
+#settings .settings-head h2{grid-column:2; font-size:1.1rem; font-weight:700; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.st-nb{display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:none; color:#fff}
+.st-nb:active{background:rgba(255,255,255,.18)} .st-nb svg{width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+@media (min-width:461px){ #settings .settings-head{box-shadow:0 0 0 100vmax var(--hero)!important; clip-path:inset(0 -100vmax)} }
+#settings .set-page{padding-top:12px}
+#settings .set-head, #settings .set-now.info:not(.warn), #newTagSet{display:none!important}
+.st-l{margin:18px 14px 7px; font-size:.84rem; font-weight:600; line-height:1.35; color:var(--muted)}
+.set-page > .set-head + .st-l, #setHome > .st-l:first-child, .set-page > .info + .st-l, #tagList:first-child > .st-l:first-child{margin-top:4px}
+#tagList > .st-l:first-child{margin-top:4px} #newTagSetBox:not([hidden]) + #tagList > .st-l:first-child{margin-top:18px}
+.st-c, #settings .set-list, #settings .nst{display:block; margin:0; padding:0; border:0; border-radius:12px; background:var(--surface); box-shadow:none; overflow:hidden}
+.st-gap{margin-top:12px} .st-c:empty{display:none}
+#settings .st-p{padding:14px} .st-p > * + *{margin-top:12px}
+.st-f{margin:7px 14px 0; font-size:.82rem; line-height:1.45; color:var(--muted)} .st-f strong{color:var(--ink)}
+.st-r, #settings .set-nav{position:relative; display:flex; align-items:center; gap:12px; width:100%; min-height:50px; margin:0; padding:8px 12px 8px 14px; border:0; border-radius:0; background:none; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; color:var(--ink); font:inherit; font-size:.97rem; line-height:1.35; text-align:left; text-decoration:none; cursor:pointer}
+div.st-r{cursor:default}
+#settings .set-nav .nav-t{font-weight:400}
+.st-r + .st-r::before, #settings .set-nav + .set-nav::before, * + .st-r:not(:first-child)::before, #bkMarkRow .st-r::before, .st-d + .st-r::before{content:""; position:absolute; top:0; right:0; left:14px; height:1px; background:var(--line)}
+#settings .set-nav + .set-nav::before{left:58px}
+button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{background:var(--note-soft)}
+.st-r:disabled{opacity:.45}
+.st-r.ac{color:var(--note); font-weight:600} .st-r.dg{color:var(--over)} .st-r.armed{font-weight:700}
+.st-x{flex:1; min-width:0} .st-x small{display:block; margin-top:1px; font-size:.82rem; line-height:1.35; color:var(--muted); font-weight:400; overflow-wrap:anywhere}
+#settings .nav-v{margin-left:auto; max-width:56%; color:var(--muted); font-size:.87rem; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#settings .set-nav .nav-v:not(#navUpd)::first-letter, .st-r .nav-v::first-letter, .nst-r .v::first-letter{text-transform:uppercase}
+#settings .nav-v.w{color:#8F5F0B; font-weight:600} :root[data-theme="dark"] #settings .nav-v.w{color:#F0C36A}
+#settings .nav-v.new{color:var(--note); font-weight:700}
+#settings svg.ch{width:16px; height:16px; margin-left:-5px; flex:none; fill:none; stroke:var(--muted); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; opacity:.7}
+#settings .st-i{display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:9px; background:var(--note-soft); color:var(--note); font-size:1.05rem}
+#settings .st-i svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+#settings .set-nav.off .nav-t{text-decoration:none}
+.st-b{display:flex; align-items:center; gap:12px} .st-b i{display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:50%; background:var(--note-soft); color:var(--note)}
+.st-b svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.st-b b{display:block; font-size:1.04rem; font-weight:600} .st-b span{display:block; font-size:.87rem; line-height:1.4; color:var(--muted)}
+.st-b.o i{background:var(--ok-soft); color:var(--ok)} .st-b.w i{background:#FBF0D9; color:#8F5F0B} :root[data-theme="dark"] .st-b.w i{background:rgba(240,195,106,.14); color:#F0C36A}
+#settings .primary{margin-top:12px; background:var(--btn, var(--hero)); color:#fff} :root[data-theme="dark"] #settings .primary, :root[data-theme="dark"] #infoSheet .primary{background:#2F55C0}
+#settings input.sw{background:color-mix(in srgb, var(--muted) 34%, transparent)} #settings input.sw:checked{background:var(--ok)}
+.swi{position:relative; flex:none; width:46px; height:28px; border-radius:14px; background:color-mix(in srgb, var(--muted) 34%, transparent); transition:background .2s}
+.swi::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s}
+[aria-checked="true"] > .swi{background:var(--ok)} [aria-checked="true"] > .swi::after{transform:translateX(18px)}
+.st-ck [aria-pressed="true"]{font-weight:600; color:var(--note)}
+.st-ck [aria-pressed="true"]::after{content:""; width:7px; height:13px; margin:-4px 8px 0 auto; border:solid currentColor; border-width:0 2.2px 2.2px 0; transform:rotate(45deg)}
+.st-th{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.st-th button{padding:0; border:0; background:none; font:inherit; font-size:.84rem; text-align:center; color:var(--muted)}
+.st-th i{display:block; height:82px; margin-bottom:7px; border-radius:10px; border:1px solid var(--line); outline:2px solid transparent; outline-offset:2px; overflow:hidden; background:var(--b)}
+.st-th i::before{content:""; display:block; height:24px; background:var(--a)} .st-th i::after{content:""; display:block; height:19px; margin:7px 6px; border-radius:4px; background:var(--c); box-shadow:0 25px 0 var(--c)}
+.t-light{--a:#1440B8; --b:#F1F3F7; --c:#fff} .t-dark{--a:#152C70; --b:#0D1018; --c:#232940} .t-pastel{--a:#A0436A; --b:#FBF4F1; --c:#fff}
+.t-auto{--a:linear-gradient(90deg,#1440B8 50%,#152C70 50%); --b:linear-gradient(90deg,#F1F3F7 50%,#0D1018 50%); --c:#BFC7D8}
+.st-th [aria-pressed="true"]{color:var(--note); font-weight:600} .st-th [aria-pressed="true"] i{outline-color:var(--note)}
+#settings .txv-prev{margin-top:0} #settings .txv-prev button{border-radius:10px; box-shadow:none; background:none} #settings .txv-prev button[aria-pressed="true"]{background:color-mix(in srgb, var(--note-soft) 50%, transparent)}
+.st-bud{display:flex; align-items:center; gap:8px} .st-bud button{display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:var(--note-soft); color:var(--note); transition:transform .1s}
+.st-bud button:active{transform:scale(.94)} .st-bud svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round}
+.st-bud input{flex:1; min-width:0; height:46px; border:0; border-radius:10px; outline:0; background:none; color:var(--ink); font:inherit; font-size:1.85rem; font-weight:700; letter-spacing:-.02em; text-align:center} .st-bud input:focus{background:var(--bg)}
+.st-chips{display:flex; justify-content:center; gap:6px} .st-chips button{flex:1; min-height:34px; padding:0; border:0; border-radius:17px; background:var(--bg); color:var(--ink); font:inherit; font-size:.87rem}
+.st-chips [aria-pressed="true"]{background:var(--note-soft); color:var(--note); font-weight:600}
+#settings .seg{margin:0; padding:3px; border:0; border-radius:9px; background:var(--bg); box-shadow:none} #settings .seg button{min-height:32px; padding:5px 4px; border:0; border-radius:7px; background:none; box-shadow:none; font-size:.87rem; font-weight:400; color:var(--muted)}
+#settings .seg button[aria-pressed="true"]{background:var(--btn, var(--hero)); color:#fff; font-weight:600} :root[data-theme="dark"] #settings .seg button[aria-pressed="true"]{background:#2F55C0}
+#settings .st-p .field{margin-top:12px} #settings .st-p > .field:first-child{margin-top:0}
+#settings .k000{min-width:56px; border-radius:10px; font-size:.87rem; font-weight:600; color:var(--note)}
+#settings .ai-consent{margin:12px 0 0; border-radius:12px; font-size:.88rem} #settings .ai-use{border:0; border-radius:0} #settings .ai-use .r{padding-left:0; padding-right:0} #settings .ai-use .r.tot{background:none; font-weight:600}
+#aiDelBox:has([hidden]), #relayForgetBox:has([hidden]){display:none}
+.st-k{display:grid!important; grid-template-columns:repeat(3,1fr); text-align:center} .st-k div{padding:12px 4px; font-size:.82rem; color:var(--muted)} .st-k div + div{border-left:1px solid var(--line)} .st-k b{display:block; font-size:1.35rem; font-weight:700; color:var(--ink)}
+#settings .st-c .empty{margin:0; padding:14px; font-size:.9rem; color:var(--muted)}
+#settings .st-c .card-nav{margin:0; padding:9px 12px 9px 14px; border:0; border-radius:0; background:none; box-shadow:none} #settings .st-c .card-nav + .card-nav{border-top:1px solid var(--line)}
+#recurList:has(.card-nav) + .st-r::before, #recurList + .st-r::before, #missList + .st-r::before{content:""; position:absolute; top:0; right:0; left:14px; height:1px; background:var(--line)}
+#settings .nst-r{min-height:50px; padding:8px 14px; font-size:.95rem} #settings .nst-r .t{font-weight:400} #settings .nst-r .v{max-width:60%}
+#settings .nst-r.warn .v{color:#8F5F0B} :root[data-theme="dark"] #settings .nst-r.warn .v{color:#F0C36A}
+.st-sm{flex:none; min-height:34px; padding:0 12px; border:0; border-radius:9px; background:var(--note-soft); color:var(--note); font:inherit; font-size:.87rem; font-weight:600}
+.st-two{display:grid; grid-template-columns:1fr 1fr; gap:8px} .st-gh{min-height:42px; padding:0 8px; border:0; border-radius:10px; background:var(--note-soft); color:var(--note); font:inherit; font-size:.9rem; font-weight:600} .st-gh:active{transform:scale(.98)}
+.st-h{margin:0; font-size:1rem} .st-d{margin:0; padding:0; border:0} .st-d > summary{display:flex; align-items:center; justify-content:space-between; min-height:50px; padding:8px 14px; list-style:none; font-size:.97rem; color:var(--ink)} .st-d > summary::-webkit-details-marker{display:none}
+.st-d > summary::after{content:""; width:7px; height:7px; margin-top:-3px; border:solid var(--muted); border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform .2s} .st-d[open] > summary::after{transform:rotate(225deg); margin-top:3px} .st-d > :not(summary){margin-left:14px; margin-right:14px; max-width:calc(100% - 28px)}
+#settings .import-card{margin:12px 0 0; border:0; border-radius:12px; box-shadow:none; background:var(--surface)} #settings .meter{height:8px; background:var(--bg)}
+#settings .tag-preview{margin:0} #settings .st-p > .tag-preview + .set-now{margin-top:4px} #settings .inline-ok, #settings .sync-err{margin:10px 14px 0} #settings .st-p .inline-ok, #settings .st-p .sync-err{margin:10px 0 0}
+#infoSheet{max-height:82vh; overflow-y:auto} #infoSheet h2{margin:0 0 8px; font-size:1.1rem; outline:none} #infoBody{font-size:.92rem; line-height:1.5; color:var(--muted)} #infoBody b{color:var(--ink)} #infoBody p{margin:0 0 10px}
+#settings .st-r.file-btn{justify-content:flex-start; text-align:left}
+#settings .st-d{margin:0; padding:0; border:0} #settings .st-d[open]{padding-bottom:12px} #settings .st-d:not([open]){height:50px; overflow:hidden}
+#settings .amt-row{align-items:stretch} #settings .lib-adv{margin:8px 0 0; padding:0; border:0} #settings .lib-on{margin:12px 0 0; padding:4px 0; border:0; border-radius:0; background:none; box-shadow:none} #settings .lib-on b{font-weight:400}
+@media (prefers-reduced-motion: reduce){ .swi, .swi::after, #settings input.sw, #settings input.sw::after{transition:none} }
 </style>
 </head>
 <body>
@@ -2635,7 +2723,7 @@ body.has-demo .h-pad{display:none}
   <nav class="tabs" role="tablist" aria-label="Menu">
     <button role="tab" data-tab="home" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Trang chủ</span></button>
     <button role="tab" data-tab="so" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Sổ</span></button>
-    <button role="tab" data-tab="chat" aria-selected="true" id="tabFirst" class="mid"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></i><span>Trợ lý</span></button>
+    <button role="tab" data-tab="chat" aria-selected="true" id="tabFirst" class="mid"><i><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M12 3.400c-5.300 0-9.400 3.500-9.400 8.100 0 2.500 1.200 4.700 3.200 6.200-.100 1-.500 1.900-1.200 2.700-.300.400 0 .900.500.800 1.700-.200 3.200-.900 4.400-1.800.800.100 1.600.200 2.500.200 5.300 0 9.400-3.500 9.400-8.100s-4.100-8.100-9.400-8.100z"/><path class="k" d="M12 6.600l1.300 3.600 3.600 1.300-3.600 1.300L12 16.400l-1.300-3.600-3.600-1.300 3.600-1.300z"/></svg></i><span>Trợ lý</span></button>
     <button role="tab" data-tab="vi" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4v4"/><circle cx="16.5" cy="13.5" r="1.2"/></svg><span>Ví</span></button>
     <button role="tab" data-tab="loans" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-7"/><path d="M21 20H3"/></svg><span>Tài sản</span></button>
   </nav>
@@ -2664,7 +2752,7 @@ body.has-demo .h-pad{display:none}
     <div class="hc">
       <h2>Trợ lý</h2>
       <p id="hBrief" style="margin:6px 0 0"></p>
-      <button type="button" class="h-ask" id="hAsk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>Ghi khoản chi hoặc hỏi sổ</button>
+      <button type="button" class="h-ask" id="hAsk"><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M12 3.400c-5.300 0-9.400 3.500-9.400 8.100 0 2.500 1.200 4.700 3.200 6.200-.100 1-.500 1.900-1.200 2.700-.300.400 0 .900.500.800 1.700-.200 3.200-.900 4.400-1.800.800.100 1.600.200 2.500.200 5.300 0 9.400-3.500 9.400-8.100s-4.100-8.100-9.400-8.100z"/><path class="k" d="M12 6.600l1.300 3.600 3.600 1.300-3.600 1.300L12 16.400l-1.300-3.600-3.600-1.300 3.600-1.300z"/></svg>Ghi khoản chi hoặc hỏi sổ</button>
       <div class="h-chips hscroll"><button type="button" data-nh="soon">Sắp tới có khoản nào?</button><button type="button" data-ask="Ai còn nợ mình?">Ai còn nợ mình?</button><button type="button" data-ask="mua?">Mua … được không?</button><button type="button" data-ask="Hôm nay tiêu bao nhiêu?">Hôm nay tiêu bao nhiêu?</button></div>
     </div>
       <div id="repeatBox" class="hc" hidden>
@@ -3114,30 +3202,35 @@ body.has-demo .h-pad{display:none}
 <div class="settings" id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
   <div class="settings-in">
     <div class="settings-head">
+      <button type="button" class="st-nb" id="closeSettings" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2 id="settingsTitle" tabindex="-1">Cài đặt</h2>
-      <button class="done home" id="closeSettings" aria-label="Về trang chính" title="Về trang chính"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></button>
+      <button type="button" class="st-nb" id="setAct" hidden></button>
     </div>
 
     <div class="set-page" id="setHome">
+      <h3 class="st-l">Bảo mật và dữ liệu</h3>
       <div class="set-list">
-        <button class="set-nav" data-go="setLock"><span class="nav-t">Khoá app</span><span class="nav-v" id="navLock"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-        <button class="set-nav" data-go="setTheme"><span class="nav-t">Giao diện và mở đầu</span><span class="nav-v" id="navTheme"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-        <button class="set-nav" data-go="setSpend"><span class="nav-t">Hạn mức và định kỳ</span><span class="nav-v" id="navSpend"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-        <button class="set-nav" data-go="setTags"><span class="nav-t">Quản lý tag</span><span class="nav-v" id="navTags"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-        <button class="set-nav" data-go="setSync"><span class="nav-t">Sao lưu và đồng bộ</span><span class="nav-v" id="navSync"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-        <button class="set-nav" data-go="setNotif"><span class="nav-t">Tự ghi từ thông báo</span><span class="nav-v" id="navNotif"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-        <button class="set-nav" data-go="setLib"><span class="nav-t">Thư viện nội dung</span><span class="nav-v" id="navLib"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-        <button class="set-nav" data-go="setStore"><span class="nav-t">Dung lượng</span><span class="nav-v" id="navStore"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button class="set-nav" data-go="setLock"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></i><span class="nav-t">Khoá app</span><span class="nav-v" id="navLock"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="set-nav" data-go="setSync"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.500a4.500 4.500 0 0 1-.600-8.960 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 17.500 18.500"/><path d="M12 20.500v-8M9 15l3-3 3 3"/></svg></i><span class="nav-t">Sao lưu và đồng bộ</span><span class="nav-v" id="navSync"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="set-nav" data-go="setStore"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.500" ry="2.800"/><path d="M4.500 6v12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V6M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg></i><span class="nav-t">Dung lượng</span><span class="nav-v" id="navStore"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
-      <h3 class="set-label">Nâng cao</h3>
+      <h3 class="st-l">Hiển thị và chi tiêu</h3>
       <div class="set-list">
-        <button class="set-nav" data-go="setAI"><span class="nav-t">Trợ lý AI <span class="opt">(không bắt buộc)</span></span><span class="nav-v" id="navAI"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-        <button class="set-nav" data-go="setLearn"><span class="nav-t">Chat đã học</span><span class="nav-v" id="navLearn"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button class="set-nav" data-go="setTheme"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.3-1-1.5-1-2.6 0-.9.7-1.6 1.7-1.6h2.2c2 0 3.6-1.5 3.6-3.600 0-4.200-3.700-7.400-8.500-7.400z"/><path d="M7.600 11.500h.01M10 7.600h.01M14.500 7.600h.01"/></svg></i><span class="nav-t">Giao diện và mở đầu</span><span class="nav-v" id="navTheme"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="set-nav" data-go="setSpend"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l3.500-4.500"/><path d="M4 19.500h16"/></svg></i><span class="nav-t">Hạn mức và định kỳ</span><span class="nav-v" id="navSpend"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="set-nav" data-go="setTags"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12.500V5a1.500 1.500 0 0 1 1.500-1.500h7.500l8 8a1.500 1.500 0 0 1 0 2.100l-6.900 6.900a1.500 1.500 0 0 1-2.100 0z"/><path d="M8 8h.01"/></svg></i><span class="nav-t">Quản lý tag</span><span class="nav-v" id="navTags"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
-      <h3 class="set-label">Phiên bản</h3>
+      <h3 class="st-l">Trợ lý và tự động ghi</h3>
       <div class="set-list">
-        <button class="set-nav" id="updCheck" type="button"><span class="nav-t">Kiểm tra cập nhật</span><span class="nav-v" id="navUpd"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button>
-        <a class="set-nav" id="privacyLink" href="privacy.html" style="text-decoration:none; color:inherit"><span class="nav-t">Chính sách quyền riêng tư</span><span class="nav-v"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <button class="set-nav" data-go="setAI"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900zM18.500 15.500l.800 2.200 2.200.800-2.200.800-.800 2.200-.800-2.200-2.200-.800 2.200-.800z"/></svg></i><span class="nav-t">Trợ lý AI</span><span class="nav-v" id="navAI"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="set-nav" data-go="setLearn"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 2.500 9.500 12 14l9.500-4.500z"/><path d="M6.500 11.800v4.700c1.500 1.300 3.300 2 5.500 2s4-.700 5.500-2v-4.700"/></svg></i><span class="nav-t">Chat đã học</span><span class="nav-v" id="navLearn"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="set-nav" data-go="setNotif"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/></svg></i><span class="nav-t">Tự ghi từ thông báo</span><span class="nav-v" id="navNotif"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="set-nav" data-go="setLib"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.500h5.500A1.500 1.500 0 0 1 12 6v14a2 2 0 0 0-2-1.500H5zM19 4.500h-5.500A1.500 1.500 0 0 0 12 6v14a2 2 0 0 1 2-1.500h5z"/></svg></i><span class="nav-t">Thư viện nội dung</span><span class="nav-v" id="navLib"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      <h3 class="st-l">Phiên bản</h3>
+      <div class="set-list">
+        <button class="set-nav" id="updCheck" type="button"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 12a8.500 8.500 0 1 1-2.500-6"/><path d="M20.500 3.500V8H16"/></svg></i><span class="nav-t">Kiểm tra cập nhật</span><span class="nav-v" id="navUpd"></span></button>
+        <a class="set-nav" id="privacyLink" href="privacy.html"><i class="st-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.500-3 8-7.500 9.500-4.500-1.500-7.500-5-7.500-9.500V6z"/><path d="M9 12l2.200 2.200L15.200 10"/></svg></i><span class="nav-t">Chính sách quyền riêng tư</span><span class="nav-v"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
       <button class="primary upd-go" id="updGo" type="button" hidden>Cập nhật</button>
       <p class="set-ver" id="appVersionHome"></p>
@@ -3149,81 +3242,74 @@ body.has-demo .h-pad{display:none}
         <p>Khi bật khoá, toàn bộ dữ liệu trên máy (khoản chi, lịch sử Chat, khoá API của Trợ lý AI) được mã hoá AES-256 bằng khoá sinh từ mã PIN. App không lưu mã PIN ở đâu cả.</p>
         <p>Chọn tự khoá <b>Ngay</b> thì màn hình cũng được che khi vuốt sang app khác. Nhập sai 5 lần phải chờ một lúc mới thử tiếp.</p>
       </div>
-      <p class="set-lead">Quên mã PIN thì dữ liệu trên máy không mở được, chỉ khôi phục được từ file sao lưu.</p>
-<section class="set-group">
-      <p class="set-now" id="lockState"></p>
-      <div id="lockOff">
-        <button class="primary" id="lockEnable">Đặt mã PIN</button>
+      <div class="st-c st-p">
+        <div class="st-b" id="lockState"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></i><div><b></b><span></span></div></div>
+        <div id="lockOff"><button class="primary" id="lockEnable">Đặt mã PIN</button></div>
       </div>
+      <p class="inline-ok" id="lockMsg" hidden></p>
+      <p class="sync-err" id="lockErrMsg" hidden></p>
       <div id="lockOnBox" hidden>
-        <h4 class="sub">Tự khoá khi rời app</h4>
-        <div class="seg seg4" id="lockAutoSeg" role="group" aria-label="Tự khoá sau" style="margin-top:8px">
+        <h3 class="st-l">Tự khoá khi rời app</h3>
+        <div class="st-c st-p"><div class="seg seg4" id="lockAutoSeg" role="group" aria-label="Tự khoá sau">
           <button data-auto="0">Ngay</button>
           <button data-auto="1">1 phút</button>
           <button data-auto="5">5 phút</button>
           <button data-auto="15">15 phút</button>
+        </div></div>
+        <h3 class="st-l">Mở khoá</h3>
+        <div class="st-c">
+          <button type="button" class="st-r" id="pkToggle" role="switch" aria-checked="false"><span class="st-x">Face ID<small id="pkState"></small></span><i class="swi" aria-hidden="true"></i></button>
+          <button type="button" class="st-r ac" id="lockChange">Đổi mã PIN</button>
+          <button type="button" class="st-r ac" id="lockNowBtn">Khoá ngay</button>
         </div>
-        <h4 class="sub">Face ID</h4>
-        <p class="set-now" id="pkState"></p>
-        <div class="set-row" style="margin-top:10px"><button class="ghost grow" id="pkToggle"></button></div>
         <div class="app-only">
-          <h4 class="sub">Widget</h4>
-          <label class="sc-use"><input type="checkbox" id="wgShow"> Hiện số tiền trên widget khi app đang khoá</label>
-          <p class="set-now" style="margin:4px 0 0 28px">Tắt thì widget chỉ ghi "Tiêu Gọn đang khoá".</p>
+          <h3 class="st-l">Widget</h3>
+          <div class="st-c"><label class="st-r"><span class="st-x">Hiện số tiền khi app đang khoá<small>Tắt thì widget chỉ ghi &quot;Tiêu Gọn đang khoá&quot;</small></span><input type="checkbox" class="sw" id="wgShow"></label></div>
         </div>
-        <h4 class="sub">Mã PIN</h4>
-        <div class="set-row"><button class="ghost grow" id="lockChange">Đổi mã PIN</button><button class="ghost grow" id="lockNowBtn">Khoá ngay</button></div>
-        <div class="set-row" style="margin-top:10px"><button class="ghost danger grow" id="lockDisable">Tắt khoá</button></div>
+        <div class="st-c st-gap"><button type="button" class="st-r dg" id="lockDisable">Tắt khoá</button></div>
       </div>
-      <p class="inline-ok" id="lockMsg" hidden></p>
-      <p class="sync-err" id="lockErrMsg" hidden></p>
-    </section>
+      <p class="st-f">Quên mã PIN thì dữ liệu trên máy không mở được, chỉ khôi phục được từ file sao lưu.</p>
     </div>
 
     <div class="set-page" id="setTheme" hidden>
       <div class="set-head"><button class="set-back" data-back>‹ Cài đặt</button><h2 tabindex="-1">Giao diện và mở đầu</h2></div>
-<section class="set-group" aria-labelledby="gTheme">
-      <h4 class="sub" style="margin-top:0">Giao diện</h4>
-      <p class="set-now">Tự động theo sáng / tối của iPhone. Pastel luôn sáng, màu nhấn hồng đất.</p>
-      <div class="seg seg4" id="themeSeg" role="group" aria-label="Chọn giao diện" style="margin-top:10px">
-        <button data-theme-opt="auto" aria-pressed="true">Tự động</button>
-        <button data-theme-opt="light" aria-pressed="false">Sáng</button>
-        <button data-theme-opt="dark" aria-pressed="false">Tối</button>
-        <button data-theme-opt="pastel" aria-pressed="false">Pastel</button>
-      </div>
-      <h4 class="sub">Hiển thị giao dịch</h4>
-      <p class="set-now">Cách hiện khoản <b>định kỳ</b> (không vào chi trong ngày), khoản <b>không tính thu chi</b> (trả thẻ, chuyển ví, vay) và tiền bỏ vào <b>tiết kiệm &amp; đầu tư</b> trong Sổ và Ví.</p>
+      <h3 class="st-l">Màu</h3>
+      <div class="st-c st-p"><div class="st-th" id="themeSeg" role="group" aria-label="Chọn giao diện">
+        <button data-theme-opt="auto" aria-pressed="false"><i class="t-auto"></i>Tự động</button>
+        <button data-theme-opt="light" aria-pressed="false"><i class="t-light"></i>Sáng</button>
+        <button data-theme-opt="dark" aria-pressed="false"><i class="t-dark"></i>Tối</button>
+        <button data-theme-opt="pastel" aria-pressed="false"><i class="t-pastel"></i>Pastel</button>
+      </div></div>
+      <p class="st-f">Tự động đổi theo sáng, tối của iPhone. Pastel luôn sáng.</p>
+      <h3 class="st-l">Cách hiện giao dịch</h3>
+      <div class="st-c st-p">
       <div class="txv-prev" id="txvSeg" role="group" aria-label="Cách hiện giao dịch">
         <button type="button" data-txv="group" aria-pressed="true"><b>Gom cuối ngày</b><span class="mk" aria-hidden="true"><i>Chi trong ngày</i><i>Chi trong ngày</i><span class="bx"><i class="f">Định kỳ</i><i class="m">Không tính chi</i></span></span><small>Chi trong ngày ở trên, 2 khung riêng cuối mỗi ngày.</small></button>
         <button type="button" data-txv="badge" aria-pressed="false"><b>Huy hiệu</b><span class="mk" aria-hidden="true"><i>Chi trong ngày</i><i class="f">Định kỳ ↻</i><i class="m">Không tính chi →</i><i>Chi trong ngày</i></span><small>Giữ thứ tự giờ, biểu tượng có huy hiệu.</small></button>
       </div>
-      <h4 class="sub">Màn hình mở đầu</h4>
-      <p class="set-now">Màn hình hiện ra khi mở app.</p>
-      <div class="seg seg3" id="homeSeg" role="group" aria-label="Màn hình mở đầu" style="margin-top:10px">
-        <button data-home="home" aria-pressed="true">Trang chủ</button>
-        <button data-home="chat" aria-pressed="false">Trợ lý</button>
-        <button data-home="wallet" aria-pressed="false">Sổ</button>
       </div>
-    </section>
+      <p class="st-f">Áp dụng cho khoản định kỳ, khoản không tính thu chi (trả thẻ, chuyển ví, vay) và tiền bỏ vào tiết kiệm, đầu tư trong Sổ và Ví.</p>
+      <h3 class="st-l">Màn hình khi mở app</h3>
+      <div class="st-c st-ck" id="homeSeg" role="group" aria-label="Màn hình mở đầu">
+        <button class="st-r" data-home="home" aria-pressed="true">Trang chủ</button>
+        <button class="st-r" data-home="chat" aria-pressed="false">Trợ lý</button>
+        <button class="st-r" data-home="wallet" aria-pressed="false">Sổ</button>
+      </div>
     </div>
 
     <div class="set-page" id="setSpend" hidden>
-      <div class="set-head"><button class="set-back" data-back>‹ Cài đặt</button><h2 tabindex="-1">Hạn mức và định kỳ</h2></div>
-<section class="set-group" aria-labelledby="gBudget">
-      <h4 class="sub" style="margin-top:0" id="gBudget">Hạn mức chi một ngày</h4>
-      <p class="set-now">Đang đặt <strong class="num" id="budgetNow"></strong> mỗi ngày.</p>
-      <div class="set-row">
-        <input id="budgetInput" class="inp num" inputmode="numeric" placeholder="Hạn mức mới, vd: 60000" aria-label="Hạn mức mới mỗi ngày (đồng)" style="flex:1">
-        <button class="ghost" id="saveBudget">Lưu</button>
-      </div>
-      <p class="inline-ok" id="budgetMsg" hidden></p>
-    </section>
-<section class="set-group">
-      <h4 class="sub" style="margin-top:0">Khoản định kỳ <button class="ib" type="button" data-info="infoRecur" aria-expanded="false" aria-label="Giải thích">i</button></h4>
+      <div class="set-head"><button class="set-back" data-back>‹ Cài đặt</button><h2 tabindex="-1">Hạn mức và định kỳ</h2><button class="ib" type="button" data-info="infoRecur" aria-expanded="false" aria-label="Giải thích">i</button></div>
       <p class="set-now info" id="infoRecur" hidden>Tiền nhà, điện nước, học phí… Khai một lần, app tự ghi vào đúng ngày mỗi tháng. Khoản định kỳ không tính vào hạn mức mỗi ngày.</p>
-      <div id="recurList"></div>
-      <button class="ghost" id="addRecurBtn" style="width:100%; margin-top:10px">＋ Thêm khoản định kỳ</button>
-    </section>
+      <h3 class="st-l" id="gBudget">Hạn mức chi mỗi ngày</h3>
+      <div class="st-c st-p">
+        <div class="st-bud"><button type="button" id="budMinus" aria-label="Giảm 10.000đ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><input id="budgetInput" class="num" inputmode="numeric" data-nox aria-label="Hạn mức mỗi ngày (đồng)"><button type="button" id="budPlus" aria-label="Tăng 10.000đ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="st-chips" id="budChips"><button type="button" data-b="50000">50k</button><button type="button" data-b="60000">60k</button><button type="button" data-b="80000">80k</button><button type="button" data-b="100000">100k</button><button type="button" data-b="150000">150k</button></div>
+        <button class="primary" id="saveBudget" hidden>Lưu hạn mức mới</button>
+        <p class="inline-ok" id="budgetMsg" hidden></p>
+      </div>
+      <p class="st-f">Đang đặt <strong class="num" id="budgetNow"></strong> mỗi ngày. Chạm vào số để gõ mức khác. Khoản định kỳ không tính vào hạn mức này.</p>
+      <h3 class="st-l">Khoản định kỳ</h3>
+      <div class="st-c"><div id="recurList"></div><button type="button" class="st-r ac" id="addRecurBtn">Thêm khoản định kỳ</button></div>
     </div>
 
     <div class="set-page" id="setAI" hidden>
@@ -3232,17 +3318,29 @@ body.has-demo .h-pad{display:none}
         <p>Không có AI, Chat vẫn chạy bằng bộ hiểu câu trên máy: không cần mạng, không tốn phí. Có khoá API của Claude, ChatGPT hoặc Gemini thì app nhờ AI hiểu câu khó; mỗi lần gọi tốn một khoản nhỏ trong tài khoản API của bạn.</p>
         <p><b>An toàn:</b> khoá chỉ lưu trên máy và đi theo file sao lưu (nên bật mật khẩu file). Câu bạn gõ cùng tên thẻ, tên người vay, nhóm chi được gửi cho nhà cung cấp để hiểu ngữ cảnh; số liệu trả lời do app tự tính trên máy. AI lỗi hay mất mạng thì app dùng bộ hiểu câu trên máy. Nên đặt hạn mức chi cho khoá ở trang nhà cung cấp.</p>
       </div>
-      <p class="set-lead">Không bắt buộc. Chỉ dùng cho câu máy chưa hiểu.</p>
-<section class="set-group">
-      <div class="seg seg3" id="aiProv" role="group" aria-label="Nhà cung cấp">
-        <button data-p="claude" aria-pressed="true">Claude</button>
-        <button data-p="openai" aria-pressed="false">ChatGPT</button>
-        <button data-p="gemini" aria-pressed="false">Gemini</button>
+      <div class="st-c">
+        <label class="st-r"><span class="st-x">Dùng AI khi trò chuyện<small>Không bắt buộc, chỉ dùng cho câu máy chưa hiểu</small></span><input type="checkbox" class="sw" id="aiOn"></label>
+        <label class="st-r"><span class="st-x">Chỉ gọi AI cho câu khó<small>Tiết kiệm. Máy hiểu sai thì bấm Nhờ AI hiểu lại dưới khoản đó</small></span><input type="checkbox" class="sw" id="aiSmart" checked></label>
       </div>
-      <div class="field" style="margin-top:14px">
-        <label for="aiKey"><span>Khoá API</span></label>
-        <div class="amt-row"><input id="aiKey" class="inp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1"><button type="button" class="k000" id="aiShow">Hiện</button></div>
-        <p class="set-now" id="aiWhere" style="margin-top:6px"></p>
+      <p class="inline-ok" id="aiMsg" hidden></p>
+      <h3 class="st-l">Nhà cung cấp</h3>
+      <div class="st-c st-p">
+        <div class="seg seg3" id="aiProv" role="group" aria-label="Nhà cung cấp">
+          <button data-p="claude" aria-pressed="true">Claude</button>
+          <button data-p="openai" aria-pressed="false">ChatGPT</button>
+          <button data-p="gemini" aria-pressed="false">Gemini</button>
+        </div>
+        <div class="field">
+          <label for="aiKey"><span>Khoá API</span></label>
+          <div class="amt-row"><input id="aiKey" class="inp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1"><button type="button" class="k000" id="aiShow">Hiện</button></div>
+          <p class="set-now" id="aiWhere" style="margin-top:6px"></p>
+        </div>
+        <div class="field">
+          <label for="aiModel"><span>Mô hình <span class="opt">(để trống dùng mặc định)</span></span></label>
+          <input id="aiModel" class="inp" list="aiModels" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <datalist id="aiModels"></datalist>
+        </div>
+        <p class="set-now" id="aiAgreed" hidden></p>
       </div>
       <div class="ai-consent" id="aiConsent" hidden>
         <p><b>Dữ liệu sẽ được gửi cho <span id="aiOrg">Anthropic</span></b></p>
@@ -3250,39 +3348,30 @@ body.has-demo .h-pad{display:none}
         <p><a href="privacy.html">Xem chính sách quyền riêng tư</a></p>
         <div class="set-row"><button type="button" class="primary grow" id="aiAgree">Tôi đồng ý</button></div>
       </div>
-      <p class="set-now" id="aiAgreed" hidden></p>
-      <div class="field">
-        <label for="aiModel"><span>Mô hình <span class="opt">(để trống dùng mặc định)</span></span></label>
-        <input id="aiModel" class="inp" list="aiModels" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <datalist id="aiModels"></datalist>
+      <div class="st-c st-gap">
+        <button type="button" class="st-r ac" id="aiTest">Thử kết nối</button>
+        <button type="button" class="st-r" data-go="setCost"><span class="st-x">Chi phí và ngân sách</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
-      <label class="sc-use"><input type="checkbox" id="aiOn"> Dùng AI khi trò chuyện</label>
-      <label class="sc-use"><input type="checkbox" id="aiSmart" checked> Chỉ gọi AI cho câu khó <span class="opt">(tiết kiệm)</span></label>
-      <p class="set-now" style="margin:4px 0 0 28px">Máy hiểu sai thì bấm <b>Nhờ AI hiểu lại</b> dưới khoản đó.</p>
-      <div class="set-row" style="margin-top:12px"><button class="ghost grow" id="aiTest">Thử kết nối</button><button class="ghost danger" id="aiDel" hidden>Xoá khoá</button></div>
-      <p class="inline-ok" id="aiMsg" hidden></p>
-      <details class="set-more">
-      <summary>Chi phí và ngân sách</summary>
-      <p class="set-now ai-saved" id="aiSavedLine" hidden></p>
-      <h4 class="sub" style="margin-top:12px">Chi phí đã dùng</h4>
+      <div class="st-c st-gap" id="aiDelBox"><button type="button" class="st-r dg" id="aiDel" hidden>Xoá khoá API</button></div>
+    </div>
+
+    <div class="set-page" id="setCost" hidden>
+      <div class="set-head"><button class="set-back" data-back="setAI">‹ Trợ lý AI</button><h2 tabindex="-1">Chi phí và ngân sách</h2></div>
+      <h3 class="st-l">Chi phí đã dùng</h3>
+      <div class="st-c st-p">
       <div class="seg seg2h" id="aiUseSeg" role="group" aria-label="Khoảng thời gian" style="margin:8px 0 10px">
         <button data-r="m" aria-pressed="true">Tháng này</button>
         <button data-r="all" aria-pressed="false">Từ trước tới nay</button>
       </div>
-      <div id="aiUseList" class="ai-use"></div>
-      <div class="field" style="margin-top:10px">
-        <label for="aiRate"><span>Tỉ giá 1 USD <span class="opt">(đồng)</span></span></label>
-        <input id="aiRate" class="inp" inputmode="numeric" autocomplete="off">
+        <div id="aiUseList" class="ai-use"></div>
+        <p class="set-now ai-saved" id="aiSavedLine" hidden></p>
+        <div class="field"><label for="aiRate"><span>Tỉ giá 1 USD <span class="opt">(đồng)</span></span></label><input id="aiRate" class="inp" inputmode="numeric" autocomplete="off"></div>
       </div>
-      <p class="set-now">Ước tính theo bảng giá niêm yết, chỉ đếm trên máy này. Hoá đơn thật xem ở trang nhà cung cấp.</p>
-      <div class="set-row" style="margin-top:10px"><button class="ghost danger grow" id="aiUseReset">Đặt lại bộ đếm</button></div>
-      <h4 class="sub" style="margin-top:18px">Ngân sách đã nạp (USD)</h4>
-      <p class="set-now">Nhập số dư <b>đang còn</b>; app trừ dần và báo ở 80%, 95% và khi hết.</p>
-      <div id="aiBudList" class="ai-use" style="margin-top:10px"></div>
-      <div class="set-row" style="margin-top:10px"><button class="ghost grow" id="aiNotif">Bật thông báo đẩy</button></div>
-      <p class="set-now" id="aiNotifMsg" style="margin-top:6px"></p>
-      </details>
-    </section>
+      <p class="st-f">Ước tính theo bảng giá niêm yết, chỉ đếm trên máy này. Hoá đơn thật xem ở trang nhà cung cấp.</p>
+      <h3 class="st-l">Ngân sách đã nạp (USD)</h3>
+      <div class="st-c st-p"><div id="aiBudList" class="ai-use"></div></div>
+      <p class="st-f">Nhập số dư <b>đang còn</b>; app trừ dần và báo ở 80%, 95% và khi hết. <span id="aiNotifMsg"></span></p>
+      <div class="st-c st-gap"><button type="button" class="st-r ac" id="aiNotif">Bật thông báo đẩy</button><button type="button" class="st-r dg" id="aiUseReset">Đặt lại bộ đếm</button></div>
     </div>
 
     <div class="set-page" id="setPeople" hidden>
@@ -3311,20 +3400,20 @@ body.has-demo .h-pad{display:none}
 
     <div class="set-page" id="setTags" hidden>
       <div class="set-head"><button class="set-back" data-back>‹ Cài đặt</button><h2 tabindex="-1">Quản lý tag</h2></div>
-      <div class="set-list" id="tagList"></div>
-      <button class="ghost" id="newTagSet" style="width:100%; margin-top:14px">＋ Tạo tag mới</button>
-      <div class="set-group" id="newTagSetBox" hidden>
-        <h3>Tag mới</h3>
+      <button class="ghost" id="newTagSet" type="button">Tạo tag mới</button>
+      <div class="st-c st-p" id="newTagSetBox" hidden>
+        <h3 class="st-h">Tag mới</h3>
         <div class="field"><label for="ntName2"><span>Tên tag</span><span class="nt-preview" id="ntPreview2"></span></label><input id="ntName2" class="inp" maxlength="20" autocomplete="off" placeholder="vd: Cà phê sáng"></div>
         <div class="field"><label><span>Chọn icon</span></label><div class="icon-grid" id="ntIcons2" role="group" aria-label="Icon cho tag"></div>
         <input id="ntEmoji2" class="inp" maxlength="8" autocomplete="off" placeholder="hoặc gõ một emoji bất kỳ" style="margin-top:8px"></div>
         <div class="set-row"><button class="ghost grow" id="ntCancel2">Huỷ</button><button class="primary grow" id="ntSave2" style="margin:0" disabled>Lưu tag</button></div>
       </div>
+      <div id="tagList"></div>
     </div>
 
     <div class="set-page" id="setTagOne" hidden>
       <div class="set-head"><button class="set-back" data-back="setTags">‹ Quản lý tag</button><h2 tabindex="-1" id="tagOneTitle">Tag</h2></div>
-      <div class="set-group">
+      <div class="st-c st-p">
         <p class="tag-preview" id="tagOnePreview"></p>
         <p class="set-now" id="tagOneUse"></p>
         <div id="tagOneEdit" hidden>
@@ -3333,16 +3422,11 @@ body.has-demo .h-pad{display:none}
           <input id="tagOneEmoji" class="inp" maxlength="8" autocomplete="off" placeholder="hoặc gõ một emoji bất kỳ" style="margin-top:8px"></div>
           <button class="primary" id="tagOneSave">Lưu thay đổi</button>
         </div>
-        <p class="set-now" id="tagOneFixed" hidden>Tag có sẵn không đổi được tên và icon, nhưng ẩn đi được.</p>
-        <h4 class="sub">Hiển thị</h4>
-        <button class="ghost" id="tagOneToggle" style="width:100%"></button>
-        <p class="set-now" style="margin-top:8px">Ẩn tag chỉ bỏ khỏi danh sách chọn, khoản cũ vẫn giữ nguyên.</p>
-        <div id="tagOneDelBox" hidden>
-          <h4 class="sub">Xoá</h4>
-          <button class="ghost danger" id="tagOneDel" style="width:100%">Xoá tag này</button>
-        </div>
-        <p class="inline-ok" id="tagOneMsg" hidden></p>
       </div>
+      <p class="inline-ok" id="tagOneMsg" hidden></p>
+      <div class="st-c st-gap"><button type="button" class="st-r" id="tagOneToggle" role="switch" aria-checked="true"><span class="st-x">Hiện trong danh sách chọn<small>Tắt chỉ bỏ khỏi danh sách, khoản cũ giữ nguyên</small></span><i class="swi" aria-hidden="true"></i></button></div>
+      <p class="st-f" id="tagOneFixed" hidden>Tag có sẵn không đổi được tên và icon.</p>
+      <div class="st-c st-gap" id="tagOneDelBox" hidden><button type="button" class="st-r dg" id="tagOneDel">Xoá tag này</button></div>
     </div>
 
     <div class="set-page" id="setSync" hidden>
@@ -3351,38 +3435,13 @@ body.has-demo .h-pad{display:none}
         <p>File sao lưu gồm mọi khoản đã ghi và toàn bộ cài đặt: giao diện, ngân hàng, khoá API của Trợ lý AI, lịch sử Chat, Thư viện nội dung, địa chỉ trạm và mã bí mật. Mã PIN và Face ID không đi theo file.</p>
         <p><b>Đồng bộ sang máy khác:</b> máy có dữ liệu bấm Xuất file sao lưu, gửi qua AirDrop, Zalo hoặc iCloud Drive; máy kia bấm Nhập từ file, chọn Gộp. Muốn hai máy giống hệt nhau thì làm thêm một lượt theo chiều ngược lại. Gộp giữ khoản mới của cả hai máy, khoản đã xoá ở máy này cũng được xoá ở máy kia.</p>
       </div>
-      <p class="set-lead">File chứa cả khoá API và mã bí mật: nên khoá bằng mật khẩu nếu cất ở nơi người khác xem được.</p>
-<section class="set-group" id="syncBox" aria-labelledby="gSync">
-      <p class="backup-state" id="backupState"></p>
-      <div id="bkMarkRow" hidden><p class="set-now">Đã sao lưu bằng phím tắt mà app chưa nhận?</p><div class="set-row" style="margin-top:6px"><button class="ghost grow" type="button" id="bkMark">Đánh dấu đã sao lưu hôm nay</button></div></div>
-      <div class="set-row">
-        <button class="ghost grow" id="exportBtn">Xuất file sao lưu</button>
-        <label class="ghost grow file-btn">Nhập từ file<input type="file" id="importFile"></label>
+      <div id="syncBox">
+      <div class="st-c st-p">
+        <div class="st-b" id="backupState"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.500a4.500 4.500 0 0 1-.600-8.960 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 17.500 18.500"/><path d="M12 20.500v-8M9 15l3-3 3 3"/></svg></i><div><b></b><span></span></div></div>
+        <button class="primary" id="exportBtn">Xuất file sao lưu</button>
+        <p class="inline-ok" id="syncMsg" hidden></p>
+        <p class="sync-err" id="syncErr" hidden></p>
       </div>
-      <button class="ghost" id="csvBtn" style="width:100%; margin-top:10px">Xuất CSV để mở bằng Excel</button>
-      <label class="sc-use"><input type="checkbox" id="bkPwOn"> Khoá file sao lưu bằng mật khẩu</label>
-      <div id="bkPwBox" hidden>
-        <div class="field"><label for="bkPw"><span>Mật khẩu file <span class="opt">(ít nhất 8 ký tự)</span></span></label><input id="bkPw" class="inp" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>
-        <div class="field"><label for="bkPw2"><span>Nhập lại mật khẩu</span></label><input id="bkPw2" class="inp" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>
-        <p class="set-now">App không lưu mật khẩu này, quên thì file không mở được.</p>
-      </div>
-
-      <h4 class="sub">Sao lưu nhanh bằng Phím tắt <button class="ib" type="button" data-info="infoSc" aria-expanded="false" aria-label="Cách cài">i</button></h4>
-      <p class="set-now">Lưu file vào iCloud Drive qua phím tắt, không rời app.</p>
-      <div class="set-now info" id="infoSc" hidden>
-        <b>Cài một lần trong app Phím tắt:</b>
-        <ol class="sc-steps">
-          <li>Tạo phím tắt (vd <b>Backup 50k App</b>), bấm <b>ⓘ</b> ở dưới, bật <b>Hiện trong Bảng chia sẻ</b> (Show in Share Sheet).</li>
-          <li>Tác vụ đầu: <b>Nhận Tệp từ Bảng chia sẻ</b> (Receive Files from Share Sheet); nếu không có đầu vào: <b>Dừng</b> (Stop and Respond).</li>
-          <li>Thêm <b>Lưu tệp</b> (Save File): lưu <b>Đầu vào phím tắt</b> (Shortcut Input) vào thư mục iCloud Drive bạn chọn, tắt <b>Hỏi nơi lưu</b>, bật <b>Ghi đè</b>.</li>
-          <li>(Tuỳ chọn) <b>Hiện thông báo</b> "Đã sao lưu thành công".</li>
-          <li>Bấm nút dưới đây. Trong bảng chia sẻ, phím tắt nằm ở danh sách tác vụ phía dưới: bấm <b>Xem thêm</b> (View More), kéo xuống, chạm vào phím tắt.</li>
-          <li>Ghim cho lần sau: cuối danh sách đó chọn <b>Sửa tác vụ…</b> (Edit Actions), bấm <b>+</b> cạnh phím tắt để thêm vào <b>Mục ưa thích</b>.</li>
-        </ol>
-        Bản sao lưu chứa số tài khoản, nên để thư mục lưu ở iCloud Drive riêng của bạn.
-      </div>
-      <button class="primary" id="scBackup">Sao lưu nhanh bằng Phím tắt</button>
-      <label class="sc-use"><input type="checkbox" id="scUse"> Nút <b>Sao lưu</b> trong lời nhắc dùng cách này</label>
       <div class="import-card" id="impPwCard" hidden>
         <h3>File sao lưu có mật khẩu</h3>
         <div class="field"><label for="impPw"><span>Mật khẩu của file</span></label><input id="impPw" class="inp" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></div>
@@ -3399,22 +3458,49 @@ body.has-demo .h-pad{display:none}
           <button class="ghost" id="cancelImport">Huỷ</button>
         </div>
       </div>
-      <p class="inline-ok" id="syncMsg" hidden></p>
-      <p class="sync-err" id="syncErr" hidden></p>
-    </section>
+      <h3 class="st-l">File sao lưu</h3>
+      <div class="st-c">
+        <label class="st-r"><span class="st-x">Khoá file bằng mật khẩu<small>File có cả khoá API và mã bí mật</small></span><input type="checkbox" class="sw" id="bkPwOn"></label>
+        <label class="st-r file-btn">Nhập từ file<input type="file" id="importFile"></label>
+        <button type="button" class="st-r " id="csvBtn">Xuất CSV để mở bằng Excel</button>
+      </div>
+      <div id="bkPwBox" class="st-c st-p st-gap" hidden>
+        <div class="field"><label for="bkPw"><span>Mật khẩu file <span class="opt">(ít nhất 8 ký tự)</span></span></label><input id="bkPw" class="inp" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>
+        <div class="field"><label for="bkPw2"><span>Nhập lại mật khẩu</span></label><input id="bkPw2" class="inp" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>
+        <p class="set-now">App không lưu mật khẩu này, quên thì file không mở được.</p>
+      </div>
+      <h3 class="st-l">Sao lưu nhanh bằng Phím tắt</h3>
+      <div class="set-now info" id="infoSc" hidden>
+        <b>Cài một lần trong app Phím tắt:</b>
+        <ol class="sc-steps">
+          <li>Tạo phím tắt (vd <b>Backup 50k App</b>), bấm <b>ⓘ</b> ở dưới, bật <b>Hiện trong Bảng chia sẻ</b> (Show in Share Sheet).</li>
+          <li>Tác vụ đầu: <b>Nhận Tệp từ Bảng chia sẻ</b> (Receive Files from Share Sheet); nếu không có đầu vào: <b>Dừng</b> (Stop and Respond).</li>
+          <li>Thêm <b>Lưu tệp</b> (Save File): lưu <b>Đầu vào phím tắt</b> (Shortcut Input) vào thư mục iCloud Drive bạn chọn, tắt <b>Hỏi nơi lưu</b>, bật <b>Ghi đè</b>.</li>
+          <li>(Tuỳ chọn) <b>Hiện thông báo</b> "Đã sao lưu thành công".</li>
+          <li>Bấm nút dưới đây. Trong bảng chia sẻ, phím tắt nằm ở danh sách tác vụ phía dưới: bấm <b>Xem thêm</b> (View More), kéo xuống, chạm vào phím tắt.</li>
+          <li>Ghim cho lần sau: cuối danh sách đó chọn <b>Sửa tác vụ…</b> (Edit Actions), bấm <b>+</b> cạnh phím tắt để thêm vào <b>Mục ưa thích</b>.</li>
+        </ol>
+        Bản sao lưu chứa số tài khoản, nên để thư mục lưu ở iCloud Drive riêng của bạn.
+      </div>
+      <div class="st-c">
+        <button type="button" class="st-r ac" id="scBackup">Sao lưu vào iCloud Drive</button>
+        <label class="st-r"><span class="st-x">Dùng cách này khi app nhắc sao lưu</span><input type="checkbox" class="sw" id="scUse"></label>
+        <button type="button" class="st-r" data-info="infoSc" aria-label="Cách cài phím tắt"><span class="st-x">Cách cài phím tắt</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div id="bkMarkRow" hidden><button type="button" class="st-r" id="bkMark"><span class="st-x">Đánh dấu đã sao lưu hôm nay<small>Khi đã sao lưu bằng phím tắt mà app chưa nhận</small></span></button></div>
+      </div>
+      </div>
     </div>
 
     <div class="set-page" id="setLearn" hidden>
       <div class="set-head"><button class="set-back" data-back>‹ Cài đặt</button><h2 tabindex="-1">Chat đã học</h2><button class="ib" type="button" data-info="infoLearn" aria-expanded="false" aria-label="Giải thích">i</button></div>
       <p class="set-now info" id="infoLearn" hidden>Mỗi khi bạn sửa thẻ xác nhận rồi bấm Ghi, hoặc ghi khoản do Trợ lý AI hiểu, Chat nhớ cách hiểu đó. Lần sau gõ câu cùng kiểu (chỉ khác số tiền), máy dùng lại ngay, có nhãn 📚 Đã học, không cần AI. Những câu này cũng được gửi kèm làm ví dụ khi phải nhờ AI. Câu máy còn phân vân hoặc không hiểu được ghi ở mục dưới; khi máy đã học được thì tự bỏ khỏi danh sách. Tất cả nằm trong dữ liệu trên máy và đi theo file sao lưu.</p>
-      <p class="set-now" id="learnSum"></p>
-      <h4 class="sub">Câu đã học</h4>
-      <div id="learnList"></div>
-      <h4 class="sub">Viết tắt</h4>
-      <div id="aliasList"></div>
-      <h4 class="sub">Câu máy chưa hiểu</h4>
-      <div id="missList"></div>
-      <div class="set-row" style="margin-top:10px"><button class="ghost grow" id="missCopy" type="button">Sao chép danh sách câu chưa hiểu</button></div>
+      <div class="st-c st-k" id="learnSum"></div>
+      <h3 class="st-l">Câu đã học</h3>
+      <div class="st-c" id="learnList"></div>
+      <h3 class="st-l">Viết tắt</h3>
+      <div class="st-c" id="aliasList"></div>
+      <h3 class="st-l">Câu máy chưa hiểu</h3>
+      <div class="st-c"><div id="missList"></div><button type="button" class="st-r ac" id="missCopy">Sao chép danh sách</button></div>
       <p class="inline-ok" id="learnMsg" hidden></p>
     </div>
 
@@ -3426,17 +3512,16 @@ body.has-demo .h-pad{display:none}
         <p><b>Có trạm Cloudflare:</b> mở app là lấy ngay, app đang mở thì giao dịch tự hiện. Mất mạng thì bấm 📋 để chọn tệp TieuGon.txt.<br><b>Chưa có trạm:</b> bấm 📋 → Paste để dán từ bộ nhớ tạm.</p>
         <p>Giao dịch đã ghi hoặc đã bỏ không hiện lại; giao dịch cũ hơn 35 ngày được bỏ qua. Nội dung được làm gọn theo <button type="button" class="linkbtn" data-go="setLib">Thư viện nội dung</button> ngay trên máy.</p>
       </div>
-      <p class="set-lead">Phím tắt chuyển thông báo MB Bank sang app.</p>
       <div class="nst" id="notifStatus"></div>
       <button class="primary nst-go" type="button" id="wizOpen">Cài đặt từng bước</button>
-      <div class="set-list nst-list">
-        <label class="set-nav nst-tg"><span class="nav-t">Hiện nút 📋 cạnh ô chat</span><input type="checkbox" id="notifOn" class="sw"></label>
-        <button class="set-nav web-only" data-go="setRelay"><span class="nav-t">Trạm và mã bí mật</span><span class="nav-v" id="navRelay"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <div class="st-c">
+        <label class="st-r"><span class="st-x">Hiện nút 📋 cạnh ô chat</span><input type="checkbox" class="sw" id="notifOn"></label>
+        <button type="button" class="st-r web-only" data-go="setRelay"><span class="st-x">Trạm và mã bí mật</span><span class="nav-v" id="navRelay"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" class="st-r" data-go="setLib"><span class="st-x">Thư viện nội dung</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
-      <section class="set-group">
-        <h4 class="sub" style="margin-top:0">Thử</h4>
-        <div class="set-row" style="margin-top:6px"><button class="ghost grow" id="notifTest" type="button">Dán thử</button><button class="ghost grow" id="notifPick" type="button">Chọn tệp thử</button></div>
-      </section>
+      <h3 class="st-l">Thử</h3>
+      <div class="st-c"><button type="button" class="st-r ac" id="notifTest">Dán thử</button><button type="button" class="st-r ac" id="notifPick">Chọn tệp thử</button></div>
+      <p class="st-f">Phím tắt chuyển thông báo MB Bank sang app.</p>
     </div>
 
     <div class="set-page" id="setRelay" hidden>
@@ -3445,30 +3530,31 @@ body.has-demo .h-pad{display:none}
         <p><b>Không lưu trữ:</b> trạm chỉ giữ thông báo trong lúc chờ app lấy; app nhận xong là xoá, không ai lấy thì tự xoá sau 3 ngày. Trạm không ghi nhật ký và không biết Thư viện nội dung.</p>
         <p>Trạm nằm trong tài khoản Cloudflare của chính bạn. Lần bấm Kiểm tra đầu tiên gắn mã bí mật của máy này với trạm; xoá trắng ô địa chỉ để thôi dùng.</p>
       </div>
-      <p class="set-lead">Trạm Cloudflare của bạn đẩy giao dịch sang app ngay khi có.</p>
       <p class="set-now info warn" id="relayUpd" hidden></p>
-      <section class="set-group">
-        <div class="field" style="margin-top:0"><label for="relayUrl"><span>Địa chỉ trạm</span></label><input id="relayUrl" class="inp" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://tieugon-relay.<tên>.workers.dev"></div>
-        <div class="set-row"><p class="set-now grow" style="margin:0">Mã bí mật: <b id="relayKey" style="font-family:ui-monospace,monospace; letter-spacing:.5px"></b></p><button class="ghost" type="button" id="relayKeyCopy">Chép mã</button></div>
-        <div class="set-row"><button class="ghost grow" id="relayTest" type="button">Kiểm tra</button><button class="ghost grow" id="relayForget" type="button" hidden>Xoá hết trên Cloudflare</button></div>
+      <div class="st-c st-p">
+        <div class="field"><label for="relayUrl"><span>Địa chỉ trạm</span></label><input id="relayUrl" class="inp" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://tieugon-relay.<tên>.workers.dev"></div>
+        <button class="primary" id="relayTest" type="button">Kiểm tra</button>
         <p class="set-now" id="relayTestMsg" role="status" aria-live="polite" hidden></p>
-        <a class="ghost deploy-btn" id="relayDeploy" target="_blank" rel="noopener" href="#">Tạo trạm mới trên Cloudflare ↗</a>
-      </section>
+      </div>
+      <p class="st-f">Trạm Cloudflare của bạn đẩy giao dịch sang app ngay khi có.</p>
+      <div class="st-c st-gap">
+        <div class="st-r"><span class="st-x">Mã bí mật<small id="relayKey" style="font-family:ui-monospace,monospace; letter-spacing:.5px"></small></span><button class="st-sm" type="button" id="relayKeyCopy">Chép mã</button></div>
+        <a class="st-r ac" id="relayDeploy" target="_blank" rel="noopener" href="#">Tạo trạm mới trên Cloudflare ↗</a>
+      </div>
+      <div class="st-c st-gap" id="relayForgetBox"><button type="button" class="st-r dg" id="relayForget" hidden>Xoá hết trên Cloudflare</button></div>
     </div>
 
     <div class="set-page" id="setWiz" hidden>
       <div class="set-head"><button class="set-back" data-back="setNotif">‹ Tự ghi từ thông báo</button><h2 tabindex="-1">Cài đặt từng bước</h2></div>
-      <section class="set-group wiz" id="wizBox"></section>
+      <section class="st-c st-p wiz" id="wizBox"></section>
     </div>
 
     <div class="set-page" id="setLib" hidden>
       <div class="set-head"><button class="set-back" id="libBack" data-back>‹ Cài đặt</button><h2 tabindex="-1">Thư viện nội dung</h2><button class="ib" type="button" data-info="infoLib" aria-expanded="false" aria-label="Giải thích">i</button></div>
       <p class="set-now info" id="infoLib" hidden>Mỗi quy tắc đổi phần nội dung khó đọc của thông báo ngân hàng (vd "MBCT … chuyen tien D25X…/1234") thành chữ gọn bạn muốn, và có thể tự gắn tag. Chạy ngay trên máy lúc giao dịch hiện ra trong Chat. Quy tắc nằm trong dữ liệu của app (được mã hoá khi bật mã PIN), đi theo file sao lưu, không gửi đi đâu và không nằm trong mã nguồn. Các thông báo gần đây dùng để thử chỉ lưu trên máy này (40 thông báo cuối).</p>
-      <p class="set-lead">Đổi nội dung khó đọc của thông báo thành chữ gọn, tự gắn tag.</p>
-      <p class="set-now" id="libSum"></p>
-      <div class="set-row"><button class="ghost grow" id="libAdd" type="button">＋ Thêm quy tắc</button><button class="ghost grow" id="libPasteBtn" type="button">Dán từ Google Sheet</button></div>
+      <div class="st-two"><button class="st-gh" id="libAdd" type="button">Thêm quy tắc</button><button class="st-gh" id="libPasteBtn" type="button">Dán từ Google Sheet</button></div>
 
-      <section class="set-group lib-form" id="libForm" hidden aria-labelledby="libFormTitle">
+      <section class="st-c st-p st-gap lib-form" id="libForm" hidden aria-labelledby="libFormTitle">
         <h3 id="libFormTitle">Quy tắc mới</h3>
         <div class="field"><label><span>Tìm theo</span></label>
           <div class="seg seg3" id="libBy" role="group" aria-label="Tìm theo">
@@ -3513,7 +3599,7 @@ body.has-demo .h-pad{display:none}
         <div class="set-row"><button class="ghost grow" id="libCancel" type="button">Huỷ</button><button class="ghost grow danger" id="libDel" type="button" hidden>Xoá quy tắc</button></div>
       </section>
 
-      <section class="set-group" id="libPaste" hidden>
+      <section class="st-c st-p st-gap" id="libPaste" hidden>
         <h3>Dán từ Google Sheet</h3>
         <p class="set-now">Trong Sheet chọn hai cột <b>A:B</b> (từ khoá, nội dung thay) → Chép, rồi dán vào ô dưới. Dòng tiêu đề tự bỏ; từ khoá đã có thì bỏ qua.</p>
         <textarea id="libPasteIn" class="inp mono" rows="6" placeholder="GRABFOOD&#9;Ăn GrabFood&#10;^ck&#9;Chuyển tiền"></textarea>
@@ -3521,13 +3607,16 @@ body.has-demo .h-pad{display:none}
         <div class="set-row"><button class="ghost grow" id="libPasteCancel" type="button">Huỷ</button><button class="primary grow" id="libPasteGo" type="button" disabled style="margin-top:0">Nhập</button></div>
       </section>
 
-      <h4 class="sub">Quy tắc <span class="opt">· xét từ trên xuống, khớp quy tắc đầu tiên là dừng</span></h4>
-      <div id="libList"></div>
+      <h3 class="st-l">Quy tắc</h3>
+      <div class="st-c" id="libList"></div>
+      <p class="st-f">Xét từ trên xuống, khớp quy tắc đầu tiên là dừng. <span id="libSum"></span></p>
 
-      <h4 class="sub">Gợi ý từ thông báo chưa có quy tắc</h4>
-      <div id="libSuggest"></div>
+      <h3 class="st-l">Gợi ý từ thông báo chưa có quy tắc</h3>
+      <div class="st-c" id="libSuggest"></div>
 
-      <details class="set-more lib-help"><summary>Cách viết từ khoá</summary>
+      <h3 class="st-l">Khác</h3>
+      <div class="st-c">
+      <details class="st-d lib-help"><summary>Cách viết từ khoá</summary>
         <table class="lib-syntax">
           <tr><td><code>grabfood</code></td><td>Nội dung chứa “grabfood”. Không phân biệt hoa thường, có dấu hay không.</td></tr>
           <tr><td><code>ck</code></td><td>Từ 3 ký tự trở xuống phải đứng thành từ riêng (không khớp “ckb”).</td></tr>
@@ -3549,32 +3638,32 @@ body.has-demo .h-pad{display:none}
         </table>
         <p class="set-now">Quy tắc cụ thể hơn được xét trước: có điều kiện người nhận, người gửi, tài khoản hay số tiền; nhiều điều kiện hơn; từ khoá dài hơn.</p>
       </details>
-      <div class="set-row"><button class="ghost grow" id="libCopy" type="button">Chép thành bảng</button><button class="ghost grow" id="libClearRaw" type="button">Xoá thông báo thử</button></div>
+      <button type="button" class="st-r " id="libCopy">Chép thành bảng</button><button type="button" class="st-r dg" id="libClearRaw">Xoá thông báo thử</button></div>
       <p class="inline-ok" id="libMsg" hidden></p>
     </div>
 
     <div class="set-page" id="setStore" hidden>
       <div class="set-head"><button class="set-back" data-back>‹ Cài đặt</button><h2 tabindex="-1">Dung lượng</h2></div>
-<section class="set-group" aria-labelledby="gStore">
-      <div class="meter" aria-hidden="true"><span id="storBar"></span></div>
-      <p class="meter-cap" id="storPct"></p>
-      <p class="sync" id="idbWhy" hidden></p>
-      <div class="set-row" id="idbRetryRow" hidden><button class="ghost grow" id="idbRetry">Thử mở lại IndexedDB</button></div>
-      <dl class="stor">
-        <div><dt>Dữ liệu của bạn</dt><dd class="num" id="storData">–</dd></div>
-        <div><dt>Bản lưu để mở offline</dt><dd class="num" id="storCache">–</dd></div>
-      </dl>
-      <p class="sync" id="appVersion">Phiên bản v252</p>
-      <p class="sync" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
-
-      <h4 class="sub">Nhật ký lỗi</h4>
-      <p class="set-now" id="errLogState"></p>
-      <pre class="errlog" id="errLogBox" hidden></pre>
-      <div class="set-row" id="errLogRow" hidden style="margin-top:8px"><button class="ghost grow" id="errLogCopy">Sao chép để gửi</button><button class="ghost grow" id="errLogShow">Xem</button><button class="ghost danger" id="errLogClear">Xoá</button></div>
-
-      <h4 class="sub">Xoá dữ liệu</h4>
-      <div class="set-row"><button class="ghost danger grow" id="clearToday">Xoá hết khoản chi hôm nay</button></div>
-      <div class="set-row"><button class="ghost danger grow" id="wipeBtn">Xoá toàn bộ dữ liệu trên máy này</button></div>
+      <div class="st-c st-p">
+        <div class="st-b"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.500" ry="2.800"/><path d="M4.500 6v12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V6M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg></i><div><b>Chỗ lưu trên máy</b><span id="storPct"></span></div></div>
+        <div class="meter" aria-hidden="true"><span id="storBar"></span></div>
+        <p class="sync" id="idbWhy" hidden></p>
+        <div class="set-row" id="idbRetryRow" hidden><button class="ghost grow" id="idbRetry">Thử mở lại IndexedDB</button></div>
+      </div>
+      <div class="st-c st-gap">
+        <div class="st-r"><span class="st-x">Dữ liệu của bạn</span><span class="nav-v num" id="storData">–</span></div>
+        <div class="st-r"><span class="st-x">Bản lưu để mở khi mất mạng</span><span class="nav-v num" id="storCache">–</span></div>
+        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v253</span></div>
+      </div>
+      <p class="st-f" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
+      <h3 class="st-l">Nhật ký lỗi</h3>
+      <div class="st-c st-p">
+        <p class="set-now" id="errLogState"></p>
+        <pre class="errlog" id="errLogBox" hidden></pre>
+        <div class="set-row" id="errLogRow" hidden><button class="ghost grow" id="errLogCopy">Sao chép để gửi</button><button class="ghost grow" id="errLogShow">Xem</button><button class="ghost danger" id="errLogClear">Xoá</button></div>
+      </div>
+      <h3 class="st-l">Xoá dữ liệu</h3>
+      <div class="st-c"><button type="button" class="st-r dg" id="clearToday">Xoá hết khoản chi hôm nay</button><button type="button" class="st-r dg" id="wipeBtn">Xoá toàn bộ dữ liệu trên máy này</button></div>
       <p class="inline-ok" id="wipeMsg" hidden></p>
       <div class="import-card wipe-card" id="wipeCard" hidden>
         <h3>Xoá toàn bộ dữ liệu?</h3>
@@ -3586,10 +3675,16 @@ body.has-demo .h-pad{display:none}
           <button class="ghost" id="wipeCancel">Huỷ</button>
         </div>
       </div>
-    </section>
     </div>
 
   </div>
+</div>
+<div class="sheet-back top" id="infoBack" hidden></div>
+<div class="sheet top" id="infoSheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <h2 id="infoTitle" tabindex="-1"></h2>
+  <div id="infoBody"></div>
+  <button type="button" class="primary" id="infoOk">Đã hiểu</button>
 </div>
 <div class="sheet-back top" id="cardBack" hidden></div>
 <div class="sheet top" id="cardSheet" role="dialog" aria-modal="true" aria-labelledby="cardSheetTitle" hidden>
@@ -4121,16 +4216,16 @@ body.has-demo .h-pad{display:none}
 <input type="file" id="phFile" accept="image/*" hidden>
 <div class="ph-view" id="phView" role="dialog" aria-modal="true" aria-label="Ảnh hoá đơn" hidden><img id="phImg" alt="Ảnh hoá đơn"><div class="ph-bar"><button type="button" id="phDel">Bỏ ảnh này</button><button type="button" id="phClose">Đóng</button></div></div>
 <div class="update-bar notif-bar" id="notifBar" role="status" hidden><p>📋 Vừa có thông báo ngân hàng?</p><button id="notifGo" type="button">Ghi</button><button id="notifGo2" type="button" hidden>Chọn tệp</button><button class="nx" id="notifX" type="button" aria-label="Ẩn">✕</button></div>
-<script src="parse-vi.js?v=252"></script>
-<script src="thu-vien-cau.js?v=252"></script>
-<script src="quy-tac.js?v=252"></script>
-<script src="du-lieu.js?v=252"></script>
-<script src="doc-so-tk.js?v=252"></script>
-<script src="doc-khoan-vay.js?v=252"></script>
-<script src="tich-luy.js?v=252"></script>
-<script src="mua-duoc.js?v=252"></script>
-<script src="native.js?v=252"></script>
-<script src="lock.js?v=252"></script>
+<script src="parse-vi.js?v=253"></script>
+<script src="thu-vien-cau.js?v=253"></script>
+<script src="quy-tac.js?v=253"></script>
+<script src="du-lieu.js?v=253"></script>
+<script src="doc-so-tk.js?v=253"></script>
+<script src="doc-khoan-vay.js?v=253"></script>
+<script src="tich-luy.js?v=253"></script>
+<script src="mua-duoc.js?v=253"></script>
+<script src="native.js?v=253"></script>
+<script src="lock.js?v=253"></script>
 <script>
 /* ---------- kho dữ liệu ----------
    Dữ liệu chính nằm trong IndexedDB (cơ sở dữ liệu "ngay50k", bảng "kv"), không còn chung giới hạn 5 MB của localStorage.
@@ -4761,6 +4856,10 @@ function startNgay50k(){
   const sumLimit = items => (items||[]).reduce((a,b)=> a + (isFx(b) ? 0 : (Number(b.amt)||0)), 0);
   /* v107: hạn mức ngày tính cả chi từ tài khoản/ví lẫn quẹt thẻ (không tính khoản định kỳ) */
   function dayLimit(k){ return sumLimit(state.days[k]) + sumLimit((state.cardTx || {})[k]); }
+  /* v253: ô hạn mức có nút trừ, cộng và mức chọn nhanh; budNew = mức đang chọn chưa lưu (0 = chưa đổi) */
+  var budNew = 0;
+  function budMark(v){ $("saveBudget").hidden = !v || v === state.budget; document.querySelectorAll("#budChips [data-b]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.b === v ? "true" : "false")); }
+  function budShow(){ const v = budNew || state.budget; if(document.activeElement !== $("budgetInput") || budNew !== (parseInt(digits($("budgetInput").value), 10) || 0)) $("budgetInput").value = v.toLocaleString("vi-VN"); budMark(v); }
   function flash(id, text){ const el = $(id); el.textContent = text; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(()=>el.hidden = true, 3000); }
 
   /* ---------- contacts ---------- */
@@ -5520,7 +5619,7 @@ function startNgay50k(){
     $("weekSum").innerHTML = tracked
       ? "Giữ đúng hạn mức <strong>" + kept + "/" + tracked + "</strong> ngày trước đó. Tổng 7 ngày: <strong>" + fmt(total) + "</strong>."
       : "Ghi vài ngày để thấy mình giữ hạn mức thế nào. Chạm vào một cột để xem lại ngày đó.";
-    $("budgetInput").placeholder = "Hạn mức mới, vd: " + (b === 50000 ? "60.000" : "50.000");
+    if(!budNew) budShow();
     if(!$("formBox").hidden) refreshForm();
   }
 
@@ -7617,10 +7716,17 @@ function startNgay50k(){
   $("cAcct").addEventListener("input", e => { e.target.value = acctOf(e.target.value); refreshContactForm(); });
   $("saveContactBtn").onclick = saveContactForm;
 
+  function budSet(v){ budNew = Math.max(0, Math.min(999999999, v)); if(budNew === state.budget) budNew = 0; budShow(); }
+  $("budMinus").onclick = () => budSet(Math.max(10000, (budNew || state.budget) - 10000));
+  $("budPlus").onclick = () => budSet((budNew || state.budget) + 10000);
+  $("budChips").onclick = e => { const b = e.target.closest("[data-b]"); if(b) budSet(+b.dataset.b); };
+  $("budgetInput").addEventListener("input", e => { const v = parseInt(digits(e.target.value), 10) || 0; e.target.value = v ? v.toLocaleString("vi-VN") : ""; budNew = v === state.budget ? 0 : v; budMark(v); });
+  $("budgetInput").addEventListener("blur", () => { if(!digits($("budgetInput").value)) budNew = 0; budShow(); });
+  $("saveBudget").addEventListener("pointerdown", e => e.preventDefault());   /* giữ số đang gõ tới khi bấm xong */
   $("saveBudget").onclick = () => {
     const v = parseInt(digits($("budgetInput").value),10);
     if(!(v>=1000)){ flash("budgetMsg", "Nhập hạn mức theo đồng, vd: 50000"); return; }
-    state.budget = v; $("budgetInput").value = ""; persist(); renderAll(); flash("budgetMsg", "✓ Đã lưu hạn mức " + fmt(v) + "/ngày");
+    state.budget = v; budNew = 0; $("budgetInput").blur(); persist(); renderAll(); budShow(); flash("budgetMsg", "✓ Đã lưu hạn mức " + fmt(v) + "/ngày");
   };
   $("clearToday").onclick = () => {
     if(!todays().length) return;
@@ -11853,9 +11959,9 @@ function startNgay50k(){
   function backTarget(){
     /* bottom-up popups close with their own ✕ button, not with a swipe */
     if(!$("tagSheet").hidden || !$("editSheet").hidden || !$("filterSheet").hidden || !$("formSheet").hidden
-       || !$("cardSheet").hidden || !$("pasteSheet").hidden || !$("cardEditSheet").hidden) return null;
+       || !$("cardSheet").hidden || !$("pasteSheet").hidden || !$("cardEditSheet").hidden || !$("infoSheet").hidden) return null;
     if(balEditing && !settingsOpen) return closeBalance;
-    if(settingsOpenNow()) return setPage === "setHome" ? closeSettings : () => showSetPage(setPage === "setTagOne" ? "setTags" : setPage === "setRelay" || setPage === "setWiz" ? "setNotif" : "setHome", true);
+    if(settingsOpenNow()) return setPage === "setHome" ? closeSettings : () => showSetPage(setPage === "setTagOne" ? "setTags" : setPage === "setCost" ? "setAI" : setPage === "setRelay" || setPage === "setWiz" ? "setNotif" : "setHome", true);
     if(npStack.length && !settingsOpen) return npBack;
     if(!$("incomeForm").hidden) return () => $("cancelIncome").click();
     if(!$("contactForm").hidden) return () => $("cancelContact").click();
@@ -12896,8 +13002,9 @@ function startNgay50k(){
     });
   })();
   document.addEventListener("click", e => {
-    const b = e.target.closest(".ib[data-info]"); if(!b) return;
+    const b = e.target.closest("[data-info]"); if(!b) return;
     const t = $(b.dataset.info); if(!t) return;
+    if(b.closest("#settings")){ openInfo(b.dataset.info, b.classList.contains("st-r") ? b.textContent.trim() : ""); return; }
     const open = t.hidden;
     t.hidden = !open;
     b.setAttribute("aria-expanded", open ? "true" : "false");
@@ -12984,13 +13091,11 @@ function startNgay50k(){
 
   function renderBackup(){
     const last = Number(lsGet(BK_KEY)) || 0;
-    const st = $("backupState");
     if(!last){
-      st.textContent = hasData() ? "Chưa sao lưu lần nào. Nếu xoá app hoặc mất máy, dữ liệu sẽ mất theo." : "Chưa có dữ liệu để sao lưu.";
-      st.classList.toggle("stale", hasData());
+      if(hasData()) stBox("backupState", "Chưa sao lưu lần nào", "Xoá app hoặc mất máy là mất dữ liệu.", "w"); else stBox("backupState", "Chưa có dữ liệu", "Ghi vài khoản rồi hãy sao lưu.", "");
     } else {
-      st.textContent = "Sao lưu gần nhất: " + agoText(last) + ".";
-      st.classList.toggle("stale", daysAgo(last) >= NUDGE_DAYS);
+      const old = daysAgo(last) >= NUDGE_DAYS;
+      stBox("backupState", "Đã sao lưu " + agoText(last), old ? "Đã lâu, nên sao lưu lại." : "File nằm ở nơi bạn đã lưu.", old ? "w" : "o");
     }
     if($("bkMarkRow")) $("bkMarkRow").hidden = !hasData() || (last && daysAgo(last) < 1);
     const snooze = Number(lsGet(SNOOZE_KEY)) || 0;
@@ -13702,7 +13807,7 @@ function startNgay50k(){
       row.innerHTML = '<span class="t"><b><span class="lib-k"></span><span class="arrow">→</span><span class="lib-r"></span></b><small></small></span><span class="n"></span>';
       row.querySelector(".lib-k").textContent = rule.k;
       row.querySelector(".lib-r").textContent = rule.r || "(giữ nguyên)";
-      row.querySelector("small").textContent = (rule.off ? "Đang tắt · " : "") + (p.ok ? R.explain(rule.k).text : "⚠️ " + p.errors[0]) + (tg ? " · tag " + tg.name : "");
+      row.querySelector("small").textContent = (rule.off ? "Đang tắt · " : "") + (p.ok ? R.explain(rule.k).text : "⚠️ " + p.errors[0]) + (tg ? " · tag " + tg.label : "");
       const n = row.querySelector(".n"); if(cnt[rule.id]) n.textContent = cnt[rule.id] + " lần"; else n.remove();
       row.onclick = () => libOpen(rule);
       box.appendChild(row);
@@ -13890,11 +13995,35 @@ function startNgay50k(){
   document.addEventListener("visibilitychange", () => { if(document.hidden) hideNotifBar(); });
 
   /* ---- settings navigation ---- */
-  const SET_PAGES = ["setHome","setLock","setSpend","setAI","setTheme","setPeople","setTags","setTagOne","setSync","setStore","setLearn","setNotif","setRelay","setWiz","setLib"];
+  const SET_PAGES = ["setHome","setLock","setSpend","setAI","setTheme","setPeople","setTags","setTagOne","setSync","setStore","setLearn","setNotif","setRelay","setWiz","setLib","setCost"];
   let setPage = "setHome";
   var setPrev = "setHome";
   /* v171: Màn hình mở đầu gộp vào Giao diện; Ngân hàng, Hạn mức, Khoản định kỳ gộp thành một trang */
   const SET_ALIAS = { setStart:"setTheme", setBank:"setSpend", setBudget:"setSpend", setRecur:"setSpend" };
+  /* v253: một thanh đầu dùng chung cho mọi trang Cài đặt: quay lại · tên trang · nút giải thích hoặc thêm */
+  function setHeadSync(){
+    const el = $(setPage), h = el.querySelector(".set-head h2"), inf = el.querySelector(".set-head [data-info]"), act = $("setAct");
+    $("settingsTitle").textContent = h ? h.textContent : "Cài đặt";
+    act.hidden = !(inf || setPage === "setTags");
+    act.setAttribute("aria-label", inf ? "Giải thích" : "Tạo tag mới");
+    act.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (inf ? '<circle cx="12" cy="12" r="8.5"/><path d="M12 11.2V16M12 8h.01"/>' : '<path d="M12 5v14M5 12h14"/>') + '</svg>';
+    act.onclick = () => { if(inf) openInfo(inf.dataset.info, h.textContent); else { $("newTagSet").click(); $("settings").scrollTop = 0; } };
+  }
+  /* phần giải thích trượt lên từ đáy; nội dung mượn từ khối .info của trang, đóng thì trả lại chỗ cũ */
+  let infoFrom = null;
+  function openInfo(id, title){
+    const t = $(id); if(!t || infoFrom) return;
+    infoFrom = t; $("infoTitle").textContent = title || "Giải thích";
+    while(t.firstChild) $("infoBody").appendChild(t.firstChild);
+    $("infoSheet").scrollTop = 0; showSheet("infoSheet", "infoBack");
+  }
+  function closeInfo(){
+    if(!infoFrom) return;
+    const t = infoFrom; infoFrom = null; hideSheet("infoSheet", "infoBack");
+    setTimeout(() => { while($("infoBody").firstChild) t.appendChild($("infoBody").firstChild); }, 300);
+  }
+  $("infoOk").onclick = $("infoBack").onclick = closeInfo;
+  $("infoBody").addEventListener("click", e => { if(e.target.closest("[data-go], a")) closeInfo(); });
   function showSetPage(id, back){
     id = SET_ALIAS[id] || id;
     if(!back) setPrev = setPage;
@@ -13903,19 +14032,19 @@ function startNgay50k(){
     const el = $(id);
     el.classList.remove("back"); void el.offsetWidth; if(back) el.classList.add("back");
     $("settings").scrollTop = 0;
-    const h = el.querySelector("h2"); if(h) h.focus({ preventScroll:true });
+    setHeadSync(); $("settingsTitle").focus({ preventScroll:true });
     if(id === "setHome") renderSetHome();
     if(id === "setAI") renderAISet();
     if(id === "setStore"){ renderStorage(); measureCache(); renderErrLog(); }
     if(id === "setTags") renderTagList();
     if(id === "setPeople"){ closeContactForm(); renderPeople(); }
-    if(id === "setSpend") renderRecur();
+    if(id === "setSpend"){ budNew = 0; budShow(); renderRecur(); }
     if(id === "setLearn") renderLearn();
     if(id === "setLock") renderLockSet();
     if(id === "setNotif"){ $("notifOn").checked = notifOn(); renderNotifStatus(); }
     if(id === "setRelay"){ renderRelaySet(); $("relayTestMsg").hidden = true; }
     if(id === "setWiz") renderWiz();
-    if(id === "setLib"){ const fromN = setPrev === "setNotif"; $("libBack").dataset.back = fromN ? "setNotif" : "setHome"; $("libBack").textContent = fromN ? "‹ Tự ghi từ thông báo" : "‹ Cài đặt"; libClose(); $("libPaste").hidden = true; $("libMsg").hidden = true; renderLib(); }
+    if(id === "setLib"){ const fromN = setPrev === "setNotif"; $("libBack").dataset.back = fromN ? "setNotif" : "setHome";  libClose(); $("libPaste").hidden = true; $("libMsg").hidden = true; renderLib(); }
   }
   /* v118: trang Chat đã học */
   const MISS_WHY = { noitem:"không tìm ra khoản nào", query:"câu hỏi khó", leftover:"thừa chữ không có số tiền", numbers:"nhiều số tiền hơn số khoản", words:"có chữ khó (chia, sửa, %…)", card:"không rõ thẻ nào", who:"không rõ người vay", long:"câu dài", khong_hieu:"máy không hiểu", sai:"bạn báo máy hiểu sai" };
@@ -13941,7 +14070,7 @@ function startNgay50k(){
   function renderLearn(){
     const L = state.learn || [], M = state.miss || [];
     const hits = L.reduce((a, r) => a + (r.hits || 0), 0);
-    $("learnSum").textContent = "Đã học " + L.length + " câu · dùng lại " + hits + " lần không cần AI · " + M.length + " câu máy chưa hiểu.";
+    $("learnSum").innerHTML = [[L.length, "câu đã học"], [hits, "lần dùng lại"], [M.length, "câu chưa hiểu"]].map(x => "<div><b>" + x[0] + "</b>" + x[1] + "</div>").join("");
     const lb = $("learnList"); lb.innerHTML = "";
     if(!L.length) lb.innerHTML = '<p class="empty">Chưa học câu nào. Sửa thẻ xác nhận trong Chat rồi bấm Ghi là máy nhớ.</p>';
     L.slice().sort((a, b) => (b.used || b.t || 0) - (a.used || a.t || 0)).slice(0, 80).forEach(r => {
@@ -13976,7 +14105,7 @@ function startNgay50k(){
     $("navTags").textContent = allTags().length + " tag";
     if($("navPeople")) $("navPeople").textContent = (state.contacts || []).length ? (state.contacts.length + " người") : "chưa có ai";
     const last = Number(lsGet(BK_KEY)) || 0;
-    $("navSync").textContent = last ? agoText(last) : "chưa sao lưu";
+    $("navSync").textContent = last ? agoText(last) : "chưa sao lưu"; $("navSync").classList.toggle("w", hasData() && (!last || daysAgo(last) >= NUDGE_DAYS));
     $("navNotif").textContent = notifOn() ? "Bật" : "Tắt";
     $("navStore").textContent = $("storData").textContent === "–" ? "" : $("storData").textContent;
     $("appVersionHome").textContent = $("appVersion").textContent;
@@ -14038,19 +14167,19 @@ function startNgay50k(){
   /* ---- khoá app (lock.js) ---- */
   let pkOk = null;
   function lockFlash(ok, t){ const a = $("lockMsg"), b = $("lockErrMsg"); a.hidden = b.hidden = true; if(!t) return; const el = ok ? a : b; el.innerHTML = t; el.hidden = false; }
+  function stBox(id, t, sub, cls){ const e = $(id); e.className = "st-b" + (cls ? " " + cls : ""); e.querySelector("b").textContent = t; e.querySelector("span").textContent = sub; }   /* ô tình trạng đầu trang */
   function renderLockSet(){
     const on = N50KLock.isOn(), m = N50KLock.meta();
     $("lockOff").hidden = on; $("lockOnBox").hidden = !on;
-    if(!N50KLock.supported()){ $("lockState").textContent = "Trình duyệt này không hỗ trợ mã hoá nên chưa bật khoá được."; $("lockEnable").disabled = true; return; }
-    $("lockState").innerHTML = on
-      ? "<b>Đang bật.</b> Mở app phải nhập mã PIN " + m.len + " số" + (m.pk ? " hoặc dùng Face ID" : "") + ". Dữ liệu trên máy đã được mã hoá."
-      : "Đang tắt: ai cầm máy của bạn cũng mở được app. Đặt mã PIN để khoá app và mã hoá dữ liệu trên máy.";
+    if(!N50KLock.supported()){ stBox("lockState", "Chưa bật được", "Trình duyệt này không hỗ trợ mã hoá.", "w"); $("lockEnable").disabled = true; return; }
+    if(on) stBox("lockState", "Đang bật", "Mở bằng mã PIN " + m.len + " số" + (m.pk ? " hoặc Face ID" : "") + ". Dữ liệu trên máy đã được mã hoá.", "o");
+    else stBox("lockState", "Đang tắt", "Ai cầm máy của bạn cũng mở được app.", "");
     widgetPush();
     if(!on) return;
     $("wgShow").checked = lsGet("ngay50k:wgShow") === "1";
     document.querySelectorAll("#lockAutoSeg button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.auto) === m.auto)));
-    $("pkToggle").textContent = m.pk ? "Tắt mở bằng Face ID" : "Bật mở bằng Face ID";
-    $("pkState").textContent = m.pk ? "Đang bật. Mã PIN vẫn dùng được khi Face ID không nhận." : "Mở app bằng Face ID thay cho nhập mã PIN.";
+    $("pkToggle").setAttribute("aria-checked", m.pk ? "true" : "false");
+    $("pkState").textContent = m.pk ? "Mã PIN vẫn dùng được khi Face ID không nhận" : "Mở app bằng Face ID thay cho nhập mã PIN";
     if(pkOk === null) N50KLock.pkAvailable().then(v => { pkOk = v; renderLockSet(); });
     else if(!pkOk && !m.pk){ $("pkToggle").disabled = true; $("pkState").textContent = "Máy hoặc trình duyệt này không có Face ID, Touch ID cho web app."; }
   }
@@ -14097,21 +14226,25 @@ function startNgay50k(){
   function renderTagList(){
     const box = $("tagList"); box.innerHTML = "";
     const mine = (state.tags||[]).filter(t => !t.hidden);
-    TAG_LIB.concat(mine).forEach(t => {
+    const G = [["Đang dùng", []], ["Chưa dùng", []], ["Đang ẩn", []]];
+    TAG_LIB.concat(mine).forEach(t => G[tagIsOff(t.id) ? 2 : tagUses(t.id) ? 0 : 1][1].push(t));
+    G.forEach(([name, list]) => { if(!list.length) return;
+    const h = document.createElement("h3"); h.className = "st-l"; h.textContent = name; box.appendChild(h);
+    const gl = document.createElement("div"); gl.className = "set-list"; box.appendChild(gl);
+    list.forEach(t => {
       const b = document.createElement("button");
       b.className = "set-nav tag-row" + (tagIsOff(t.id) ? " off" : "");
-      b.innerHTML = '<span class="ic" aria-hidden="true"></span><span class="nav-t"></span><span class="nav-v"></span>'
-        + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+      b.innerHTML = '<span class="ic st-i" aria-hidden="true"></span><span class="nav-t"></span><span class="nav-v"></span>'
+        + '<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
       icSet(b.querySelector(".ic"), t.icon);
       b.querySelector(".nav-t").textContent = t.label;
       const n = tagUses(t.id), bits = [];
       if(mine.indexOf(t) >= 0) bits.push("tự tạo");
-      if(tagIsOff(t.id)) bits.push("đang ẩn");
-      bits.push(n ? n + " khoản" : "chưa dùng");
+      if(n) bits.push(n + " khoản");
       b.querySelector(".nav-v").textContent = bits.join(" · ");
       b.onclick = () => openTagOne(t.id);
-      box.appendChild(b);
-    });
+      gl.appendChild(b);
+    }); });
   }
   function isCustom(id){ return (state.tags||[]).some(t => t.id === id); }
   function openTagOne(id){
@@ -14128,7 +14261,7 @@ function startNgay50k(){
       $("tagOneName").value = t.label; $("tagOneEmoji").value = ""; oneIcon = t.icon;
       buildIcons($("tagOneIcons"), t.icon, ic => { oneIcon = ic; $("tagOneEmoji").value = ""; });
     }
-    $("tagOneToggle").textContent = tagIsOff(id) ? "Hiện lại tag này" : "Ẩn tag này khỏi danh sách chọn";
+    $("tagOneToggle").setAttribute("aria-checked", tagIsOff(id) ? "false" : "true");
     delete $("tagOneDel").dataset.armed; $("tagOneDel").textContent = "Xoá tag này";
     $("tagOneMsg").hidden = true;
     showSetPage("setTagOne");
@@ -14157,7 +14290,7 @@ function startNgay50k(){
   $("tagOneToggle").onclick = () => {
     const off = !tagIsOff(tagOneId);
     setTagOff(tagOneId, off);
-    $("tagOneToggle").textContent = off ? "Hiện lại tag này" : "Ẩn tag này khỏi danh sách chọn";
+    $("tagOneToggle").setAttribute("aria-checked", off ? "false" : "true");
     flash("tagOneMsg", off ? "Đã ẩn khỏi danh sách chọn." : "✓ Đã hiện lại tag này.");
     renderAll(); renderTagList();
   };
@@ -14187,7 +14320,7 @@ function startNgay50k(){
     $("newTagSetBox").hidden = true; $("newTagSet").hidden = false;
   };
   $("openSettings").onclick = openSettings;
-  $("closeSettings").onclick = closeSettings;
+  $("closeSettings").onclick = () => { const b = setPage !== "setHome" && $(setPage).querySelector("[data-back]"); b ? b.click() : closeSettings(); };
   document.addEventListener("keydown", e => { if(e.key === "Escape" && settingsOpen) closeSettings(); });
   const _clearToday = $("clearToday").onclick;
   $("clearToday").onclick = () => {
@@ -14564,7 +14697,7 @@ function startNgay50k(){
   $("csvBtn").onclick = exportCSV;
   $("nudgeGo").onclick = () => {
     if(lsGet(SCUSE_KEY) === "1"){ quickBackup().then(() => renderBackup()); return; }
-    openSettings(); setTimeout(() => $("syncBox").scrollIntoView({ behavior:"smooth", block:"start" }), 280); exportData();
+    openSettings(); showSetPage("setSync"); exportData();
   };
   $("nudgeLater").onclick = () => { lsSet(SNOOZE_KEY, String(Date.now() + 86400000)); renderBackup(); };
   $("wipeBtn").onclick = () => {

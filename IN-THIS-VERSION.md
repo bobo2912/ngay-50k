@@ -1,6 +1,17 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v252, ngày 27/12/2026
+**Phiên bản hiện tại:** v253, ngày 27/12/2026
+
+---
+
+## Có gì mới trong v253 (so với v252) – Icon Trợ lý mới, làm lại Cài đặt
+
+- **Icon Trợ lý:** bong bóng đặc có tia sáng, rõ hơn cả khi đang mở Trợ lý.
+- **Cài đặt:** 10 mục gom thành 3 nhóm (Bảo mật và dữ liệu, Hiển thị và chi tiêu, Trợ lý và tự động ghi), có icon và tình trạng bên phải; chưa sao lưu thì tô vàng.
+- **Trang bên trong:** một thanh đầu có nút quay lại; nút ⓘ mở bảng giải thích từ dưới lên; ô tích thành công tắc; nút xoá nằm riêng ở cuối.
+- **Hạn mức:** nút trừ, cộng, mức chọn nhanh, vẫn gõ được số. **Giao diện:** hình xem trước từng màu. **Tag:** chia Đang dùng, Chưa dùng, Đang ẩn. **Trợ lý AI:** Chi phí và ngân sách thành trang riêng.
+- Sửa: tên tag ở Thư viện nội dung hiện "undefined"; bấm Sao lưu ở lời nhắc giờ mở đúng trang Sao lưu.
+- Mọi mã phần tử của v252 đều còn. Bỏ nút hình ngôi nhà ở thanh đầu Cài đặt, thay bằng nút quay lại.
 
 ---
 

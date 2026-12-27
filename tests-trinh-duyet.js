@@ -114,6 +114,34 @@ const ok = (name, cond, extra) => { n++; console.log((cond ? "✓ " : "✗ ") + 
       await lastCard().locator(".no").click(); await pg.waitForTimeout(300);
     }
 
+    /* v253: Cài đặt dạng danh sách nhóm */
+    { const ttl = () => pg.locator("#settingsTitle").textContent(), bk = async () => { await pg.locator("#closeSettings").click(); await pg.waitForTimeout(350); };
+      await pg.evaluate(() => document.activeElement.blur()); await pg.waitForTimeout(900);
+      const b0 = await pg.evaluate(() => __T.state.budget);
+      await pg.locator("#openSettings").click(); await pg.waitForTimeout(450);
+      ok("Cài đặt: đủ 10 mục trong 3 nhóm", await pg.locator("#setHome .set-nav[data-go]").count() === 10);
+      const bad = [];
+      for(const id of ["setLock","setSync","setStore","setTheme","setSpend","setTags","setAI","setLearn","setNotif","setLib"]){
+        const nm = (await pg.locator("#setHome [data-go=" + id + "] .nav-t").textContent()).trim();
+        await pg.locator("#setHome [data-go=" + id + "]").click(); await pg.waitForTimeout(250);
+        const w = await pg.evaluate(() => document.getElementById("settings").scrollWidth - innerWidth);
+        if((await ttl()) !== nm || w > 0 || !(await pg.locator("#" + id).isVisible())) bad.push(id + " " + (await ttl()) + " " + w);
+        await bk(); if((await ttl()) !== "Cài đặt") bad.push(id + ": không quay lại được");
+      }
+      ok("Cài đặt: mở và quay lại từng trang, tên đúng, không tràn ngang", !bad.length, bad.join("; "));
+      await pg.locator("#setHome [data-go=setSpend]").click(); await pg.locator("#budPlus").click();
+      ok("Hạn mức: bấm + chưa lưu ngay", await pg.evaluate(() => __T.state.budget) === b0 && await pg.locator("#saveBudget").isVisible());
+      await pg.locator("#saveBudget").click(); ok("Hạn mức: bấm Lưu thì đổi", await pg.evaluate(() => __T.state.budget) === b0 + 10000);
+      await pg.fill("#budgetInput", String(b0)); await pg.locator("#saveBudget").click(); ok("Hạn mức: gõ số rồi lưu", await pg.evaluate(() => __T.state.budget) === b0);
+      await pg.locator("#setAct").click(); await pg.waitForTimeout(450); const inf = await pg.locator("#infoBody").textContent();
+      await pg.locator("#infoOk").click(); await pg.waitForTimeout(450);
+      ok("Nút giải thích: mở bảng, đóng thì trả nội dung về chỗ cũ", /tự ghi vào đúng ngày/.test(inf) && await pg.locator("#infoSheet").isHidden() && /tự ghi vào đúng ngày/.test(await pg.locator("#infoRecur").textContent()));
+      await bk(); await pg.locator("#setHome [data-go=setTags]").click(); await pg.locator("#tagList .set-nav").first().click(); await pg.waitForTimeout(250);
+      await pg.locator("#tagOneToggle").click(); ok("Tag: công tắc tắt thì ẩn", await pg.locator("#tagOneToggle").getAttribute("aria-checked") === "false");
+      await pg.locator("#tagOneToggle").click(); await bk(); ok("Tag: quay lại đúng danh sách tag", (await ttl()) === "Quản lý tag"); await bk();
+      await bk(); ok("Cài đặt: nút quay lại ở trang đầu thì đóng", await pg.locator("#settings").isHidden());
+    }
+
     /* 4. tiết kiệm & đầu tư bằng Chat (v211) */
     const d1 = await today(), b0 = await bal(), na0 = await T(() => __T.state.assets.length);
     await say("gửi tiết kiệm 50tr vcb 6 tháng 5,2%");
