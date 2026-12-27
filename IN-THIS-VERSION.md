@@ -1,6 +1,16 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v251, ngày 27/12/2026
+**Phiên bản hiện tại:** v252, ngày 27/12/2026
+
+---
+
+## Có gì mới trong v252 (so với v251) – Hỏi Trợ lý "mua … được không?"
+
+- Nhắn "mua tai nghe 500k được không?", "có nên mua giày 1tr2 không", "có đủ tiền mua máy giặt 6tr5 không": Trợ lý so với **hạn mức hôm nay, tiền trong ví, khoản sắp phải trả tới cuối tháng và nợ thẻ**. Chỉ đưa số, không khuyên, không ghi gì vào sổ.
+- Chưa có giá thì hỏi lại giá, nhắn "500k" là trả lời tiếp. "bằng thẻ" thì tính vào nợ thẻ; nêu tên ví thì tính theo ví đó; mua vàng, cổ phiếu hoặc mua hôm khác thì không so với hạn mức hôm nay.
+- Nút gợi ý **Mua … được không?** ở Trang chủ và Trợ lý điền sẵn câu, chỉ cần gõ món và giá.
+- Nút **Đã mua rồi, ghi khoản này** ra thẻ xác nhận như thường.
+- Chạy trên máy (`mua-duoc.js`), không gọi AI. Khoản sắp phải trả gồm cả kỳ trả ngân hàng. Bài thử: `tests-mua-duoc.js`, 8 bài trong `tests-trinh-duyet.js`.
 
 ---
 

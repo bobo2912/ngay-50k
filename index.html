@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v251";
+  var K = "ngay50k:errlog", VER = "v252";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -2665,7 +2665,7 @@ body.has-demo .h-pad{display:none}
       <h2>Trợ lý</h2>
       <p id="hBrief" style="margin:6px 0 0"></p>
       <button type="button" class="h-ask" id="hAsk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>Ghi khoản chi hoặc hỏi sổ</button>
-      <div class="h-chips hscroll"><button type="button" data-nh="soon">Sắp tới có khoản nào?</button><button type="button" data-ask="Ai còn nợ mình?">Ai còn nợ mình?</button><button type="button" data-ask="Hôm nay tiêu bao nhiêu?">Hôm nay tiêu bao nhiêu?</button></div>
+      <div class="h-chips hscroll"><button type="button" data-nh="soon">Sắp tới có khoản nào?</button><button type="button" data-ask="Ai còn nợ mình?">Ai còn nợ mình?</button><button type="button" data-ask="mua?">Mua … được không?</button><button type="button" data-ask="Hôm nay tiêu bao nhiêu?">Hôm nay tiêu bao nhiêu?</button></div>
     </div>
       <div id="repeatBox" class="hc" hidden>
         <p class="quick-label">Ghi nhanh</p>
@@ -3564,7 +3564,7 @@ body.has-demo .h-pad{display:none}
         <div><dt>Dữ liệu của bạn</dt><dd class="num" id="storData">–</dd></div>
         <div><dt>Bản lưu để mở offline</dt><dd class="num" id="storCache">–</dd></div>
       </dl>
-      <p class="sync" id="appVersion">Phiên bản v251</p>
+      <p class="sync" id="appVersion">Phiên bản v252</p>
       <p class="sync" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
 
       <h4 class="sub">Nhật ký lỗi</h4>
@@ -4121,15 +4121,16 @@ body.has-demo .h-pad{display:none}
 <input type="file" id="phFile" accept="image/*" hidden>
 <div class="ph-view" id="phView" role="dialog" aria-modal="true" aria-label="Ảnh hoá đơn" hidden><img id="phImg" alt="Ảnh hoá đơn"><div class="ph-bar"><button type="button" id="phDel">Bỏ ảnh này</button><button type="button" id="phClose">Đóng</button></div></div>
 <div class="update-bar notif-bar" id="notifBar" role="status" hidden><p>📋 Vừa có thông báo ngân hàng?</p><button id="notifGo" type="button">Ghi</button><button id="notifGo2" type="button" hidden>Chọn tệp</button><button class="nx" id="notifX" type="button" aria-label="Ẩn">✕</button></div>
-<script src="parse-vi.js?v=251"></script>
-<script src="thu-vien-cau.js?v=251"></script>
-<script src="quy-tac.js?v=251"></script>
-<script src="du-lieu.js?v=251"></script>
-<script src="doc-so-tk.js?v=251"></script>
-<script src="doc-khoan-vay.js?v=251"></script>
-<script src="tich-luy.js?v=251"></script>
-<script src="native.js?v=251"></script>
-<script src="lock.js?v=251"></script>
+<script src="parse-vi.js?v=252"></script>
+<script src="thu-vien-cau.js?v=252"></script>
+<script src="quy-tac.js?v=252"></script>
+<script src="du-lieu.js?v=252"></script>
+<script src="doc-so-tk.js?v=252"></script>
+<script src="doc-khoan-vay.js?v=252"></script>
+<script src="tich-luy.js?v=252"></script>
+<script src="mua-duoc.js?v=252"></script>
+<script src="native.js?v=252"></script>
+<script src="lock.js?v=252"></script>
 <script>
 /* ---------- kho dữ liệu ----------
    Dữ liệu chính nằm trong IndexedDB (cơ sở dữ liệu "ngay50k", bảng "kv"), không còn chung giới hạn 5 MB của localStorage.
@@ -9189,8 +9190,8 @@ function startNgay50k(){
     const T = walletsTotal(); rollTo($("chatBal"), T.any ? sMoney(T.cash) : "chưa có");
     aiBadge();
     const sg = $("chatSugg"); sg.innerHTML = "";
-    ["Hôm nay tiêu bao nhiêu?", "Ai còn nợ mình?", "Số dư còn bao nhiêu?", "Tháng này ăn uống bao nhiêu?"].forEach(t => {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => chatSend(t); sg.appendChild(b);
+    ["Hôm nay tiêu bao nhiêu?", "Ai còn nợ mình?", "Mua … được không?", "Số dư còn bao nhiêu?", "Tháng này ăn uống bao nhiêu?"].forEach(t => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => t.startsWith("Mua …") ? buyPrefill() : chatSend(t); sg.appendChild(b);
     });
     if(keepScroll) window.scrollTo(0, y);
   }
@@ -10179,10 +10180,58 @@ function startNgay50k(){
     const i = chat.msgs.indexOf(wait); chat.msgs.splice(i < 0 ? chat.msgs.length : i, i < 0 ? 0 : 1, ...msgs);
     chatSave(); renderChat(true); chatScrollEnd(true);
   }
+  /* ---------- v252: "mua … được không?" ----------
+     Trả lời bằng số có sẵn trong sổ (hạn mức hôm nay, tiền trong ví, khoản sắp phải trả, nợ thẻ), không khuyên mua hay không,
+     không ghi gì vào sổ. Chưa có giá thì hỏi giá; câu nhắn sau chỉ có số tiền thì trả lời tiếp. Chạy trên máy, không gọi AI. */
+  function buyReply(text){
+    if(!window.N50KMua) return false;
+    let b = null;
+    try{
+      const last = chat.msgs.filter(m => m.role !== "me").pop();
+      if(chat.buyAsk && last && last.id === chat.buyAsk.id){ const v = window.N50KMua.amountOnly(text); if(v) b = Object.assign({}, chat.buyAsk.b, { amt:v, ask:false }); }
+      if(!b) b = window.N50KMua.parse(text, { wallets:walletList().slice(1) });
+    }catch(e){ return false; }
+    chat.buyAsk = null; if(!b) return false;
+    chat.waitAmt = null; const id = uid();
+    chat.msgs.push({ id, role:"bot", html:b.ask ? "<b>" + esc(b.name.charAt(0).toUpperCase() + b.name.slice(1)) + "</b> khoảng bao nhiêu tiền? Nhắn giá, ví dụ <i>500k</i>, mình so với số trong sổ." : buyAnswer(b), t:Date.now(), src:"local" });
+    if(b.ask) chat.buyAsk = { id, b };
+    chatSave(); renderChat(); chatScrollEnd(true); return true;
+  }
+  /* nút gợi ý: điền sẵn câu, con trỏ nằm sau chữ "Mua " để gõ món và giá */
+  function buyPrefill(){
+    const ta = $("chatIn"); ta.value = "Mua  được không?"; chatGrow(); ta.focus();
+    try{ ta.setSelectionRange(4, 4); }catch(e){}
+  }
+  function buyAnswer(b){
+    const tk = todayKey(), end = monthEnd(), T = walletsTotal(), what = b.name ? esc(b.name) : "khoản này", L = [];
+    /* tiền: đúng ví nêu trong câu, không nêu thì tổng các ví; quẹt thẻ thì cộng vào nợ thẻ */
+    const wr = b.w ? T.rows.find(x => x.w.id === b.w) : null, src = wr ? "Ví " + esc(wr.w.name) : "Trong ví", have = wr ? (wr.r ? wr.r.bal : null) : (T.any ? T.cash : null);
+    const due = dueItems(tk, end, true).filter(x => x.sign < 0 && !x.card).reduce((a, x) => a + x.amt, 0), after = have === null ? 0 : have - b.amt;
+    const lim = state.budget > 0 && !b.inv && !b.later, left = lim ? state.budget - dayLimit(tk) : 0, over = lim ? b.amt - left : 0;
+    let head;
+    if(b.card) head = "Quẹt thẻ thì chưa trừ tiền trong ví.";
+    else if(have === null) head = "Chưa trả lời chắc được: " + (wr ? "ví này" : "ví") + " chưa có số dư.";
+    else if(after < 0) head = "<b>Chưa đủ tiền</b>, còn thiếu " + fmt(-after) + ".";
+    else if(!wr && due && after < due) head = "<b>Đủ trả ngay</b>, nhưng sẽ thiếu tiền cho các khoản sắp phải trả.";
+    else head = "<b>Đủ tiền</b>" + (over > 0 ? ", nhưng vượt hạn mức hôm nay." : lim ? " và vẫn trong hạn mức hôm nay." : ".");
+    L.push(what.charAt(0).toUpperCase() + what.slice(1) + " <b>" + fmt(b.amt) + "</b>: " + head);
+    if(lim) L.push("• Hạn mức hôm nay: " + (left > 0 ? "còn " + fmt(left) : left < 0 ? "đã vượt " + fmt(-left) : "vừa hết") + ", mua xong " + (over > 0 ? "vượt <b>" + fmt(over) + "</b>" : "còn <b>" + fmt(-over) + "</b>")
+      + (b.amt >= state.budget * 2 ? " (bằng khoảng " + Math.round(b.amt / state.budget) + " ngày hạn mức)" : ""));
+    if(b.card) L.push("• Nợ thẻ: " + fmt(T.debt) + " → <b>" + fmt(T.debt + b.amt) + "</b>" + (T.any ? ", tiền trong ví " + sMoney(T.cash) : ""));
+    else if(have !== null){
+      L.push("• " + src + ": " + sMoney(have) + (after >= 0 ? ", mua xong còn <b>" + sMoney(after) + "</b>" : ""));
+      if(due && after >= 0 && !wr) L.push("• Sắp phải trả tới " + fmtD(end) + ": " + fmt(due) + ", trừ tiếp thì " + (after - due < 0 ? "thiếu <b>" + fmt(due - after) + "</b>" : "còn <b>" + fmt(after - due) + "</b>"));
+      if(T.debt > 0) L.push("• Chưa trừ nợ thẻ " + fmt(T.debt));
+      if(T.missing.length && !wr) L.push("• Chưa tính " + T.missing.length + " ví chưa có số dư");
+    } else L.push("• Vào Ví → Cập nhật để nhập số đang có, rồi hỏi lại mình.");
+    const say = "mua " + (b.name || "đồ") + " " + fmt(b.amt) + (b.card ? " bằng thẻ" : wr ? " từ " + wr.w.name : "");
+    return L.join("\n") + (b.later || b.inv ? "" : '<button type="button" class="chat-q" data-say="' + esc(say) + '">Đã mua rồi, ghi khoản này ›</button>');
+  }
   async function chatSend(text){
     text = String(text || "").trim(); if(!text || aiBusy) return;
     if(!chat) chatLoad();
     chat.msgs.push({ id:uid(), role:"me", text, t:Date.now() });
+    if(buyReply(text)) return;   /* v252: "mua … được không?" */
     /* v122: câu nối vào thẻ đang chờ / câu hỏi số tiền → xử lý trên máy, không gọi AI */
     try{
       const st = dlgState();
@@ -14791,7 +14840,7 @@ function startNgay50k(){
         out.push({ k:r.date, name:loanName(r.l), amt:r.amt, sign:ty === "lend" ? 1 : -1, late:!!r.late, id:r.l.id, sub:ty === "lend" ? "Sẽ thu" : r.kind === "bank" ? "Trả ngân hàng" : "Trả nợ" });
       }));
     });
-    upcomingList(from, to).forEach(x => { if(x.due || x.kind === "xfer") return; out.push({ k:x.k, name:x.name.replace(/ \(định kỳ.*\)$/, ""), amt:x.amt, sign:x.sign || -1, fx:/\(định kỳ/.test(x.name), sub:/\(định kỳ/.test(x.name) ? "Định kỳ" : x.sign > 0 ? "Sẽ thu" : "Ghi trước" }); });
+    upcomingList(from, to).forEach(x => { if(x.due || x.kind === "xfer") return; out.push({ k:x.k, name:x.name.replace(/ \(định kỳ.*\)$/, ""), amt:x.amt, sign:x.sign || -1, card:!x.sign, fx:/\(định kỳ/.test(x.name), sub:/\(định kỳ/.test(x.name) ? "Định kỳ" : x.sign > 0 ? "Sẽ thu" : "Ghi trước" }); });
     return out.sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : b.amt - a.amt);
   }
   function openLoanById(id){ npClose(true); showTab("loans"); const l = getLoan(id); if(!l) return; setAsV(l.type); detailLoanId = id; payOpen = false; drawOpen = false; renderLoans(); showLoanView("detail"); }
@@ -14920,7 +14969,7 @@ function startNgay50k(){
     $("hGrid").appendChild(nhGrid(["chi","thu","tim","vi","bor","len","tra","all"]));
     $("openFind").onclick = () => npOpen("find"); $("npBk").onclick = npBack;
     $("hAsk").onclick = () => { showTab("chat"); $("chatIn").focus(); };
-    document.querySelectorAll("[data-ask]").forEach(b => b.onclick = () => { showTab("chat"); chatSend(b.dataset.ask); });
+    document.querySelectorAll("[data-ask]").forEach(b => b.onclick = () => { showTab("chat"); if(b.dataset.ask === "mua?") buyPrefill(); else chatSend(b.dataset.ask); });
     document.querySelectorAll("[data-nh]").forEach(b => b.onclick = () => nhFn()[b.dataset.nh][2]());
     document.querySelectorAll(".h-eye").forEach(b => b.onclick = () => { lsSet(HIDE_KEY, lsGet(HIDE_KEY) === "1" ? "0" : "1"); applyHide(); });
     [...$("asSeg").children].forEach(b => b.onclick = () => setAsV(b.dataset.asv));

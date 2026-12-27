@@ -95,6 +95,25 @@ const ok = (name, cond, extra) => { n++; console.log((cond ? "✓ " : "✗ ") + 
     ok("tải lại trang: khoản vừa ghi vẫn còn", await today() === d0 + 1);
     await tab("Chat");
 
+    /* v252: "mua … được không?" chỉ trả lời, không ghi sổ */
+    { const n0 = await today();
+      await say("mua tai nghe 500k được không?");
+      ok("mua được không: trả lời có hạn mức và tiền trong ví", /tai nghe 500\.000/i.test(await lastBot()) && /Hạn mức hôm nay/.test(await lastBot()) && /mua xong còn/.test(await lastBot()), await lastBot());
+      ok("mua được không: không ghi gì vào sổ", await today() === n0);
+      await say("mua tai nghe bằng thẻ 500k được không");
+      ok("mua bằng thẻ: tính vào nợ thẻ", /Nợ thẻ/.test(await lastBot()), await lastBot());
+      await say("có nên mua iphone không"); ok("chưa có giá: hỏi giá", /khoảng bao nhiêu tiền/.test(await lastBot()), await lastBot());
+      await say("30tr"); ok("nhắn giá sau: trả lời tiếp, báo thiếu tiền", /30\.000\.000/.test(await lastBot()) && /Chưa đủ tiền/.test(await lastBot()), await lastBot());
+      await pg.evaluate(() => document.activeElement.blur()); await pg.waitForTimeout(900);
+      await pg.locator("#chatSugg button").filter({ hasText:"Mua …" }).click(); await pg.waitForTimeout(400);
+      ok("nút gợi ý Mua …: điền sẵn câu, chưa gửi", await pg.inputValue("#chatIn") === "Mua  được không?" && await pg.evaluate(() => document.getElementById("chatIn").selectionStart) === 4);
+      await pg.keyboard.type("áo 200k"); await pg.keyboard.press("Enter"); await pg.waitForTimeout(500);
+      ok("gõ tiếp rồi gửi: trả lời đúng món", /Áo 200\.000/.test(await lastBot()), await lastBot());
+      await say("mua tai nghe 500k được không?"); await pg.locator(".chat-q").filter({ hasText:"Đã mua rồi" }).last().click(); await pg.waitForTimeout(700);
+      ok("Đã mua rồi: ra thẻ xác nhận 500k", (await lastCard().locator(".pa").inputValue()).replace(/\D/g, "") === "500000");
+      await lastCard().locator(".no").click(); await pg.waitForTimeout(300);
+    }
+
     /* 4. tiết kiệm & đầu tư bằng Chat (v211) */
     const d1 = await today(), b0 = await bal(), na0 = await T(() => __T.state.assets.length);
     await say("gửi tiết kiệm 50tr vcb 6 tháng 5,2%");
