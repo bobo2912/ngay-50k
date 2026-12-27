@@ -34,7 +34,9 @@ const ok = (name, cond, extra) => { n++; console.log((cond ? "✓ " : "✗ ") + 
   pg.on("pageerror", e => errs.push(e.message));
   const URL = "http://localhost:" + PORT + "/index.html?test=1";
   const T = (fn, a) => pg.evaluate(fn, a);
-  const tab = async name => { await pg.locator("nav button").filter({ hasText:name }).first().click(); await pg.waitForTimeout(400); };
+  /* v251: tên ô trên menu mới; Đi vay / Cho vay / Tích luỹ là các phần trong Tài sản */
+  const TABN = { "Chat":"Trợ lý" };
+  const tab = async name => { name = TABN[name] || name; await pg.locator("nav button").filter({ hasText:name }).first().click(); await pg.waitForTimeout(400); };
   const say = async text => {
     await pg.locator("#chatIn").fill(text); await pg.locator("#chatIn").press("Enter"); await pg.waitForTimeout(700);
   };
@@ -56,6 +58,29 @@ const ok = (name, cond, extra) => { n++; console.log((cond ? "✓ " : "✗ ") + 
       const over = await T(() => document.documentElement.scrollWidth - innerWidth);
       ok("tab " + t + ": vẽ được, không tràn ngang", over <= 0, "tràn " + over + "px");
     }
+
+    /* v251: giao diện kiểu ngân hàng */
+    ok("mặc định Pastel", await T(() => document.documentElement.dataset.theme) === "pastel");
+    ok("menu 5 ô, ô giữa là Trợ lý", (await pg.locator("nav button").allInnerTexts()).map(x => x.trim()).join("|") === "Trang chủ|Sổ|Trợ lý|Ví|Tài sản");
+    for(const t of ["Trang chủ", "Sổ", "Chat", "Ví", "Tài sản"]){
+      await tab(t);
+      const e = await T(() => { const h = document.querySelector("main > header"), n = document.querySelector(".tabs"), hr = h.getBoundingClientRect(), nr = n.getBoundingClientRect(), op = x => { const c = getComputedStyle(x); return /^rgb\(/.test(c.backgroundColor) && (c.backdropFilter || "none") === "none"; };
+        return { top:hr.top, w:hr.width >= innerWidth - 1, bot:innerHeight - nr.bottom, op:op(h) && op(n), root:parseFloat(getComputedStyle(document.documentElement).paddingTop) }; });
+      ok("tab " + t + ": đầu trang và menu đặc màu, sát hai mép (không hở màu)", Math.abs(e.top) < 1 && e.w && Math.abs(e.bot) < 1 && e.op && e.root === 0, JSON.stringify(e));
+    }
+    await tab("Chat");
+    ok("ô nhắn sát menu, không hở nền ở giữa", Math.abs(await T(() => document.querySelector(".tabs").getBoundingClientRect().top - document.getElementById("chatDock").getBoundingClientRect().bottom)) < 1);
+    await tab("Sổ");
+    ok("Sổ mở ra là lịch", await pg.locator("#calGrid").isVisible() && (await pg.locator("#calGrid").boundingBox()).y < 420);
+    await T(() => { const k = __T.todayKey(), d = new Date(k + "T00:00:00"); d.setDate(d.getDate() + 40); const q = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); __T.state.loans.push({ id:"t251", type:"lend", who:"Đỗ Thử Lịch", amt:700000, date:k, due:q, payments:[], draws:[], t:Date.now() }); __T.persist(); });
+    await tab("Tài sản"); await pg.locator("#asSeg [data-asv=lend]").click(); await pg.waitForTimeout(300);
+    ok("Cho vay: có khung Dự kiến thu 13 tháng", /Dự kiến thu/.test(await pg.locator(".lplan-t").innerText()) && await pg.locator(".lplan .lpb").count() === 13);
+    await pg.locator("#openFind").click(); await pg.locator("#npQ").fill("do thu"); await pg.waitForTimeout(300);
+    ok("Tìm kiếm: gõ không dấu ra khoản vay", /Đỗ Thử Lịch/.test(await pg.locator("#npR").innerText()));
+    await pg.locator("#npQ").fill("trả thẻ"); await pg.waitForTimeout(300);
+    ok("Tìm kiếm: ra cả tính năng", await pg.locator("#npR .lnk").filter({ hasText:"Trả thẻ" }).count() >= 1);
+    await pg.locator("#npBk").click(); await pg.waitForTimeout(400);
+    await T(() => { __T.state.loans = __T.state.loans.filter(l => l.id !== "t251"); __T.persist(); });
 
     /* 3. ghi chi bằng Chat, còn sau khi tải lại, hoàn tác */
     await tab("Chat");
@@ -156,6 +181,7 @@ const ok = (name, cond, extra) => { n++; console.log((cond ? "✓ " : "✗ ") + 
     await T(() => { __T.state.loans.push({ id:"nwT", type:"borrow", who:"Thử trừ ví", amt:5000000, date:"2026-01-05", payments:[], draws:[], prepaid:0, t:1 }); __T.persist(); });
     await pg.reload(); await pg.waitForTimeout(1800);
     await tab("Tài sản");
+    await pg.locator("#asSeg [data-asv=borrow]").click(); await pg.waitForTimeout(300);
     await T(() => { const d = document.querySelector("details.lgrp-fam"); if(d) d.open = true; });   /* v242: khoản đi vay nằm trong nhóm thu gọn */
     await pg.waitForTimeout(200);
     await pg.getByText("Thử trừ ví").first().click(); await pg.waitForTimeout(500);
@@ -255,7 +281,7 @@ khoản vay`);
       S.loans.push({ id:"t242b", type:"borrow", who:"Chị Hoa", amt:3000000, date:"2026-01-05", due:ym + "-01", payments:[], t:2 });
       __T.persist(true); });
     await tab("Tài sản");
-    await pg.locator("#loanSeg button").filter({ hasText:"Đi vay" }).click(); await pg.waitForTimeout(300);
+    await pg.locator("#asSeg [data-asv=borrow]").click(); await pg.waitForTimeout(300);
     ok("Đi vay: có khung Phải trả tháng này", await pg.locator(".lplan").count() === 1);
     ok("Phải trả: khoản ngân hàng đã trả kỳ này có dấu ✓", await pg.locator(".lplan .lp.done").filter({ hasText:"LD9990001" }).count() === 1);
     ok("Phải trả: khoản người thân quá hạn báo đỏ", await pg.locator(".lplan .lp.late").filter({ hasText:"Chị Hoa" }).count() === 1);
@@ -283,7 +309,7 @@ khoản vay`);
     await pg.locator("#loanDetail .back").click(); await pg.waitForTimeout(400);
     ok("tên gợi nhớ: thẻ khoản vay hiện tên mới, mã ở dòng phụ", await pg.locator("details.lgrp-bank .loan").filter({ hasText:"Vay sửa nhà" }).filter({ hasText:"LD9990001" }).count() === 1);
     ok("nhóm đang mở giữ nguyên khi xem chi tiết rồi quay lại", await pg.locator("details.lgrp-bank").evaluate(e => e.open));
-    await T(() => { scrollTo(0, 0); document.body.classList.remove("nav-hide"); }); await pg.waitForTimeout(300); await tab("Chat"); await tab("Tài sản"); await pg.locator("#loanSeg button").filter({ hasText:"Đi vay" }).click(); await pg.waitForTimeout(300);
+    await T(() => { scrollTo(0, 0); document.body.classList.remove("nav-hide"); }); await pg.waitForTimeout(300); await tab("Chat"); await tab("Tài sản"); await pg.locator("#asSeg [data-asv=borrow]").click(); await pg.waitForTimeout(300);
     ok("rời tab rồi quay lại: nhóm vay thu gọn, không tự bung", !(await pg.locator("details.lgrp-bank").evaluate(e => e.open)));
 
     /* v249: lịch sử khoản vay có cả lần trả lãi (nút Ghi lãi đã trả có lid; thông báo "thu nợ lãi LD…" khớp theo mã LD) */
@@ -293,7 +319,7 @@ khoản vay`);
       (S.days[ym + "-03"] = S.days[ym + "-03"] || []).push({ id:"t249b", amt:180000, cat:"laivay", fx:1, note:"Lãi vay LD2499902490", t:2 });
       __T.persist(); });
     await pg.reload(); await pg.waitForTimeout(1800);
-    await tab("Tài sản"); await pg.locator("#loanSeg button").filter({ hasText:"Đi vay" }).click(); await pg.waitForTimeout(300);
+    await tab("Tài sản"); await pg.locator("#asSeg [data-asv=borrow]").click(); await pg.waitForTimeout(300);
     await T(() => { const d = document.querySelector("details.lgrp-bank"); if(d) d.open = true; }); await pg.waitForTimeout(200);
     await pg.locator("details.lgrp-bank .loan").filter({ hasText:"LD2499902490" }).click(); await pg.waitForTimeout(400);
     const h249 = await T(() => [...document.querySelectorAll("#loanDetail .rec")].map(r => r.innerText.replace(/\s+/g, " ")));

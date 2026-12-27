@@ -1,6 +1,22 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v250, ngày 05/12/2026
+**Phiên bản hiện tại:** v251, ngày 27/12/2026
+
+---
+
+## Có gì mới trong v251 (so với v250) – Giao diện kiểu app ngân hàng
+
+- **Menu dưới 5 ô:** Trang chủ · Sổ · **Trợ lý** (nút tròn giữa, là tab Chat cũ) · Ví · Tài sản. Menu đặc màu, sát đáy, không còn ẩn khi cuộn.
+- **Trang chủ** (màn mở đầu mặc định, đổi được trong Cài đặt → Giao diện và mở đầu): tổng tiền trong ví có nút ẩn / hiện, hạn mức hôm nay, lưới tiện ích, tóm tắt của trợ lý, Sắp tới, mình nợ / người khác nợ, 7 ngày, giao dịch gần đây. Ghi nhanh, nhắc sao lưu và nhắc hôm qua chưa ghi chuyển về đây.
+- **Sổ mở ra là lịch.** Thêm chấm phải trả / sẽ thu / định kỳ, xem trước 12 tháng, chạm ngày sắp tới để xem khoản tới hạn, vuốt ngang để đổi tháng. Hai phần kia: Danh sách (Sổ Tháng cũ) và Phân tích.
+- **Tài sản chia bốn phần:** Tổng quan · Đi vay · Cho vay · Tích luỹ. Cho vay có khung **Dự kiến thu** 13 tháng giống khung Phải trả.
+- **Tìm kiếm** ở đầu mọi màn: giao dịch mọi tháng, khoản vay, tiết kiệm, trả thẻ, chuyển ví, cả tính năng. Gõ không dấu cũng ra; "25k", "1tr" hiểu là số tiền.
+- **Tất cả tiện ích**: một trang liệt kê mọi tính năng.
+- **Mặc định Pastel** (máy chưa từng chọn giao diện). Chữ và nút gọn hơn.
+- **Không hở màu trên / dưới khi mở từ màn hình chính:** bỏ lề trên của `html` (chính là khe hở), đầu trang đặc màu `--hero` sát mép trên và không đổi khi cuộn, menu và ô nhắn đặc màu sát mép dưới. iOS 26+ tô thanh trạng thái theo thanh đầu trang, không đọc `theme-color`; giữ `status-bar-style` là `default` vì `black-translucent` làm hụt khung nhìn ở đáy.
+- Số bản của script (`?v=`) và `sw.js` nhảy từ 236 lên 251 cho khớp số phiên bản: các bản v237–v250 quên tăng nên máy có thể còn dùng script cũ trong bộ nhớ đệm.
+- Dữ liệu không đổi cấu trúc. Mọi mã phần tử và hàm của v250 đều còn. Bản cũ: nhánh `backup/v250-truoc-giao-dien-moi-2026-12-27`.
+- Mã: khối CSS "v251: GIAO DIỆN KIỂU NGÂN HÀNG" cuối bảng kiểu, khối JS "v251: TRANG CHỦ, TÌM KIẾM…" cuối `startNgay50k`. Bài thử: thêm 12 bài trong `tests-trinh-duyet.js`.
 
 ---
 
