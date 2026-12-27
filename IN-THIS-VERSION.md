@@ -1,6 +1,15 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v254, ngày 27/12/2026
+**Phiên bản hiện tại:** v255, ngày 27/12/2026
+
+---
+
+## Có gì mới trong v255 (so với v254) – Tài sản bỏ Tổng quan, sửa dải lướt ngang
+
+- **Tài sản:** bỏ trang Tổng quan và dòng Tài sản ròng. Còn Đi vay, Cho vay, Tích luỹ; mở tab vào Đi vay (chỉ có khoản cho vay hoặc tích luỹ thì vào phần đó). Hỏi Trợ lý "tài sản ròng" vẫn trả lời.
+- **Đi vay, Cho vay:** tổng nợ và nút Thêm chung một thẻ; lịch 13 tháng ngay bên dưới, chạm cột để xem tháng, tự chọn tháng gần nhất có khoản; danh sách khoản vay liền một khối. **Đã tất toán** ở cuối trang, xem riêng từng bên.
+- Số từ 1 tỷ viết "4,4 tỷ" thay cho "4401,3tr".
+- **Sửa lỗi:** các dải lướt ngang (gợi ý ở Trang chủ, Trợ lý, chọn ví, bộ lọc tìm kiếm) bị kéo lệch lên xuống làm chữ mất nửa.
 
 ---
 

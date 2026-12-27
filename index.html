@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v254";
+  var K = "ngay50k:errlog", VER = "v255";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -2526,15 +2526,29 @@ body.hide-bal .hb{-webkit-text-security:disc; letter-spacing:.04em}
 #calDue{margin-top:10px; border-top:1px solid var(--line); padding-top:8px}
 #calDue[hidden]{display:none}
 
-/* Tài sản: Tổng quan · Đi vay · Cho vay · Tích luỹ */
-#tab-loans[data-asv="all"] #loansMain, #tab-loans[data-asv="all"] .as-sec, #tab-loans[data-asv="all"] #loansHead, #tab-loans[data-asv="all"] #asClosedBox,
-#tab-loans[data-asv="save"] #loansMain, #tab-loans[data-asv="save"] .as-head, #tab-loans[data-asv="save"] .as-bar, #tab-loans[data-asv="save"] .as-legend, #tab-loans[data-asv="save"] #loansHead, #tab-loans[data-asv="save"] #asPair,
-#tab-loans[data-asv="borrow"] #assetsBox, #tab-loans[data-asv="lend"] #assetsBox,
-#tab-loans[data-asv="borrow"] #loanSeg [data-lv="lend"], #tab-loans[data-asv="lend"] #loanSeg [data-lv="borrow"]{display:none!important}
-#tab-loans[data-asv="borrow"] #loanSeg, #tab-loans[data-asv="lend"] #loanSeg{grid-template-columns:1fr 1fr}
+/* v255: Tài sản = Đi vay · Cho vay · Tích luỹ */
+#tab-loans[data-asv="save"] #loansMain, #tab-loans[data-asv="borrow"] #assetsBox, #tab-loans[data-asv="lend"] #assetsBox, #loanSeg{display:none!important}
 #tab-loans[data-asv="borrow"] #loansMain > .ledger .ledger-row:nth-child(2), #tab-loans[data-asv="lend"] #loansMain > .ledger .ledger-row:nth-child(1){display:none}
-.as-legend{background:var(--surface); border-radius:12px; padding:12px 14px; margin:0 0 10px}
-.lplan-t{margin:0 0 2px; font-weight:700}
+#asSeg{grid-template-columns:repeat(3,1fr)!important}
+#loansMain > .ledger .ledger-row{padding:0!important} #assetsBox .as-row{padding-left:0; padding-right:0}
+#loansMain{position:relative}
+#loansMain > .ledger .ledger-row span{font-size:.84rem!important; font-weight:400} #loansMain > .ledger .ledger-row b{font-size:1.5rem!important; font-weight:700; line-height:1.25; letter-spacing:-.015em}
+#addLoanBtn{position:absolute; top:0; right:14px; width:auto; min-height:40px; margin:14px 0 0; padding:0 14px; border-radius:10px; font-size:.9rem}
+#loansMain #loanMsg{margin:8px 4px 0}
+#loansMain .lplan{border:0; border-radius:12px; padding:14px; margin-top:10px}
+.lplan-h b{font-weight:400; font-size:.86rem; color:var(--muted)} .lplan-h span{font-size:1.25rem; letter-spacing:-.01em}
+#loansMain .lpb-c{height:64px; border-radius:0; background:none; justify-content:center; box-shadow:none} #loansMain .lpb-c i{width:72%; border-radius:4px 4px 2px 2px; background:color-mix(in srgb, var(--note) 26%, var(--surface))} #loansMain .lpb.on .lpb-c i{background:var(--note)}
+.lpb small{font-size:.66rem}
+#loansMain .loan-stick{padding-top:6px; padding-bottom:6px} #loansMain .loan-stick .list-head{margin-top:6px!important; padding-left:4px} #activeTitle{font-size:.95rem; font-weight:600}
+#loanList > .lgrp, #loanList > .loan{margin:0!important; border:0!important; border-radius:0; background:var(--surface)}
+#loanList > * + .lgrp, #loanList > * + .loan{border-top:1px solid var(--line)!important}
+#loanList > :first-child{border-top-left-radius:12px; border-top-right-radius:12px} #loanList > :last-child{border-bottom-left-radius:12px; border-bottom-right-radius:12px}
+#loanList > .lgrp > summary{padding:10px 14px} #loanList > .loan{padding:12px 14px}
+.lg-in .loan{border:0; border-radius:10px; background:var(--bg)} .lg-in .loan + .loan{margin-top:8px}
+.ln-done{display:flex; align-items:center; justify-content:space-between; width:100%; min-height:44px; margin-top:4px; padding:0 4px; border:0; background:none; font:inherit; font-size:.88rem; color:var(--muted); text-align:left} .ln-done b{color:var(--note); font-weight:600} .ln-done:active{opacity:.6} .ln-done[hidden]{display:none}
+/* v255: dải lướt ngang chỉ đi ngang, không bị kéo lệch lên xuống */
+.people, .cardstrip, .chat-sugg, .wstrip, .h-chips, .fchips{overflow-y:hidden!important; overscroll-behavior-x:contain}
+.h-chips{margin-top:0; padding-top:9px; padding-bottom:9px}
 #loansMain > .ledger, #loansMain .loan, #loansMain .lplan, #loansMain .lgrp, #loanDetail > div, #loanDetail .box{box-shadow:none}
 
 /* Trợ lý: ô nhắn liền khối với menu, không khe hở */
@@ -2990,20 +3004,10 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
   </div>
 
   <!-- ================= TAB: KHOẢN VAY ================= -->
-  <div id="tab-loans" role="tabpanel" data-asv="all" hidden>
-    <!-- v203: tab Tài sản = tài sản ròng, tiết kiệm, đầu tư; Khoản vay nằm ở phần "Nợ & cho vay" bên dưới -->
-    <div id="asSeg" role="group" aria-label="Phần tài sản"><button type="button" data-asv="all" aria-pressed="true">Tổng quan</button><button type="button" data-asv="borrow" aria-pressed="false">Đi vay</button><button type="button" data-asv="lend" aria-pressed="false">Cho vay</button><button type="button" data-asv="save" aria-pressed="false">Tích luỹ</button></div>
+  <div id="tab-loans" role="tabpanel" data-asv="borrow" hidden>
+    <!-- v255: tab Tài sản = Đi vay · Cho vay · Tích luỹ; bỏ trang Tổng quan và dòng Tài sản ròng -->
+    <div id="asSeg" role="group" aria-label="Phần tài sản"><button type="button" data-asv="borrow" aria-pressed="true">Đi vay</button><button type="button" data-asv="lend" aria-pressed="false">Cho vay</button><button type="button" data-asv="save" aria-pressed="false">Tích luỹ</button></div>
     <div id="assetsBox">
-      <div class="whead as-head">
-        <div class="wh-l">
-          <span class="wh-name">Tài sản ròng</span>
-          <p class="wh-big num" id="asNet">0đ</p>
-          <p class="wh-sub" id="asNetSub"></p>
-        </div>
-      </div>
-      <div class="as-bar" id="asBar" role="img" hidden></div>
-      <div class="as-legend" id="asLegend"></div>
-      <div class="hc h-two" id="asPair"><button type="button" data-asgo="borrow"><span class="hsm">Còn phải trả tháng này</span><b class="num out" id="asPayM">0đ</b></button><button type="button" data-asgo="lend"><span class="hsm">Dự kiến thu tháng này</span><b class="num in" id="asGetM">0đ</b></button></div>
       <section class="as-sec">
         <div class="as-sec-h"><h2>Tiết kiệm</h2><button type="button" class="wh-btn" id="asAddSave">+ Thêm</button></div>
         <div id="asSaveList"></div>
@@ -3013,7 +3017,6 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
         <div id="asInvList"></div>
       </section>
       <details class="as-closed" id="asClosedBox" hidden><summary id="asClosedSum">Đã tất toán</summary><div id="asClosedList"></div></details>
-      <h2 class="as-loans-h" id="loansHead">Nợ &amp; cho vay</h2>
     </div>
     <div id="loansMain">
       <div class="ledger">
@@ -3021,9 +3024,10 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
         <div class="ledger-row"><span>Người khác nợ mình</span><b class="in num" id="owed">0đ</b></div>
         <p class="ledger-note" id="ledgerNote" hidden>Tính theo bộ lọc đang chọn</p>
       </div>
-      <button class="primary" id="addLoanBtn">+ Thêm khoản vay</button>
+      <button class="primary" id="addLoanBtn" aria-label="Thêm khoản vay">+ Thêm</button>
       <p class="inline-ok" id="loanMsg" hidden></p>
       <!-- v206: hàng Đi vay / Cho vay / Tất toán và dòng tổng + Lọc dính dưới thanh đầu trang khi cuộn danh sách dài -->
+      <div id="loanPlan"></div>
       <div id="loanStickAt" aria-hidden="true"></div>
       <div class="loan-stick" id="loanStick">
       <div class="seg seg3 loan-seg" id="loanSeg" role="group" aria-label="Xem nhóm khoản vay">
@@ -3041,6 +3045,7 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
       </div>
       <div class="active-filters" id="activeFilters" hidden></div>
       <div id="loanList"></div>
+      <button type="button" class="ln-done" id="loanDoneGo"><span></span><b></b></button>
     </div>
 
     <section id="loanForm" hidden style="margin-top:0">
@@ -3656,7 +3661,7 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
       <div class="st-c st-gap">
         <div class="st-r"><span class="st-x">Dữ liệu của bạn</span><span class="nav-v num" id="storData">–</span></div>
         <div class="st-r"><span class="st-x">Bản lưu để mở khi mất mạng</span><span class="nav-v num" id="storCache">–</span></div>
-        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v254</span></div>
+        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v255</span></div>
       </div>
       <p class="st-f" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
       <h3 class="st-l">Nhật ký lỗi</h3>
@@ -4219,16 +4224,16 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
 <input type="file" id="phFile" accept="image/*" hidden>
 <div class="ph-view" id="phView" role="dialog" aria-modal="true" aria-label="Ảnh hoá đơn" hidden><img id="phImg" alt="Ảnh hoá đơn"><div class="ph-bar"><button type="button" id="phDel">Bỏ ảnh này</button><button type="button" id="phClose">Đóng</button></div></div>
 <div class="update-bar notif-bar" id="notifBar" role="status" hidden><p>📋 Vừa có thông báo ngân hàng?</p><button id="notifGo" type="button">Ghi</button><button id="notifGo2" type="button" hidden>Chọn tệp</button><button class="nx" id="notifX" type="button" aria-label="Ẩn">✕</button></div>
-<script src="parse-vi.js?v=254"></script>
-<script src="thu-vien-cau.js?v=254"></script>
-<script src="quy-tac.js?v=254"></script>
-<script src="du-lieu.js?v=254"></script>
-<script src="doc-so-tk.js?v=254"></script>
-<script src="doc-khoan-vay.js?v=254"></script>
-<script src="tich-luy.js?v=254"></script>
-<script src="mua-duoc.js?v=254"></script>
-<script src="native.js?v=254"></script>
-<script src="lock.js?v=254"></script>
+<script src="parse-vi.js?v=255"></script>
+<script src="thu-vien-cau.js?v=255"></script>
+<script src="quy-tac.js?v=255"></script>
+<script src="du-lieu.js?v=255"></script>
+<script src="doc-so-tk.js?v=255"></script>
+<script src="doc-khoan-vay.js?v=255"></script>
+<script src="tich-luy.js?v=255"></script>
+<script src="mua-duoc.js?v=255"></script>
+<script src="native.js?v=255"></script>
+<script src="lock.js?v=255"></script>
 <script>
 /* ---------- kho dữ liệu ----------
    Dữ liệu chính nằm trong IndexedDB (cơ sở dữ liệu "ngay50k", bảng "kv"), không còn chung giới hạn 5 MB của localStorage.
@@ -4848,6 +4853,7 @@ function startNgay50k(){
   const sumOf = items => (items||[]).reduce((a,b)=>a+(Number(b.amt)||0),0);
   function fmtShort(n){
     n = Number(n) || 0;
+    if(n >= 999950000) return (Math.round(n / 10000000) / 100).toString().replace(".", ",") + " tỷ";   /* v255: "4,4 tỷ" thay cho "4401,3tr" */
     if(n >= 1000000) return (Math.round(n / 100000) / 10).toString().replace(".", ",") + "tr";
     if(n >= 1000) return Math.round(n / 1000) + "k";
     return fmt(n);
@@ -6824,22 +6830,18 @@ function startNgay50k(){
     });
     return out;
   }
-  var planOff = 0;
+  var planOff = -1;   /* -1: tự chọn tháng gần nhất có khoản */
   function loanPlanBox(list, lend){
     const plan = monthsPlan(list, lend);
     if(!plan.some(m => m.rows.length)) return null;
-    planOff = Math.max(0, Math.min(PLAN_N - 1, planOff));
+    if(planOff < 0) planOff = Math.max(0, plan.findIndex(m => m.rows.length));
+    planOff = Math.min(PLAN_N - 1, planOff);
     const box = el("section", "lplan");
     const draw = () => {
       box.innerHTML = "";
       const m = plan[planOff], mm = Number(m.ym.slice(5, 7)), yy = m.ym.slice(0, 4), fut = planOff > 0;
-      box.appendChild(el("p", "lplan-t", lend ? "Dự kiến thu" : "Phải trả"));
       const h = el("div", "lplan-h");
-      const nav = el("div", "lplan-nav");
-      const bp = el("button", "lpn", "‹"); bp.type = "button"; bp.setAttribute("aria-label", "Tháng trước"); bp.disabled = planOff === 0; bp.onclick = () => { planOff--; draw(); };
-      const bn = el("button", "lpn", "›"); bn.type = "button"; bn.setAttribute("aria-label", "Tháng sau"); bn.disabled = planOff === PLAN_N - 1; bn.onclick = () => { planOff++; draw(); };
-      nav.append(bp, el("b", null, "Tháng " + mm + (fut && yy !== String(new Date().getFullYear()) ? "/" + yy : "")), bn);   /* v245: tiêu đề ngắn, không rớt dòng */
-      h.append(nav, el("span", "num", fmt(Math.max(0, m.tot - m.paid))));
+      h.append(el("b", null, (lend ? "Dự kiến thu tháng " : "Phải trả tháng ") + mm + (fut && yy !== String(new Date().getFullYear()) ? "/" + yy : "")), el("span", "num", fmt(Math.max(0, m.tot - m.paid))));
       box.appendChild(h);
       /* dải 13 cột: nhìn nhanh tháng nào nặng, chạm để xem */
       const mx = Math.max(1, ...plan.map(x => x.tot));
@@ -6886,7 +6888,7 @@ function startNgay50k(){
     return box;
   }
   function loanBorrowView(box, list){
-    const plan = loanPlanBox(list); if(plan) box.appendChild(plan);
+    const plan = loanPlanBox(list); if(plan) $("loanPlan").appendChild(plan);
     const st = lgrpOpen();
     [["bank", "Vay ngân hàng"], ["card", "Trả góp thẻ"], ["fam", "Người thân, bạn bè"]].forEach(([k, label]) => {
       const xs = list.filter(l => loanKind(l) === k); if(!xs.length) return;
@@ -6932,6 +6934,7 @@ function startNgay50k(){
       done:   done
     };
     /* v228: vào tab thì mở ô đang có khoản: ưu tiên Đi vay, không có thì Cho vay */
+    if(loanView === "auto" && !groups.borrow.length && !groups.lend.length && !n && (state.assets || []).some(asOpenA)) asV = "save";   /* chỉ có tích luỹ thì mở Tích luỹ */
     if(loanView === "auto") loanView = groups.borrow.length ? "borrow" : groups.lend.length ? "lend" : "borrow";
     const LBL = { borrow:"Đi vay", lend:"Cho vay", done:"Tất toán" };
     [...$("loanSeg").children].forEach(b => {
@@ -6940,21 +6943,22 @@ function startNgay50k(){
       b.classList.toggle("lv-empty", !groups[k].length && k !== "done");
       b.setAttribute("aria-pressed", k === loanView ? "true" : "false");
     });
+    if(asV === "borrow" || asV === "lend") groups.done = done.filter(l => l.type === (loanView === "done" ? asV : loanView));   /* v255: Đã tất toán xem riêng từng bên */
     const list = groups[loanView] || [];
-    $("activeTitle").textContent = loanView === "done"
-      ? "Đã tất toán (" + list.length + ")"
-      : (loanView === "borrow" ? "Còn phải trả " : "Còn phải thu ") + fmt(list.reduce((a, l) => a + leftOf(l), 0));
+    $("activeTitle").textContent = loanView === "done" ? "Đã tất toán" : loanView === "lend" ? "Khoản cho vay" : "Khoản vay";
+    const dg = $("loanDoneGo"); dg.hidden = loanView !== "done" && !groups.done.length;
+    dg.firstChild.textContent = loanView === "done" ? "" : "Đã tất toán (" + groups.done.length + ")"; dg.lastChild.textContent = loanView === "done" ? asV === "lend" ? "‹ Quay lại khoản cho vay" : "‹ Quay lại khoản đi vay" : "Xem";
     /* v221: tổng kỳ tới; v223: dòng nhỏ riêng bên dưới, không làm tiêu đề nhảy dòng */
     const kt = loanView === "borrow" ? list.reduce((a, l) => { const n = nextDue(l); return a + (n ? n.tot : 0); }, 0) : 0;
     if(kt && loanView !== "borrow"){ const sm = document.createElement("small"); sm.className = "kt-sub";   /* v242: Đi vay đã có khung Phải trả tháng này */ sm.textContent = "Kỳ tới ≈ " + fmt(kt); $("activeTitle").appendChild(sm); }
-    const box = $("loanList"); box.innerHTML = "";
+    const box = $("loanList"); box.innerHTML = ""; $("loanPlan").innerHTML = "";
     if(!list.length){
       box.innerHTML = '<p class="empty">' + (n ? "Không có khoản nào khớp bộ lọc."
         : loanView === "borrow" ? "Chưa có khoản đi vay nào."
         : loanView === "lend" ? "Chưa có khoản cho vay nào." : "Chưa có khoản nào tất toán.") + '</p>';
     }
     if(loanView === "borrow" && list.length) loanBorrowView(box, list);
-    else { if(loanView === "lend" && list.length){ const p = loanPlanBox(list, true); if(p) box.appendChild(p); } list.forEach(l => box.appendChild(loanCard(l, loanView === "done"))); }
+    else { if(loanView === "lend" && list.length){ const p = loanPlanBox(list, true); if(p) $("loanPlan").appendChild(p); } list.forEach(l => box.appendChild(loanCard(l, loanView === "done"))); }
     if(nhReady){ if((loanView === "borrow" || loanView === "lend") && (asV === "borrow" || asV === "lend")) asV = loanView; applyAsV(); }
     if(detailLoanId) renderLoanDetail();
     if(detailLoanId && !getLoan(detailLoanId)){ detailLoanId = null; if($("loanForm").hidden) showLoanView("main"); }
@@ -7055,24 +7059,6 @@ function startNgay50k(){
   }
   function renderAssets(){
     if(!$("assetsBox")) return;
-    const T = assetTotals();
-    $("asNet").textContent = (T.net < 0 ? "−" : "") + fmt(Math.abs(T.net));
-    $("asNet").classList.toggle("neg", T.net < 0);
-    const subs = ["Trong ví " + sAmt(T.cash)];
-    if(T.save + T.inv) subs.push("Tích luỹ " + sAmt(T.save + T.inv));
-    if(T.card + T.owe) subs.push("Nợ " + fmtShort(T.card + T.owe));
-    $("asNetSub").textContent = subs.join(" · ") + (T.missing.length ? " · chưa tính " + T.missing.length + " ví chưa có số dư" : "");
-    /* thanh cơ cấu: chỉ phần dương (nợ ghi riêng ở chú thích) */
-    const segs = [["save", "Tiết kiệm", T.save], ["inv", "Đầu tư", T.inv], ["cash", "Trong ví", Math.max(0, T.cash)], ["lend", "Cho vay", T.owed]].filter(x => x[2] > 0);
-    const tot = segs.reduce((s, x) => s + x[2], 0), bar = $("asBar"), lg = $("asLegend");
-    bar.innerHTML = ""; lg.innerHTML = ""; bar.hidden = !(tot > 0) || segs.length < 2;
-    segs.forEach(([k, label, v]) => {
-      const sg = el("i", "as-s as-" + k); sg.style.width = (v / tot * 100).toFixed(2) + "%"; bar.appendChild(sg);
-      const it = el("span", "as-lg"); it.append(el("i", "as-dot as-" + k), el("span", null, label), el("b", "num", fmtShort(v))); lg.appendChild(it);
-    });
-    bar.setAttribute("aria-label", "Cơ cấu tài sản: " + segs.map(([, l, v]) => l + " " + Math.round(v / tot * 100) + "%").join(", "));
-    if(T.card + T.owe){ const it = el("span", "as-lg debt"); it.append(el("i", "as-dot as-debt"), el("span", null, "Nợ thẻ & vay"), el("b", "num", "−" + fmtShort(T.card + T.owe))); lg.appendChild(it); }
-    lg.hidden = !lg.children.length;
     /* v207: bỏ thẻ Sắp đáo hạn (thừa); sổ đã đáo hạn vẫn được tô màu trong danh sách Tiết kiệm */
     const fill = (boxId, xs, empty) => {
       const box = $(boxId); box.innerHTML = "";
@@ -7534,7 +7520,7 @@ function startNgay50k(){
       [...$("netSeg").children].forEach(x => x.setAttribute("aria-pressed", x.dataset.nf === "all" ? "true" : "false"));
       renderMoney();
     } else if(name === "loans"){
-      detailLoanId = null; editingLoanId = null; payOpen = false; drawOpen = false; editRecId = null; loanView = "auto"; asV = "all"; planOff = 0; calDueDay = null;
+      detailLoanId = null; editingLoanId = null; payOpen = false; drawOpen = false; editRecId = null; loanView = "auto"; asV = "borrow"; planOff = -1; calDueDay = null;
       if(!$("filterSheet").hidden) closeSheet();
       $("loanMsg").hidden = true;
       renderLoans(); showLoanView("main");
@@ -7550,7 +7536,7 @@ function startNgay50k(){
   }
   /* v107: thanh tab Chat · Sổ · Ví · Khoản vay.
      Sổ = hai màn "today" (Ngày) và "money" (Tháng), chuyển bằng nút Ngày/Tháng; Ví = "wal" (ví) và "cards" (thẻ). */
-  var soView = "today", asV = "all";
+  var soView = "today", asV = "borrow";
   function showTab(name){
     lgrpMem = {};   /* v246: rời / vào tab thì nhóm vay thu gọn lại */
     if(name === "wallet") name = "today";                  /* Ví và Tài khoản đã gộp làm một (v82) */
@@ -7680,6 +7666,7 @@ function startNgay50k(){
   $("incAmt").addEventListener("input", e => { const v = incAmt(); e.target.value = v ? v.toLocaleString("vi-VN") : ""; refreshIncome(); });
   $("saveIncome").onclick = saveIncome;
 
+  $("loanDoneGo").onclick = () => { loanView = loanView === "done" ? asV : "done"; lgrpMem = {}; renderLoans(); window.scrollTo(0, 0); };   /* v255 */
   $("addLoanBtn").onclick = () => openLoanForm(null);
   $("filterBtn").onclick = openSheet;
   $("closeSheet").onclick = closeSheet;
@@ -15083,16 +15070,14 @@ function startNgay50k(){
       r.append(el("div", "day-head", hs.length ? hs.length + " giao dịch" + (tot ? ", chi " + fmt(tot) : "") + (hs.length > 200 ? " (hiện 200 khoản gần nhất)" : "") : "Không có giao dịch nào khớp"), ul);
     }
   }
-  /* ---------- Tài sản: bốn phần ---------- */
+  /* ---------- Tài sản: ba phần ---------- */
   function setAsV(v){
-    asV = v; planOff = 0; lgrpMem = {}; if(v === "borrow" || v === "lend") loanView = v;
+    asV = v; planOff = -1; lgrpMem = {}; if(v === "borrow" || v === "lend") loanView = v;
     applyAsV(); renderLoans(); window.scrollTo(0, 0);
   }
   function applyAsV(){
     $("tab-loans").dataset.asv = asV; $("asSeg").hidden = $("loansMain").hidden;
     [...$("asSeg").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.asv === asV ? "true" : "false"));
-    const s = (ty) => { const m = monthsPlan(state.loans.filter(l => l.type === ty && leftOf(l) > 0), ty === "lend")[0]; return Math.max(0, m.tot - m.paid); };
-    $("asPayM").textContent = fmt(s("borrow")); $("asGetM").textContent = fmt(s("lend"));
   }
   /* ---------- lịch: chấm khoản tới hạn, xem ngày sắp tới ---------- */
   var calDueDay = null;
@@ -15109,7 +15094,6 @@ function startNgay50k(){
     document.querySelectorAll("[data-nh]").forEach(b => b.onclick = () => nhFn()[b.dataset.nh][2]());
     document.querySelectorAll(".h-eye").forEach(b => b.onclick = () => { lsSet(HIDE_KEY, lsGet(HIDE_KEY) === "1" ? "0" : "1"); applyHide(); });
     [...$("asSeg").children].forEach(b => b.onclick = () => setAsV(b.dataset.asv));
-    document.querySelectorAll("[data-asgo]").forEach(b => b.onclick = () => setAsV(b.dataset.asgo));
     new MutationObserver(applyAsV).observe($("loansMain"), { attributes:true, attributeFilter:["hidden"] });
     document.addEventListener("keydown", e => { if(e.key === "Escape" && npStack.length && !document.querySelector(".sheet.show") && !settingsOpen) npBack(); });
     /* vuốt ngang trên lịch để đổi tháng: lịch đi theo ngón tay, thả ra thì đổi tháng hoặc về chỗ cũ */

@@ -74,7 +74,7 @@ const ok = (name, cond, extra) => { n++; console.log((cond ? "✓ " : "✗ ") + 
     ok("Sổ mở ra là lịch", await pg.locator("#calGrid").isVisible() && (await pg.locator("#calGrid").boundingBox()).y < 420);
     await T(() => { const k = __T.todayKey(), d = new Date(k + "T00:00:00"); d.setDate(d.getDate() + 40); const q = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); __T.state.loans.push({ id:"t251", type:"lend", who:"Đỗ Thử Lịch", amt:700000, date:k, due:q, payments:[], draws:[], t:Date.now() }); __T.persist(); });
     await tab("Tài sản"); await pg.locator("#asSeg [data-asv=lend]").click(); await pg.waitForTimeout(300);
-    ok("Cho vay: có khung Dự kiến thu 13 tháng", /Dự kiến thu/.test(await pg.locator(".lplan-t").innerText()) && await pg.locator(".lplan .lpb").count() === 13);
+    ok("Cho vay: có khung Dự kiến thu 13 tháng", /Dự kiến thu/.test(await pg.locator(".lplan-h b").innerText()) && await pg.locator(".lplan .lpb").count() === 13);
     await pg.locator("#openFind").click(); await pg.locator("#npQ").fill("do thu"); await pg.waitForTimeout(300);
     ok("Tìm kiếm: gõ không dấu ra khoản vay", /Đỗ Thử Lịch/.test(await pg.locator("#npR").innerText()));
     await pg.locator("#npQ").fill("trả thẻ"); await pg.waitForTimeout(300);
@@ -220,6 +220,22 @@ const ok = (name, cond, extra) => { n++; console.log((cond ? "✓ " : "✗ ") + 
     const act = await T(() => { const a = document.getElementById("whActs"); return !!a.closest(".wh-l") && [...a.children].some(b => /Cập nhật|Nhập số dư/.test(b.innerText)); });
     ok("Ví: nút Cập nhật nằm trong thẻ số dư", act);
 
+    /* v255: Tài sản bỏ Tổng quan, Đã tất toán xem riêng từng bên; dải lướt ngang không cuộn dọc */
+    await T(() => { ["borrow", "lend"].forEach((ty, i) => __T.state.loans.push({ id:"xong" + i, type:ty, who:"Xong " + ty, amt:900000, date:"2026-05-01", payments:[{ id:"xp" + i, amt:900000, date:"2026-06-01", t:1 }], draws:[], t:1 })); __T.persist(); });
+    await tabJS("Trang chủ");
+    ok("dải gợi ý chỉ lướt ngang", await T(() => { const e = document.querySelector(".h-chips"); e.scrollTop = 20; return e.scrollTop === 0 && e.scrollWidth > e.clientWidth && getComputedStyle(e).overflowY === "hidden"; }));
+    await tabJS("Tài sản");
+    ok("Tài sản: còn 3 phần, không có Tổng quan", (await pg.locator("#asSeg button").allInnerTexts()).join("|") === "Đi vay|Cho vay|Tích luỹ" && !(await pg.locator("#asNet").count()));
+    for(const ty of ["borrow", "lend"]){
+      await pg.locator("#asSeg [data-asv=" + ty + "]").click(); await pg.waitForTimeout(250); await pg.locator("#loanDoneGo").click(); await pg.waitForTimeout(250);
+      const tx = await pg.locator("#loanList").innerText(), oth = ty === "borrow" ? "Xong lend" : "Xong borrow";
+      ok("Đã tất toán: chỉ hiện đúng bên " + ty, tx.includes("Xong " + ty) && !tx.includes(oth), tx.slice(0, 200));
+      await pg.locator("#loanDoneGo").click(); await pg.waitForTimeout(250);
+      ok("Đã tất toán: quay lại được (" + ty + ")", (await pg.locator("#activeTitle").innerText()) === (ty === "lend" ? "Khoản cho vay" : "Khoản vay"));
+    }
+    await pg.locator("#asSeg [data-asv=save]").click(); ok("Tích luỹ: hiện Tiết kiệm và Đầu tư", await pg.locator("#asSaveList").isVisible() && await pg.locator("#loansMain").isHidden());
+    await T(() => { __T.state.loans = __T.state.loans.filter(x => !/^xong/.test(x.id)); __T.persist(); });
+
     /* v230: lãi theo ngày: 100tr từ 01/08 + 2 × 100tr ngày 07/10, 7%/năm, tới 16/11/2026 = 3.586.301đ */
     await T(() => { __T.state.loans.push({ id:"laiT", type:"lend", who:"Thử lãi", amt:100000000, date:"2026-08-01", payments:[], prepaid:0, t:1, rate:7,
       draws:[{ id:"laiD1", amt:100000000, date:"2026-10-07", t:1 }, { id:"laiD2", amt:100000000, date:"2026-10-07", t:2 }] }); __T.persist(); });
@@ -338,8 +354,8 @@ khoản vay`);
     ok("Phải trả: có 13 tháng để chọn (tháng này + 12 tháng tới)", await pg.locator(".lplan .lpb").count() === 13);
     await pg.locator(".lplan .lpb").nth(2).click(); await pg.waitForTimeout(200);
     ok("Phải trả: chọn tháng sau hiện lịch dự kiến, khoản ngân hàng có kỳ", /dự kiến/.test(await pg.locator(".lplan-sub").innerText()) && await pg.locator(".lplan .lp").filter({ hasText:"LD9990001" }).count() === 1);
-    await pg.locator(".lplan .lpn").first().click(); await pg.locator(".lplan .lpn").first().click(); await pg.waitForTimeout(200);
-    ok("Phải trả: nút ‹ về lại tháng này", await pg.locator(".lplan .lpn").first().isDisabled());
+    await pg.locator(".lplan .lpb").first().click(); await pg.waitForTimeout(200);
+    ok("Phải trả: chạm cột đầu về lại tháng này", /khoản xong/.test(await pg.locator(".lplan-sub").innerText()));
     /* v247: ân hạn gốc */
     ok("ân hạn gốc: kỳ trong ân hạn chỉ lãi, hết ân hạn có gốc chia đều tới hạn trả", await T(() => {
       const ym = __T.todayKey().slice(0, 7), d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) + 1, 1), g = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
