@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v253";
+  var K = "ngay50k:errlog", VER = "v254";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -1877,9 +1877,7 @@ html, body{background-color:var(--top-c)}
    Nền liền màu: lớp nền loang phía sau (body::before) bị thân trang che ở trang dài, nên ẩn hẳn để trang ngắn cũng một màu --top-c như html */
 body::before{display:none}
 main > header{background-color:var(--top-c)}
-main > header::after{content:""; position:absolute; left:0; right:0; top:100%; height:14px; pointer-events:none; background:linear-gradient(var(--top-c), color-mix(in srgb, var(--top-c) 0%, transparent))}
 main > header.stuck{background:var(--top-c); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 1px 0 var(--line)}
-main > header.stuck::after{display:none}
 .settings{background-color:var(--top-c)}
 .settings-head, .settings-head.stuck{background:var(--top-c); -webkit-backdrop-filter:none; backdrop-filter:none}
 .settings-head.stuck{box-shadow:0 1px 0 var(--line)}
@@ -2438,6 +2436,7 @@ header .date{color:#fff; font-size:1rem; font-weight:700}
 body:not([data-tab="home"]):not([data-tab="chat"]) .h-av, body:not([data-tab="home"]):not([data-tab="chat"]) .date-wrap, body[data-tab="home"] .h-title, body[data-tab="chat"] .h-title{display:none}
 .h-left{font-size:.86rem; font-weight:600; white-space:nowrap}
 body:not([data-tab="chat"]) .h-left{display:none}
+body[data-tab="home"] #headName{display:none} body[data-tab="home"] header .date-small{font-size:1.02rem; color:#fff; letter-spacing:0}
 .head-right{display:flex; gap:2px}
 .gear{width:42px; height:42px; color:#fff; display:grid; place-items:center}
 
@@ -2464,7 +2463,11 @@ body[data-tab="chat"] .tabs .mid svg{width:15px; height:15px}
 .hlk{border:0; background:none; color:var(--note); font-weight:600; font-size:.88rem; padding:10px 0; margin:-10px 0}
 .hsm{font-size:.84rem; color:var(--muted)}
 .hrow{display:flex; align-items:center; justify-content:space-between; gap:10px}
-.h-pad{background:var(--hero); height:64px; margin:-13px -14px -64px}
+/* v254: nền màu đáy cong mềm sau thẻ số dư; lên trên 13px để dính liền thanh đầu */
+.h-pad{background:var(--hero); height:104px; margin:-13px -14px -91px; border-radius:0 0 50% 50% / 0 0 26px 26px}
+#tab-home .h-acc{box-shadow:0 10px 26px -14px rgba(60,30,42,.38)}
+:root[data-theme="dark"] #tab-home .h-acc{box-shadow:0 10px 26px -12px rgba(0,0,0,.7)}
+@media (min-width:461px){ .h-pad{height:72px; margin-bottom:-59px; border-radius:0; box-shadow:0 0 0 100vmax var(--hero); clip-path:inset(0 -100vmax)} }
 #tab-home > #demoSlot{position:relative}
 .h-acc{position:relative}
 .h-big{font-size:1.5rem; font-weight:700; letter-spacing:-.015em; line-height:1.25; margin:0}
@@ -2581,7 +2584,7 @@ body.kb #tab-chat .chat-dock{margin:6px -16px -8px; width:auto; padding:8px 12px
 .welcome::before{content:""; position:fixed; top:0; left:0; right:0; height:calc(var(--safe-top) + 8px); background:var(--hero); z-index:1}
 
 /* chỉnh tinh */
-body.has-demo .h-pad{display:none}
+body.has-demo .h-pad{height:162px; margin-top:-71px; margin-bottom:-91px} body.has-demo[data-tab="home"] .demo-bar{position:relative}
 #tab-home p{margin:0} #tab-home #hBrief{line-height:1.5}
 #tab-home .note{display:grid; grid-template-columns:auto 1fr auto; align-items:center; column-gap:8px}
 #tab-home .note .hero-top{display:contents}
@@ -3653,7 +3656,7 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
       <div class="st-c st-gap">
         <div class="st-r"><span class="st-x">Dữ liệu của bạn</span><span class="nav-v num" id="storData">–</span></div>
         <div class="st-r"><span class="st-x">Bản lưu để mở khi mất mạng</span><span class="nav-v num" id="storCache">–</span></div>
-        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v253</span></div>
+        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v254</span></div>
       </div>
       <p class="st-f" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
       <h3 class="st-l">Nhật ký lỗi</h3>
@@ -4216,16 +4219,16 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
 <input type="file" id="phFile" accept="image/*" hidden>
 <div class="ph-view" id="phView" role="dialog" aria-modal="true" aria-label="Ảnh hoá đơn" hidden><img id="phImg" alt="Ảnh hoá đơn"><div class="ph-bar"><button type="button" id="phDel">Bỏ ảnh này</button><button type="button" id="phClose">Đóng</button></div></div>
 <div class="update-bar notif-bar" id="notifBar" role="status" hidden><p>📋 Vừa có thông báo ngân hàng?</p><button id="notifGo" type="button">Ghi</button><button id="notifGo2" type="button" hidden>Chọn tệp</button><button class="nx" id="notifX" type="button" aria-label="Ẩn">✕</button></div>
-<script src="parse-vi.js?v=253"></script>
-<script src="thu-vien-cau.js?v=253"></script>
-<script src="quy-tac.js?v=253"></script>
-<script src="du-lieu.js?v=253"></script>
-<script src="doc-so-tk.js?v=253"></script>
-<script src="doc-khoan-vay.js?v=253"></script>
-<script src="tich-luy.js?v=253"></script>
-<script src="mua-duoc.js?v=253"></script>
-<script src="native.js?v=253"></script>
-<script src="lock.js?v=253"></script>
+<script src="parse-vi.js?v=254"></script>
+<script src="thu-vien-cau.js?v=254"></script>
+<script src="quy-tac.js?v=254"></script>
+<script src="du-lieu.js?v=254"></script>
+<script src="doc-so-tk.js?v=254"></script>
+<script src="doc-khoan-vay.js?v=254"></script>
+<script src="tich-luy.js?v=254"></script>
+<script src="mua-duoc.js?v=254"></script>
+<script src="native.js?v=254"></script>
+<script src="lock.js?v=254"></script>
 <script>
 /* ---------- kho dữ liệu ----------
    Dữ liệu chính nằm trong IndexedDB (cơ sở dữ liệu "ngay50k", bảng "kv"), không còn chung giới hạn 5 MB của localStorage.

@@ -1,6 +1,14 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v253, ngày 27/12/2026
+**Phiên bản hiện tại:** v254, ngày 27/12/2026
+
+---
+
+## Có gì mới trong v254 (so với v253) – Đầu Trang chủ thanh thoát hơn
+
+- Nền màu phía sau thẻ số dư có đáy cong mềm, thẻ trắng nổi lên bằng bóng nhẹ; không còn bị cắt ngang giữa thẻ.
+- Sửa vệt trắng mờ dưới thanh đầu (dải mờ `main > header::after` sót lại từ giao diện cũ).
+- Thanh đầu Trang chủ chỉ còn ngày, bỏ dòng "Tiêu Gọn".
 
 ---
 

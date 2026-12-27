@@ -114,6 +114,9 @@ const ok = (name, cond, extra) => { n++; console.log((cond ? "✓ " : "✗ ") + 
       await lastCard().locator(".no").click(); await pg.waitForTimeout(300);
     }
 
+    /* v254: thanh đầu không còn dải mờ đè lên nền màu */
+    ok("thanh đầu: không có dải mờ phía dưới", await pg.evaluate(() => getComputedStyle(document.querySelector("main > header"), "::after").content) === "none");
+
     /* v253: Cài đặt dạng danh sách nhóm */
     { const ttl = () => pg.locator("#settingsTitle").textContent(), bk = async () => { await pg.locator("#closeSettings").click(); await pg.waitForTimeout(350); };
       await pg.evaluate(() => document.activeElement.blur()); await pg.waitForTimeout(900);
