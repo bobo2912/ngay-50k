@@ -1,6 +1,16 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v255, ngày 27/12/2026
+**Phiên bản hiện tại:** v256, ngày 29/12/2026
+
+---
+
+## Có gì mới trong v256 (so với v255) – Làm lại các trang chi tiết
+
+- **Mọi bảng nhập, sửa** (khoản chi, thẻ, chuyển ví, trả thẻ, định kỳ, ví, tích luỹ) và form Ghi chi, Ghi thu, Khoản vay: số tiền to ở giữa, phần còn lại thành danh sách dòng; ví, thẻ, loại chạm vào dòng mới mở ra chọn.
+- **Tag** một hàng lướt ngang, tag hay dùng lên trước; nút **Xem thêm** hiện đủ tag và Tag mới, **Thu gọn** trả về một hàng.
+- **Chi tiết khoản vay:** thẻ số còn phải trả, 4 nút Ghi đã trả, Trả lãi, Vay thêm, Sửa, rồi Kỳ tới, Khoản vay, Lãi, Lịch sử. Nút quay lại nằm trên thanh đầu.
+- Nút xoá thành hình thùng rác ở đầu bảng, vẫn hỏi lại trước khi xoá. Đang sửa khoản có sẵn mà chưa đổi gì thì nút Lưu mờ.
+- **Sửa lỗi:** nút cuối bảng đè lên nội dung; đầu trang bị hai màu khi mở bảng; ngày hiện kiểu "29 Dec 2026", giờ là "29/12/2026".
 
 ---
 

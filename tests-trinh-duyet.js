@@ -372,7 +372,7 @@ khoản vay`);
     await pg.locator("#loanDetail button").filter({ hasText:"Sửa" }).first().click(); await pg.waitForTimeout(300);
     await pg.locator("#lNick").fill("Vay sửa nhà"); await pg.locator("#saveLoan").click(); await pg.waitForTimeout(400);
     ok("tên gợi nhớ: lưu và hiện ở chi tiết", await T(() => __T.state.loans.find(l => l.id === "t242a").nick) === "Vay sửa nhà" && /Vay sửa nhà/.test(await pg.locator("#loanDetail h2").first().innerText()));
-    await pg.locator("#loanDetail .back").click(); await pg.waitForTimeout(400);
+    await pg.locator("#hBack").click(); await pg.waitForTimeout(400);
     ok("tên gợi nhớ: thẻ khoản vay hiện tên mới, mã ở dòng phụ", await pg.locator("details.lgrp-bank .loan").filter({ hasText:"Vay sửa nhà" }).filter({ hasText:"LD9990001" }).count() === 1);
     ok("nhóm đang mở giữ nguyên khi xem chi tiết rồi quay lại", await pg.locator("details.lgrp-bank").evaluate(e => e.open));
     await T(() => { scrollTo(0, 0); document.body.classList.remove("nav-hide"); }); await pg.waitForTimeout(300); await tab("Chat"); await tab("Tài sản"); await pg.locator("#asSeg [data-asv=borrow]").click(); await pg.waitForTimeout(300);
@@ -502,6 +502,26 @@ Ngày kết thúc
 
 25/05/2027`) && /đã có trong sổ/.test(await pg.locator(".msg.bot").last().innerText()));
     await T(() => { const S = __T.state; S.loans = S.loans.filter(l => l.acct !== "403232980"); S.cards = S.cards.filter(c => c.id !== "t250d" && c.id !== "t250c"); __T.persist(); });
+
+    /* v256: các trang chi tiết */
+    await T(() => { scrollTo(0, 0); document.body.classList.remove("nav-hide"); const k = __T.todayKey(); (__T.state.days[k] = __T.state.days[k] || []).push({ id:"t256", amt:41000, cat:"an", note:"Bún thử 256", t:Date.now() }); __T.persist(); });
+    await tab("Trang chủ"); await tab("Sổ"); await tab("Trang chủ"); await pg.waitForTimeout(300);
+    await T(() => [...document.querySelectorAll("#tab-home *")].find(e => !e.children.length && /Bún thử 256/.test(e.textContent)).click()); await pg.waitForTimeout(500);
+    const nTag = () => pg.locator("#eTagField .dt-tg:not(.dt-new)").count(), t0 = await nTag();
+    ok("v256: hàng tag gọn một dòng, có nút Xem thêm", t0 <= 11 && await pg.locator("#eTagField .dt-more").innerText() === "Xem thêm");
+    await pg.locator("#eTagField .dt-more").click(); await pg.waitForTimeout(200);
+    ok("v256: Xem thêm hiện đủ tag và nút Tag mới, đổi thành Thu gọn", await nTag() > t0 && await pg.locator("#eTagField .dt-new").count() === 1 && await pg.locator("#eTagField .dt-more").innerText() === "Thu gọn");
+    await pg.locator("#eTagField .dt-more").click(); await pg.waitForTimeout(200);
+    ok("v256: Thu gọn trả về một dòng", await nTag() === t0);
+    ok("v256: chưa sửa gì thì nút Lưu mờ", await pg.locator("#editSheet").evaluate(e => e.classList.contains("clean")));
+    ok("v256: lớp tối bắt đầu dưới thanh đầu", await T(() => { const h = document.querySelector("main > header").getBoundingClientRect().bottom, b = document.querySelector("#editBack").getBoundingClientRect().top; return Math.abs(h - b) < 2; }));
+    ok("v256: chân bảng có nền kín, không lộ chữ phía sau", await pg.locator("#editSheet .sheet-foot").evaluate(e => { const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g); return m.length === 3 || +m[3] === 1; }));
+    ok("v256: ngày viết kiểu Việt", /\d{2}\/\d{2}\/\d{4}/.test(await pg.locator("#editSheet").evaluate(e => e.innerText + [...e.querySelectorAll("*")].map(x => x.dataset.vn || "").join(" ") + [...e.querySelectorAll("*")].map(x => getComputedStyle(x, "::before").content + getComputedStyle(x, "::after").content).join(" "))));
+    await pg.locator("#eDel").click(); await pg.waitForTimeout(200);
+    ok("v256: Xoá vẫn hỏi lại, bấm một lần chưa mất", await T(() => !!__T.state.days[__T.todayKey()].find(i => i.id === "t256")) && /Xác nhận/.test(await pg.locator("#eDel").innerText()));
+    await pg.locator("#eAmt").fill("42000"); await pg.locator("#saveEdit").click(); await pg.waitForTimeout(500);
+    ok("v256: sửa số tiền rồi Lưu", await T(() => __T.state.days[__T.todayKey()].find(i => i.id === "t256").amt) === 42000);
+    await T(() => { const k = __T.todayKey(); __T.state.days[k] = __T.state.days[k].filter(i => i.id !== "t256"); __T.persist(); });
 
     ok("không có lỗi JavaScript", !errs.length, errs.slice(0, 5).join("\n   "));
   }catch(e){

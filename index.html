@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v255";
+  var K = "ngay50k:errlog", VER = "v256";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -2714,6 +2714,141 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
 #settings .st-d{margin:0; padding:0; border:0} #settings .st-d[open]{padding-bottom:12px} #settings .st-d:not([open]){height:50px; overflow:hidden}
 #settings .amt-row{align-items:stretch} #settings .lib-adv{margin:8px 0 0; padding:0; border:0} #settings .lib-on{margin:12px 0 0; padding:4px 0; border:0; border-radius:0; background:none; box-shadow:none} #settings .lib-on b{font-weight:400}
 @media (prefers-reduced-motion: reduce){ .swi, .swi::after, #settings input.sw, #settings input.sw::after{transition:none} }
+
+/* ================= v256: TRANG CHI TIẾT (số tiền giữa, thẻ hay đổi, danh sách dòng) ================= */
+body.sheet-on main > header, body.sheet-on .settings-head, body.sheet-on .npage .np-h{pointer-events:none}
+.sheet{max-height:calc(100vh - var(--sh-top, 0px) - 8px); overscroll-behavior:contain} @supports (height:100dvh){ .sheet{max-height:calc(100dvh - var(--sh-top, 0px) - 8px)} }
+.sheet .grab, .form-sheet > .grab::before{width:36px!important; height:4px!important; background:color-mix(in srgb, var(--muted) 30%, transparent)!important}
+.sheet .grab{margin:2px auto 4px}
+/* hàng nút cuối bảng: nền đặc, sát đáy, nội dung cuộn phía sau không lộ ra */
+.sheet:has(> .sheet-foot){padding-bottom:0}
+.sheet > .sheet-foot, .dt-foot{position:sticky; bottom:0; z-index:4; margin:14px -16px 0!important; padding:10px 16px calc(12px + var(--safe-bot))!important; background:var(--surface)!important; border-top:1px solid var(--line)}
+.sheet > .sheet-foot:empty{display:none}
+.sheet > .sheet-foot button{min-height:46px; border-radius:12px} .sheet > .sheet-foot button:active, .dt-foot button:active{transform:scale(.98)}
+.dt > .sheet-foot:not(#asFoot){grid-template-columns:1fr!important} .dt-off{display:none!important}
+#asFoot{grid-template-columns:none!important; grid-auto-flow:column; grid-auto-columns:1fr}
+.dt button.primary:disabled, .sheet.clean .primary{opacity:.42} .sheet.clean > .sheet-foot .primary{pointer-events:none}
+/* đầu bảng: ✕ trái, tên giữa, thùng rác phải */
+.sheet > .sheet-head, .form-sheet .form-head{display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; margin-left:-8px; margin-right:-8px; min-height:44px}
+.sheet > .sheet-head h2, .form-sheet .form-head h2{grid-column:2; grid-row:1; margin:0; text-align:center; font-size:1.05rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sheet > .sheet-head .x, .form-sheet .form-head .x{grid-column:1; grid-row:1; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:none; box-shadow:none; color:var(--muted); font-size:1.05rem}
+.sheet > .sheet-head .x:active, .dt-del:active{background:var(--note-soft)}
+#asBackBtn:not([hidden]) ~ #asClose{grid-column:3}
+.sheet > .sheet-head .ib{grid-column:3; grid-row:1; margin:0; justify-self:center}
+.dt-del{grid-column:3; grid-row:1; justify-self:end; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:none; color:var(--over); font-size:0; white-space:nowrap}
+.dt-del::before{content:""; display:block; width:21px; height:21px; margin:0 auto; background:currentColor; -webkit-mask:var(--trash) center/contain no-repeat; mask:var(--trash) center/contain no-repeat;
+  --trash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13M10.500 11v5.500M13.500 11v5.500'/%3E%3C/svg%3E")}
+.dt-del.armed{width:auto; height:36px; padding:0 14px; border-radius:18px; background:var(--over); color:#fff; font-size:.85rem; font-weight:600} .dt-del.armed::before{display:none}
+.dt-del[hidden]{display:none}
+.sheet.dt > .sheet-head{position:sticky; top:-8px; z-index:5; background:var(--bg)}
+:is(#dtx, .dt) .field > label{color:var(--muted)} :is(#dtx, .dt) .field > label > span{font-weight:400!important; color:inherit} .dt .fx-row small{font-weight:400!important}
+/* nền bảng */
+.sheet.dt, .form-sheet, .form-sheet > .grab, .form-sheet .form-head{background:var(--bg)!important; box-shadow:none}
+.form-sheet .form-head{top:12px!important; margin:0 -18px!important; padding:0 6px!important}
+:is(#dtx, .form.dt){background:none!important; border:0!important; box-shadow:none; padding:0; border-radius:0}
+#loanForm .form-head, #incomeForm .form-head{padding:0 2px}
+.dt .edit-meta{margin:-4px 0 2px; text-align:center; font-size:.82rem} .dt .edit-meta:empty{display:none}
+.dt .edit-hint{margin:8px 14px 0; font-size:.82rem; line-height:1.45}
+/* số tiền */
+:is(#dtx, .dt) .dt-amt{margin:0; padding:8px 0 14px; text-align:center}
+.dt-amt > label{justify-content:center!important; gap:6px; margin:0!important; font-size:.82rem; font-weight:400!important}
+.dt-amt .amt-row{position:relative; display:flex; justify-content:center; align-items:baseline; gap:0; min-height:44px; font-size:2.05rem; font-weight:700; letter-spacing:-.02em; line-height:1.3; cursor:text}
+.dt-amt .amt-row.sm{font-size:1.6rem} .dt-amt .amt-row.no .dt-d{color:var(--muted); opacity:.6}
+.dt-w{position:relative; display:inline-block; max-width:100%; min-width:1ch; font-variant-numeric:tabular-nums}
+.dt-w::after{content:attr(data-v); visibility:hidden; white-space:pre; padding-right:3px}
+:is(#dtx, .dt) .dt-w .amount-inp{position:absolute; inset:0; width:100%; scroll-margin:120px; min-width:0; height:auto; padding:0; border:0; border-radius:0; background:none!important; box-shadow:none!important; outline:0; color:var(--ink); font:inherit; letter-spacing:inherit; text-align:right; caret-color:var(--note)}
+.dt-w .amount-inp::placeholder{color:var(--muted); opacity:.6} .dt-w .amount-inp.missing{color:var(--over)}
+.dt-d{font-style:normal}
+:is(#dtx, .dt) .dt-amt .k000{position:absolute; right:0; top:50%; min-width:0; height:34px; padding:0 12px; border:0; border-radius:17px; background:var(--note-soft); color:var(--note); font-size:.85rem; font-weight:600; letter-spacing:0; transform:translateY(-50%); opacity:0; pointer-events:none; transition:opacity .15s}
+.dt-amt:focus-within .k000{opacity:1!important; pointer-events:auto!important}
+.dt-amt .as-hint{margin:2px 0 0} .dt-amt #amtChips{justify-content:center} .dt-amt #amtChips:empty{display:none} :is(#dtx, .dt-amt) #amtChips{margin-top:6px} :is(#dtx, .dt-amt) #amtChips .chip:not(.dt-tg){min-height:32px; background:var(--surface)!important}
+.dt #wHint{margin:4px 14px 12px; text-align:center}
+/* thẻ hiện sẵn lựa chọn */
+:is(#dtx, .dt) .bx{margin:0 0 10px; padding:11px 14px 13px; border-radius:14px; background:var(--surface)}
+:is(#dtx, .dt) .bx > label{align-items:center; margin:0 0 9px; font-size:.84rem; font-weight:400; color:var(--muted)} .bx > label .opt{font-size:.78rem}
+.dt .chips{gap:7px; margin:0}
+:is(#dtx, .dt) .chip:not(.dt-tg){display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:0 13px!important; border:0!important; border-radius:18px!important; background:var(--bg)!important; box-shadow:none; color:var(--ink)!important; font-size:.88rem!important; font-weight:400!important}
+:is(#dtx, .dt) .chip:not(.dt-tg)[aria-pressed="true"]{background:var(--btn)!important; color:#fff!important; font-weight:600!important}
+.dt .chips.sugg .chip:not(.dt-tg){min-height:30px!important; font-size:.8rem!important; max-width:100%}
+.dt .bx .seg{margin:0; border:0; background:var(--bg)}
+/* tag: một hàng lướt ngang, Xem thêm mở đủ */
+.dt-more{padding:6px 0 6px 12px; margin:-6px 0; border:0; background:none; color:var(--note); font:inherit; font-size:.84rem; font-weight:600}
+:is(#dtx, .dt) .dt-row{display:flex; flex-wrap:nowrap; gap:2px; margin:0 -14px; padding:0 8px; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scrollbar-width:none} .dt-row::-webkit-scrollbar{display:none}
+:is(#dtx, .dt) .dt-row.dt-all{display:grid; grid-template-columns:repeat(5,1fr); row-gap:12px; overflow:visible}
+:is(#dtx, .dt) .dt-tg{flex:0 0 66px; display:grid; justify-items:center; align-content:start; gap:5px; min-width:0; min-height:0; padding:0 1px!important; border:0!important; border-radius:10px; background:none!important; box-shadow:none; color:var(--muted)!important; font-size:.76rem!important; font-weight:400!important; line-height:1.25; text-align:center}
+.dt-tg i{display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--bg); color:var(--ink); font-style:normal; font-size:1.2rem; transition:background .15s, transform .1s} .dt-tg:active i{transform:scale(.92)}
+.dt-tg i svg{width:20px; height:20px; margin:0} .dt-tg span{max-width:100%; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+:is(#dtx, .dt) .dt-tg[aria-pressed="true"]{color:var(--note)!important; font-weight:600!important} .dt-tg[aria-pressed="true"] i{background:var(--btn); color:#fff}
+.dt-row:not(.dt-all) .dt-tg span{display:block; white-space:nowrap}
+.dt-new i{color:var(--note); font-weight:400}
+/* danh sách dòng */
+.dt-g{margin:0; border-radius:14px; background:var(--surface); overflow:hidden} .dt-g + .dt-g, .dt-g + div:not([hidden]) > .dt-g, .edit-hint + .dt-g, .bx + .dt-g{margin-top:10px} .dt .bx + .dt-g{margin-top:0} .dt-g + .bx{margin-top:10px!important}
+.edit-hint + div > .dt-g, div:has(> .dt-g) + .dt-g{margin-top:10px}
+:is(#dtx, .dt-g) > .field, :is(#dtx, .dt-g) > .row > .field{display:flex; flex-wrap:wrap; align-items:center; gap:0 10px; min-height:50px; margin:0!important; padding:3px 14px; box-shadow:0 -1px 0 var(--line)}
+:is(#dtx, .dt-g) > .field[hidden]{display:none} .dt-g > .row{display:block!important}
+:is(#dtx, .dt-g) .field > label{flex:none; align-items:center; gap:8px; max-width:58%; margin:0!important; font-size:.92rem; font-weight:400!important; color:var(--muted)} .dt-g .field .opt{display:none}
+:is(#dtx, .dt-g) .field > .inp, :is(#dtx, .dt-g) .dt-dw .inp{flex:1; width:auto; min-width:0; min-height:44px; padding:8px 0; border:0!important; border-radius:0; background:none!important; box-shadow:none!important; color:var(--ink); font-size:16px; font-weight:600; letter-spacing:0; text-align:right}
+:is(#dtx, .dt-g) .inp::placeholder{color:var(--muted); opacity:.65; font-weight:400} :is(#dtx, .dt-g) .inp.missing{color:var(--over)}
+:is(#dtx, .dt-g) textarea.note-ta{min-height:0; padding:11px 0; line-height:1.35}
+.dt-g .field:has(> .inp:focus) > label, .dt-g .field:focus-within > label{color:var(--note)}
+.dt-g .field > .chips, .dt-g .field > p{flex:0 0 100%} .dt-g .field > .sugg{padding:0 0 10px} .dt-g .field > .sugg:empty{display:none} .dt-g .field > p{margin:0; padding:0 0 10px; font-size:.82rem}
+.dt-dw{position:relative; flex:1; display:flex; justify-content:flex-end; min-width:0} .dt-dv{display:none; font-weight:600; font-size:.97rem} .dt-dv.no{color:var(--muted); font-weight:400}
+.dt-dw input::-webkit-date-and-time-value{text-align:right!important}
+@media (pointer:coarse){ .dt-dv{display:block; padding:11px 0; pointer-events:none} .dt-dw .inp{position:absolute; inset:0 -14px 0 -140px; width:auto!important; opacity:0; -webkit-appearance:none; appearance:none} }
+/* dòng chạm để mở lựa chọn */
+:is(#dtx, .dt-g) > .dt-x{padding:0 14px}
+:is(#dtx, .dt-g) .dt-x > label{flex:0 0 100%; max-width:none; display:flex; justify-content:space-between; min-height:50px; cursor:pointer; -webkit-user-select:none; user-select:none}
+.dt-v{display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:0; margin-left:auto; color:var(--ink); font-size:.97rem; font-weight:600; text-align:right} .dt-v svg{width:18px; height:18px; color:var(--note)} .dt-v.no{color:var(--muted); font-weight:400}
+.dt-v::after{content:""; flex:none; width:7px; height:7px; margin:0 3px 0 5px; border:solid var(--muted); border-width:1.8px 1.8px 0 0; transform:rotate(45deg); transition:transform .22s cubic-bezier(.22,1,.36,1)} .op > label .dt-v::after{transform:rotate(135deg)}
+.dt-x > label:active{opacity:.6}
+.dt-x:not(.op) > :not(label){display:none!important}
+.dt-x.op > .chips:not([hidden]){padding:0 0 13px; animation:dtIn .24s cubic-bezier(.22,1,.36,1)} @keyframes dtIn{from{opacity:0; transform:translateY(-6px)}}
+:is(#dtx, .dt-g) .dt-x > .inp{flex:0 0 100%; margin:0 0 12px; padding:8px 14px; border-radius:10px!important; background:var(--bg)!important; text-align:left}
+.dt-x.op > p{padding-bottom:12px!important}
+/* công tắc, ảnh, ô phụ */
+:is(#dtx, .dt-g) > .fx-row, .dt-g > .as-check{display:flex; align-items:center; min-height:54px; margin:0; padding:8px 14px; border:0; border-radius:0; background:none; box-shadow:0 -1px 0 var(--line)} :is(#dtx, .dt-g) > .fx-row[hidden]{display:none}
+.dt-g > .fx-row b{font-weight:400; font-size:.95rem} .dt-g > .as-check{gap:10px}
+.dt-g .ph-row{flex:1; justify-content:flex-end; align-items:center; padding:7px 0} .dt-g .ph-row .ph-t{width:46px; height:46px; border-radius:9px}
+.dt-g .ph-row .ph-add{display:flex; flex-direction:row; gap:6px; width:auto; height:36px; padding:0; border:0; background:none; color:var(--note); font-size:.92rem; font-weight:600} .ph-add svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.dt-g .as-qty{flex:1; justify-content:flex-end} .dt-g .as-qty .inp{flex:1!important; min-width:0; padding:8px 0; border:0; background:none; box-shadow:none; text-align:right; font-weight:600} .dt-g .as-qty .inp:last-child{flex:0 1 72px!important}
+:is(#dtx, .dt-g) .amt-row{flex:1; justify-content:flex-end; min-width:0} :is(#dtx, .dt-g) .amt-row .inp, #wBal{flex:1; min-width:0; min-height:44px; padding:8px 0; border:0!important; background:none!important; box-shadow:none!important; font-size:16px!important; font-weight:600; text-align:right; letter-spacing:0} .dt-g .amt-row .k000{display:none} .dt-g .amt-row:focus-within .k000{display:block; min-width:0; height:32px; padding:0 10px; border:0; border-radius:16px; background:var(--note-soft); font-size:.8rem}
+.dt .as-calc{color:var(--muted); margin:10px 14px 0; font-weight:400}
+.dt #loanType{margin:0 0 4px} .dt > .linkbtn, .dt .to-transfer{margin:10px 14px 0; padding:4px 0}
+.form.dt > .primary{margin-top:16px}
+/* ghi thủ công */
+.dt .blk-need{margin:0; padding:0; border:0; background:none} .dt .blk-need > .blk-h{display:none}
+.dt .blk-info{padding:0; border:0; margin-top:10px} .dt .blk-info > .blk-h{margin:0; padding:12px 14px 8px; font-size:.84rem; font-weight:600; letter-spacing:0; text-transform:none} .dt .blk-info .sum{margin:0; padding:0 14px 14px}
+.dt .blk-info.summary > .field{display:none!important}
+.dt .save-contact{margin-top:10px; padding:12px 14px; border:0; border-radius:14px; background:var(--surface)} .dt .preview{margin:10px 14px 0; min-height:0} .form-sheet{padding-bottom:0} .form-sheet .dt-foot{margin:14px -18px 0!important} .form-sheet .dt-foot .primary{margin:0}
+.form-sheet #resultBox:not([hidden]){margin-bottom:calc(16px + var(--safe-bot))}
+/* Ghi chi */
+#chiSheet{background:var(--bg)} .chi-pick{gap:0; border-radius:14px; overflow:hidden; background:var(--surface)} :is(#dtx, .chi-pick) button{padding:13px 14px; border:0; border-radius:0; background:none; box-shadow:0 -1px 0 var(--line)} :is(#dtx, .chi-pick) button:active{background:var(--note-soft)}
+.chi-pick .ci{display:grid; place-items:center; width:38px; height:38px; border-radius:10px; background:var(--note-soft); color:var(--note)} .chi-pick .ci svg{width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round} .chi-pick b{font-weight:600}
+/* xem sổ tiết kiệm, đầu tư */
+.as-v .as-vhead{align-items:center; margin:4px 0 14px} .as-v .as-vhead small{font-weight:400}
+.as-v .as-grid{gap:0; margin:0 0 10px; border-radius:14px; background:var(--surface); overflow:hidden} .as-v .as-cell{margin:0; border-radius:0; padding:10px 14px; border:0; background:none; box-shadow:0 -1px 0 var(--line)} .as-v .as-cell small{font-weight:400}
+.as-v .as-prog, .as-v .as-lines{margin:0 0 10px; padding:12px 14px; border:0; border-radius:14px; background:var(--surface)} .as-v .as-track i{background:var(--btn)} .as-v .as-acts{margin:0 0 4px} .as-v .as-acts button:not(.primary){border:0; background:var(--note-soft); color:var(--note)}
+.as-v .as-h3{margin:16px 14px 7px; font-size:.84rem} .as-v .as-hist{margin:0; border-radius:14px; background:var(--surface); overflow:hidden} .as-v .as-hist li{padding:9px 14px; border:0; box-shadow:0 -1px 0 var(--line)}
+/* chi tiết khoản vay */
+.h-back, #hLoan{display:none} body.loan-det[data-tab="as"] .h-back{display:grid; place-items:center; width:44px; height:44px; margin:-2px -4px -2px -12px; padding:0; border:0; border-radius:50%; background:none; color:#fff} .h-back:active{background:rgba(255,255,255,.18)} .h-back svg{width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap} body.loan-det[data-tab="as"] #headTitle, #loanDetail > .back{display:none!important}
+#loanDetail > .ld-top{padding:14px; border:0; border-radius:14px; text-align:center} .ld-top small{display:block; color:var(--muted); font-size:.84rem} .ld-top .big-left{margin:1px 0 11px; font-size:1.8rem; font-weight:700; letter-spacing:-.02em; line-height:1.25} .big-left.neg{color:var(--over)} .big-left.pos{color:var(--ok)} .ld-top .progress{margin:0 0 8px}
+.ld-acts{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; margin:10px 0; padding:13px 4px 11px; border-radius:14px; background:var(--surface)}
+.ld-acts button{display:grid; justify-items:center; gap:6px; padding:0; border:0; background:none; color:var(--ink); font:inherit; font-size:.8rem; text-align:center} .ld-acts i{display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--note-soft); color:var(--note); transition:transform .1s} .ld-acts button:active i{transform:scale(.92)} .ld-acts .main i{background:var(--btn); color:#fff}
+.ld-acts svg{width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round} .ld-acts [aria-expanded="true"]{color:var(--note); font-weight:600} .ld-acts [aria-expanded="true"] i{box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--note)}
+#loanDetail .lai-how:not([open]){height:46px; overflow:hidden}
+.ld-h{margin:16px 14px 7px; font-size:.84rem; font-weight:600; color:var(--muted)}
+#loanDetail .kv{display:grid; grid-template-columns:minmax(0,auto) minmax(0,1fr); gap:0; margin:0; border-radius:14px; background:var(--surface); overflow:hidden; font-size:.92rem} #loanDetail .kv > *{display:flex; align-items:center; min-height:44px; padding:7px 14px; box-shadow:0 -1px 0 var(--line)} #loanDetail .kv > b{justify-content:flex-end; padding-left:0; overflow-wrap:anywhere}
+#loanDetail .lai-box{margin:0; padding:0; border:0; border-radius:14px; background:var(--surface); overflow:hidden} #loanDetail .lai-box .kv{border-radius:0} #loanDetail .lai-how{margin:0; padding:12px 14px; box-shadow:0 -1px 0 var(--line)} #loanDetail .lai-add{margin:0}
+#loanDetail .pay-form{margin:0 0 10px; padding:0; border:0} #loanDetail .pay-form > p{margin:0!important; padding:9px 14px; box-shadow:0 -1px 0 var(--line)} #loanDetail .pay-form > .primary{width:calc(100% - 28px); margin:12px 14px 14px!important}
+#loanDetail .hist-head{margin:18px 4px 7px 14px} #loanDetail .hist-head h2{font-size:.84rem; font-weight:600; color:var(--muted)} #loanDetail .hist-head .mini{border:0; background:none; box-shadow:none; color:var(--over); font-size:.82rem; font-weight:400}
+.ld-hist{border-radius:14px; background:var(--surface); overflow:hidden} .ld-hist .rec{padding:9px 14px; border:0; box-shadow:0 -1px 0 var(--line)} .ld-hist .rec button{min-height:34px; padding:0 8px; margin:0; border:0; background:none; box-shadow:none; font-weight:600} .ld-hist .rec .rb-edit{color:var(--note)} .ld-hist .rec{gap:2px} .ld-hist .rec-edit{margin:0; padding:12px 14px; box-shadow:0 -1px 0 var(--line)} .ld-hist .empty{margin:0; padding:14px}
+.ld-del{margin-top:14px!important} .ld-del button{width:100%; min-height:50px; border:0; background:none; color:var(--over); font:inherit; font-size:.95rem}
+@media (prefers-reduced-motion: reduce){ .dt-x.op > .chips{animation:none!important} .dt-v::after, .dt-tg i, .ld-acts i{transition:none} }
+
+.sheet > .sheet-head .x.as-back::before, .sheet > .sheet-head .x.as-back::after{width:10px; margin-left:-1px; border-radius:1px}
+.sheet > .sheet-head .x.as-back::before{transform:translate(-50%, calc(-50% - 3.2px)) rotate(-45deg)} .sheet > .sheet-head .x.as-back::after{transform:translate(-50%, calc(-50% + 3.2px)) rotate(45deg)}
+#asSheet .as-body .edit-hint:empty{display:none}
 </style>
 </head>
 <body>
@@ -2722,7 +2857,8 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
     <h1 class="vh">Tiêu Gọn</h1>
     <span class="h-av" aria-hidden="true"></span>
     <div class="date-wrap"><span class="date-small"><span id="dateSmall"></span>, <span id="dateLabel"></span></span><span class="date" id="headName">Tiêu Gọn</span></div>
-    <b class="h-title" id="headTitle"></b>
+    <button type="button" class="h-back" id="hBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <b class="h-title" id="headTitle"></b><b class="h-title" id="hLoan"></b>
     <span class="h-left num" id="hLeft"></span>
     <div class="head-right">
       <button class="gear" id="openFind" aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
@@ -2884,27 +3020,17 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
     </div>
     <!-- v102: khoản thu ghi ở tab Ví (Tài khoản), không còn ở Tổng quan -->
     <section id="incomeForm" hidden>
-      <div class="form">
+      <div class="form dt">
         <div class="form-head"><h2>Thêm khoản thu</h2><button class="x" id="cancelIncome" aria-label="Huỷ">✕</button></div>
-        <div class="field">
-          <label for="incAmt"><span>Số tiền</span></label>
-          <input id="incAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" placeholder="0đ">
-        </div>
-        <div class="field">
-          <label><span>Nguồn thu</span></label>
-          <div class="chips" id="incChips" style="margin-top:0"></div>
-        </div>
-        <div class="field">
-          <label for="incNote"><span>Ghi chú</span></label>
-          <textarea id="incNote" class="inp note-ta" rows="2" maxlength="300" autocomplete="off" placeholder="vd: lương tháng 9"></textarea>
-        </div>
-        <div class="field">
-          <label for="incDate"><span>Ngày nhận</span></label>
-          <input id="incDate" class="inp" type="date">
-        </div>
-        <div class="field" id="iWField" hidden>
-          <label><span>Vào ví</span></label>
-          <div class="chips wchips" id="iWChips" style="margin-top:0"></div>
+        <div class="field dt-amt">
+    <label for="incAmt"><span>Số tiền</span></label>
+    <div class="amt-row"><input id="incAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" data-nox placeholder="0"></div>
+  </div>
+        <div class="field bx"><label><span>Nguồn thu</span></label><div class="chips" id="incChips"></div></div>
+        <div class="dt-g">
+          <div class="field"><label for="incNote"><span>Ghi chú</span></label><textarea id="incNote" class="inp note-ta" rows="1" maxlength="300" autocomplete="off" placeholder="vd: lương tháng 9"></textarea></div>
+          <div class="field"><label for="incDate"><span>Ngày nhận</span></label><input id="incDate" class="inp" type="date"></div>
+          <div class="field dt-x" id="iWField" hidden><label><span>Vào ví</span></label><div class="chips wchips" id="iWChips"></div></div>
         </div>
         <button class="primary green" id="saveIncome" disabled>Lưu khoản thu</button>
       </div>
@@ -3049,39 +3175,50 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
     </div>
 
     <section id="loanForm" hidden style="margin-top:0">
-      <div class="form">
+      <div class="form dt">
         <div class="form-head"><h2 id="loanFormTitle">Thêm khoản vay</h2><button class="x" id="cancelLoan" aria-label="Huỷ">✕</button></div>
         <div class="seg" id="loanType">
           <button data-type="borrow" aria-pressed="true">Mình đi vay</button>
           <button data-type="lend" aria-pressed="false">Mình cho vay</button>
         </div>
-        <div class="field"><label for="lWho"><span id="lWhoLabel">Vay của ai</span></label><input id="lWho" class="inp" maxlength="40" placeholder="vd: Anh Tuấn, Home Credit"></div>
-        <!-- v242: tên gợi nhớ (vd "Vay mua xe MB"); tên / mã khoản vay ở trên thành dòng phụ -->
-        <div class="field"><label for="lNick"><span>Tên gợi nhớ (không bắt buộc)</span></label><input id="lNick" class="inp" maxlength="40" placeholder="vd: Vay mua xe, Vay sửa nhà"></div>
-        <div class="field" id="lGrpField" hidden><label><span>Xếp vào nhóm</span></label><div class="chips" id="lGrpChips" style="margin-top:0"></div></div>
-        <div class="field"><label for="lAmt"><span>Số tiền</span></label><input id="lAmt" class="inp amount-inp num" inputmode="numeric" placeholder="0đ"></div>
-        <div class="field"><label for="lPaid"><span id="lPaidLabel">Số tiền đã trả</span></label><input id="lPaid" class="inp num" inputmode="numeric" placeholder="0đ"></div>
-        <p class="subtle" id="lPaidHint" hidden style="margin-top:4px"></p>
-        <div class="field"><label for="lDate"><span id="lDateLabel">Ngày vay</span></label><input id="lDate" class="inp" type="date"></div>
-        <div class="field" id="lWField" hidden><label><span id="lWLabel">Tiền vào ví</span></label><div class="chips wchips" id="lWChips" style="margin-top:0"></div></div>
+        <div class="field dt-amt">
+    <label for="lAmt"><span>Số tiền</span></label>
+    <div class="amt-row"><input id="lAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" data-nox placeholder="0"></div>
+  </div>
+        <div class="dt-g">
+          <div class="field"><label for="lWho"><span id="lWhoLabel">Vay của ai</span></label><input id="lWho" class="inp" maxlength="40" placeholder="vd: Anh Tuấn"></div>
+          <!-- v242: tên gợi nhớ (vd "Vay mua xe MB"); tên / mã khoản vay ở trên thành dòng phụ -->
+          <div class="field"><label for="lNick"><span>Tên gợi nhớ</span></label><input id="lNick" class="inp" maxlength="40" placeholder="vd: Vay mua xe"></div>
+          <div class="field dt-x" id="lGrpField" hidden><label><span>Xếp vào nhóm</span></label><div class="chips" id="lGrpChips"></div></div>
+          <div class="field"><label for="lDate"><span id="lDateLabel">Ngày vay</span></label><input id="lDate" class="inp" type="date"></div>
+          <div class="field"><label for="lDue"><span>Hạn trả</span></label><input id="lDue" class="inp" type="date"></div>
+          <div class="field dt-x" id="lWField" hidden><label><span id="lWLabel">Tiền vào ví</span></label><div class="chips wchips" id="lWChips"></div></div>
+        </div>
+        <div class="dt-g">
+          <div class="field"><label for="lPaid"><span id="lPaidLabel">Số tiền đã trả</span></label><input id="lPaid" class="inp num" inputmode="numeric" placeholder="0đ"></div>
+          <!-- v230: lãi suất cho mọi khoản (đi vay, cho vay), trừ trả góp thẻ; app tính lãi theo ngày tới hôm nay -->
+          <div class="field" id="lRateField"><label for="lRate"><span>Lãi suất %/năm</span></label><input id="lRate" class="inp num" inputmode="decimal" placeholder="vd: 7 hoặc 5,7"></div>
+          <div class="field dt-x" id="lCardField" hidden><label><span>Trả góp qua thẻ</span></label><div class="chips" id="lCardChips"></div></div>
+        </div>
+        <p class="edit-hint" id="lPaidHint" hidden></p>
+        <p class="edit-hint" id="lRateHint">Lãi tính theo ngày trên số tiền còn nợ. Lãi theo tháng thì nhân 12, vd 1%/tháng = 12%/năm.</p>
         <div id="lSchedBox" hidden>
-          <div class="row"><div class="field"><label for="lPerG"><span>Gốc mỗi kỳ</span></label><input id="lPerG" class="inp num" inputmode="numeric" placeholder="0đ"></div>
-          <div class="field"><label for="lDay"><span>Ngày trả hằng tháng</span></label><input id="lDay" class="inp num" inputmode="numeric" maxlength="2" placeholder="vd 28"></div></div>
-          <!-- v247: ân hạn gốc -->
-          <div class="field"><label for="lGrace"><span>Ân hạn gốc đến hết tháng (không bắt buộc)</span></label><input id="lGrace" class="inp" type="month"></div>
-          <p class="subtle" style="margin-top:4px">Trong thời gian ân hạn chỉ trả lãi. Để trống "Gốc mỗi kỳ" thì app tự chia gốc còn lại cho các tháng từ khi hết ân hạn tới hạn trả.</p>
+          <div class="dt-g">
+            <div class="field"><label for="lPerG"><span>Gốc mỗi kỳ</span></label><input id="lPerG" class="inp num" inputmode="numeric" placeholder="0đ"></div>
+            <div class="field"><label for="lDay"><span>Ngày trả hằng tháng</span></label><input id="lDay" class="inp num" inputmode="numeric" placeholder="vd: 28" maxlength="2"></div>
+            <!-- v247: ân hạn gốc -->
+            <div class="field"><label for="lGrace"><span>Ân hạn gốc đến hết</span></label><input id="lGrace" class="inp" type="month"></div>
+          </div>
+          <p class="edit-hint">Trong thời gian ân hạn chỉ trả lãi. Để trống "Gốc mỗi kỳ" thì app tự chia gốc còn lại cho các tháng từ khi hết ân hạn tới hạn trả.</p>
         </div>
-        <!-- v230: lãi suất cho mọi khoản (đi vay, cho vay), trừ trả góp thẻ; app tính lãi theo ngày tới hôm nay -->
-        <div class="field" id="lRateField"><label for="lRate"><span>Lãi suất %/năm (không bắt buộc)</span></label><input id="lRate" class="inp num" inputmode="decimal" placeholder="vd 7 hoặc 5,7"></div>
-        <p class="subtle" id="lRateHint" style="margin-top:4px">Lãi tính theo ngày trên số tiền còn nợ. Lãi theo tháng thì nhân 12, vd 1%/tháng = 12%/năm.</p>
-        <div class="field" id="lCardField" hidden><label><span>Trả góp qua thẻ tín dụng</span></label><div class="chips" id="lCardChips" style="margin-top:0"></div></div>
         <div id="lInstBox" hidden>
-          <div class="row"><div class="field"><label for="lPer"><span>Mỗi kỳ</span></label><input id="lPer" class="inp num" inputmode="numeric" placeholder="0đ"></div>
-          <div class="field"><label for="lFrom"><span>Trừ từ ngày</span></label><input id="lFrom" class="inp" type="date"></div></div>
-          <p class="subtle" style="margin-top:4px">Mỗi tháng, các lần trả thẻ của thẻ này (từ ngày trên) trừ dần cho tới đủ một kỳ. Tháng nào không trả thẻ thì không trừ. Lần trả nào không gồm trả góp thì chọn ở lần trả thẻ đó.</p>
+          <div class="dt-g">
+            <div class="field"><label for="lPer"><span>Mỗi kỳ</span></label><input id="lPer" class="inp num" inputmode="numeric" placeholder="0đ"></div>
+            <div class="field"><label for="lFrom"><span>Trừ từ ngày</span></label><input id="lFrom" class="inp" type="date"></div>
+          </div>
+          <p class="edit-hint">Mỗi tháng, các lần trả thẻ của thẻ này (từ ngày trên) trừ dần cho tới đủ một kỳ. Tháng nào không trả thẻ thì không trừ. Lần trả nào không gồm trả góp thì chọn ở lần trả thẻ đó.</p>
         </div>
-        <div class="field"><label for="lDue"><span>Hạn trả (không bắt buộc)</span></label><input id="lDue" class="inp" type="date"></div>
-        <div class="field"><label for="lNote"><span>Ghi chú</span></label><textarea id="lNote" class="inp note-ta" rows="2" maxlength="500" placeholder="vd: lãi 1%/tháng, trả dần mỗi tháng"></textarea></div>
+        <div class="dt-g"><div class="field"><label for="lNote"><span>Ghi chú</span></label><textarea id="lNote" class="inp note-ta" rows="1" maxlength="500" placeholder="vd: lãi 1%/tháng"></textarea></div></div>
         <button class="primary" id="saveLoan" disabled>Lưu khoản vay</button>
       </div>
     </section>
@@ -3661,7 +3798,7 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
       <div class="st-c st-gap">
         <div class="st-r"><span class="st-x">Dữ liệu của bạn</span><span class="nav-v num" id="storData">–</span></div>
         <div class="st-r"><span class="st-x">Bản lưu để mở khi mất mạng</span><span class="nav-v num" id="storCache">–</span></div>
-        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v255</span></div>
+        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v256</span></div>
       </div>
       <p class="st-f" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
       <h3 class="st-l">Nhật ký lỗi</h3>
@@ -3695,35 +3832,21 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
   <button type="button" class="primary" id="infoOk">Đã hiểu</button>
 </div>
 <div class="sheet-back top" id="cardBack" hidden></div>
-<div class="sheet top" id="cardSheet" role="dialog" aria-modal="true" aria-labelledby="cardSheetTitle" hidden>
+<div class="sheet top dt" id="cardSheet" role="dialog" aria-modal="true" aria-labelledby="cardSheetTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="cardSheetTitle">Khoản chi thẻ</h2><button class="x" id="closeCardSheet" aria-label="Đóng">✕</button></div>
-  <div class="field">
+  <div class="field dt-amt">
     <label for="cxAmt"><span>Số tiền</span></label>
-    <div class="amt-row">
-      <input id="cxAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" placeholder="0đ">
-      <button type="button" class="k000 num" id="cxAmt000" aria-label="Thêm 000 vào số tiền">000</button>
-    </div>
+    <div class="amt-row"><input id="cxAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" data-nox placeholder="0"><button type="button" class="k000 num" id="cxAmt000" aria-label="Thêm 000 vào số tiền">.000</button></div>
   </div>
-  <div class="field">
-    <label for="cxWhere"><span>Nơi chi</span></label>
-    <input id="cxWhere" class="inp" maxlength="60" autocomplete="off" placeholder="vd: Shopee, Lotte Mart">
-    <div class="chips sugg" id="cxWhereChips" aria-label="Nơi chi gần đây"></div>
+  <div class="field bx dt-tags"><label><span>Nhóm <span class="opt">để tính ngân sách</span></span></label><div class="chips" id="cxTagChips"></div></div>
+  <div class="dt-g">
+    <div class="field"><label for="cxWhere"><span>Nơi chi</span></label><input id="cxWhere" class="inp" maxlength="60" autocomplete="off" placeholder="vd: Shopee, Lotte Mart"><div class="chips sugg" id="cxWhereChips" aria-label="Nơi chi gần đây"></div></div>
+    <div class="field"><label for="cxDate"><span>Ngày chi</span></label><input id="cxDate" class="inp" type="date"></div>
+    <div class="field dt-x"><label><span>Thẻ</span></label><div class="chips" id="cxCardChips"></div></div>
+    <label class="fx-row" id="cxFxRow"><span><b>Khoản định kỳ</b><small>Tiền nhà, điện nước, học phí… không trừ vào hạn mức mỗi ngày</small></span><input type="checkbox" id="cxFx" class="sw"></label>
+    <div class="field ph-field"><label><span>Ảnh hoá đơn</span></label><div class="ph-row" id="cxPhRow"></div></div>
   </div>
-  <div class="field">
-    <label for="cxDate"><span>Ngày chi</span></label>
-    <input id="cxDate" class="inp" type="date">
-  </div>
-  <div class="field">
-    <label><span>Thẻ</span></label>
-    <div class="chips" id="cxCardChips" style="margin-top:0"></div>
-  </div>
-  <div class="field">
-    <label><span>Nhóm <span class="opt">(để tính ngân sách)</span></span></label>
-    <div class="chips" id="cxTagChips" style="margin-top:0"></div>
-  </div>
-  <label class="fx-row" id="cxFxRow"><span><b>Khoản chi định kỳ</b><small>Tiền nhà, điện nước, học phí… không trừ vào hạn mức mỗi ngày</small></span><input type="checkbox" id="cxFx" class="sw"></label>
-  <div class="field ph-field"><label><span>Ảnh hoá đơn <span class="opt">(không bắt buộc)</span></span></label><div class="ph-row" id="cxPhRow"></div></div>
   <div class="sheet-foot">
     <button class="ghost danger" id="cxDel" hidden>Xoá</button>
     <button class="ghost" id="cxCancel">Huỷ</button>
@@ -3844,29 +3967,22 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
 </div>
 
 <div class="sheet-back top2" id="wBack" hidden></div>
-<div class="sheet top2" id="wSheet" role="dialog" aria-modal="true" aria-labelledby="wTitle" hidden>
+<div class="sheet top2 dt" id="wSheet" role="dialog" aria-modal="true" aria-labelledby="wTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="wTitle">Thêm ví</h2><button class="x" id="closeW" aria-label="Đóng">✕</button></div>
-  <p class="ov-sub" id="wHint" style="margin:0 2px 6px">Ví "Tài khoản" đã gồm tài khoản ngân hàng chính và tiền mặt. Thêm ví cho tài khoản ngân hàng khác hoặc ví điện tử (Momo, ZaloPay…).</p>
-  <div class="field">
-    <label for="wName"><span id="wNameLabel">Tên ví</span></label>
-    <input id="wName" class="inp" maxlength="30" autocomplete="off" placeholder="vd Momo, Techcombank, MB Visa">
-  </div>
-  <div class="field">
-    <label><span>Loại ví</span></label>
-    <div class="chips" id="wKinds"></div>
+  <p class="edit-hint" id="wHint">Ví "Tài khoản" đã gồm tài khoản ngân hàng chính và tiền mặt. Thêm ví cho tài khoản ngân hàng khác hoặc ví điện tử (Momo, ZaloPay…).</p>
+  <div class="field bx"><label><span>Loại ví</span></label><div class="chips" id="wKinds"></div></div>
+  <div class="dt-g">
+    <div class="field"><label for="wName"><span id="wNameLabel">Tên ví</span></label><input id="wName" class="inp" maxlength="30" autocomplete="off" placeholder="vd: Momo, MB Visa"></div>
+    <div class="field" id="wBalField"><label for="wBal"><span>Số dư đang có</span></label><input id="wBal" class="inp amount-inp num" inputmode="numeric" autocomplete="off" placeholder="0đ"></div>
   </div>
   <div id="wCreditHint" hidden>
-    <div class="row2" style="gap:10px; display:flex">
-      <div class="field" style="flex:1; min-width:0"><label for="wcFirst6"><span>6 số đầu</span></label><input id="wcFirst6" class="inp num" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="970436"></div>
-      <div class="field" style="flex:1; min-width:0"><label for="wcLast4"><span>4 số cuối</span></label><input id="wcLast4" class="inp num" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></div>
+    <div class="dt-g">
+      <div class="field"><label for="wcFirst6"><span>6 số đầu</span></label><input id="wcFirst6" class="inp num" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="970436"></div>
+      <div class="field"><label for="wcLast4"><span>4 số cuối</span></label><input id="wcLast4" class="inp num" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></div>
+      <div class="field"><label for="wcStmt"><span>Ngày sao kê hằng tháng</span></label><input id="wcStmt" class="inp num" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="vd: 15"></div>
     </div>
-    <div class="field"><label for="wcStmt"><span>Ngày sao kê hằng tháng <span class="opt">(không bắt buộc)</span></span></label><input id="wcStmt" class="inp num" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="vd: 15"></div>
-    <p class="ov-sub" style="margin:0 2px 8px">6 số đầu và 4 số cuối giúp app tự gán khoản chi trong thông báo ngân hàng vào đúng thẻ. Quẹt thẻ cộng vào nợ thẻ, tới khi bạn ghi Trả thẻ.</p>
-  </div>
-  <div class="field" id="wBalField">
-    <label for="wBal"><span>Số dư đang có <span class="opt">(không bắt buộc)</span></span></label>
-    <input id="wBal" class="inp amount-inp num" inputmode="numeric" autocomplete="off" placeholder="0đ">
+    <p class="edit-hint">6 số đầu và 4 số cuối giúp app tự gán khoản chi trong thông báo ngân hàng vào đúng thẻ. Quẹt thẻ cộng vào nợ thẻ, tới khi bạn ghi Trả thẻ.</p>
   </div>
   <button class="ghost danger" id="wDel" type="button" hidden>Xoá ví</button>
   <div class="sheet-foot">
@@ -3878,7 +3994,7 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
 <div class="sheet-back top2" id="xBack" hidden></div>
 <!-- v203: tiết kiệm & đầu tư: một bảng, nội dung đổi theo việc đang làm (xem, thêm/sửa, bỏ vào/rút, cập nhật giá trị) -->
 <div class="sheet-back top" id="asBack" hidden></div>
-<div class="sheet top" id="asSheet" role="dialog" aria-modal="true" aria-labelledby="asTitle" hidden>
+<div class="sheet top dt" id="asSheet" role="dialog" aria-modal="true" aria-labelledby="asTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><button class="x as-back" id="asBackBtn" type="button" aria-label="Quay lại" hidden>‹</button><h2 id="asTitle">Tiết kiệm</h2><button class="x" id="asClose" type="button" aria-label="Đóng">✕</button></div>
   <div id="asBody"></div>
@@ -3886,21 +4002,20 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
   <div class="sheet-foot" id="asFoot"></div>
 </div>
 
-<div class="sheet top2" id="xSheet" role="dialog" aria-modal="true" aria-labelledby="xTitle" hidden>
+<div class="sheet top2 dt" id="xSheet" role="dialog" aria-modal="true" aria-labelledby="xTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="xTitle">Chuyển giữa các ví</h2><button class="x" id="closeX" aria-label="Đóng">✕</button></div>
-  <p class="ov-sub" style="margin:0 2px 6px">Tiền chuyển giữa các ví của bạn không tính là chi tiêu.</p>
-  <div class="field"><label><span>Từ ví</span></label><div class="chips wchips" id="xFrom" style="margin-top:0"></div></div>
-  <div class="field"><label><span>Sang ví</span></label><div class="chips wchips" id="xTo" style="margin-top:0"></div></div>
-  <div class="field">
+  <p class="edit-meta">Không tính là chi tiêu</p>
+  <div class="field dt-amt">
     <label for="xAmt"><span>Số tiền</span></label>
-    <div class="amt-row">
-      <input id="xAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" placeholder="0đ">
-      <button type="button" class="k000 num" id="xAmt000" aria-label="Thêm 000 vào số tiền">000</button>
-    </div>
+    <div class="amt-row"><input id="xAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" data-nox placeholder="0"><button type="button" class="k000 num" id="xAmt000" aria-label="Thêm 000 vào số tiền">.000</button></div>
   </div>
-  <div class="field"><label for="xDate"><span>Ngày</span></label><input id="xDate" class="inp" type="date"></div>
-  <div class="field"><label for="xNote"><span>Ghi chú <span class="opt">(không bắt buộc)</span></span></label><textarea id="xNote" class="inp note-ta" rows="2" maxlength="300" autocomplete="off" placeholder="vd: nạp Momo"></textarea></div>
+  <div class="field bx"><label><span>Từ ví</span></label><div class="chips wchips" id="xFrom"></div></div>
+  <div class="field bx"><label><span>Sang ví</span></label><div class="chips wchips" id="xTo"></div></div>
+  <div class="dt-g">
+    <div class="field"><label for="xDate"><span>Ngày</span></label><input id="xDate" class="inp" type="date"></div>
+    <div class="field"><label for="xNote"><span>Ghi chú</span></label><textarea id="xNote" class="inp note-ta" rows="1" maxlength="300" autocomplete="off" placeholder="vd: nạp Momo"></textarea></div>
+  </div>
   <p class="pwarn" id="xWarn" hidden></p>
   <div class="sheet-foot">
     <button class="ghost danger" id="xDel" type="button" hidden>Xoá</button>
@@ -3914,41 +4029,31 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="chiTitle">Ghi chi</h2><button class="x" id="closeChi" aria-label="Đóng">✕</button></div>
   <div class="chi-pick">
-    <button type="button" id="chiManual"><span class="ci" aria-hidden="true">✍️</span><b>Ghi thủ công</b><small>Nhập số tiền, nội dung, chọn tài khoản hoặc thẻ</small></button>
-    <button type="button" id="chiPhoto"><span class="ci" aria-hidden="true">📷</span><b>Từ ảnh</b><small>Ảnh chụp hoặc dán thông báo ngân hàng, app tự tách từng giao dịch</small></button>
-    <button type="button" id="chiClip"><span class="ci" aria-hidden="true">📋</span><b>Dán thông báo vừa nhận</b><small>Đọc thông báo ngân hàng đã chép (hoặc Phím tắt đã chép sẵn), app tự tách khoản trừ tiền</small></button>
+    <button type="button" id="chiManual"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></span><b>Ghi thủ công</b><small>Nhập số tiền, nội dung, chọn tài khoản hoặc thẻ</small></button>
+    <button type="button" id="chiPhoto"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/></svg></span><b>Từ ảnh</b><small>Ảnh chụp hoặc dán thông báo ngân hàng, app tự tách từng giao dịch</small></button>
+    <button type="button" id="chiClip"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="15.500" rx="2"/><path d="M9.500 3.500h5v3h-5zM9.500 11h5M9.500 14.500h5"/></svg></span><b>Dán thông báo vừa nhận</b><small>Đọc thông báo ngân hàng đã chép (hoặc Phím tắt đã chép sẵn), app tự tách khoản trừ tiền</small></button>
   </div>
 </div>
 
 <div class="sheet-back top" id="payBack" hidden></div>
-<div class="sheet top" id="paySheet" role="dialog" aria-modal="true" aria-labelledby="payTitle" hidden>
+<div class="sheet top dt" id="paySheet" role="dialog" aria-modal="true" aria-labelledby="payTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="payTitle">Trả thẻ</h2><button class="x" id="closePay" aria-label="Đóng">✕</button></div>
-  <p class="ov-sub" id="payDebt" style="margin:0 2px 6px"></p>
-  <div class="field">
+  <p class="edit-meta" id="payDebt"></p>
+  <div class="field dt-amt">
     <label for="payAmt"><span>Số tiền trả</span></label>
-    <div class="amt-row">
-      <input id="payAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" placeholder="0đ">
-      <button type="button" class="k000 num" id="payAmt000" aria-label="Thêm 000 vào số tiền">000</button>
+    <div class="amt-row"><input id="payAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" data-nox placeholder="0"><button type="button" class="k000 num" id="payAmt000" aria-label="Thêm 000 vào số tiền">.000</button></div>
+  </div>
+  <div class="dt-g">
+    <div class="field"><label for="payDate"><span>Ngày trả</span></label><input id="payDate" class="inp" type="date"></div>
+    <div class="field dt-x" id="payCardField" hidden><label><span>Thẻ</span></label><div class="chips" id="payCardChips"></div></div>
+    <div class="field dt-x" id="pWField" hidden><label><span>Trả từ ví</span></label><div class="chips wchips" id="pWChips"></div></div>
+    <div class="field dt-x" id="payInstField" data-keep hidden>
+      <label><span>Phần trả góp</span></label>
+      <div class="chips" id="payInstChips"></div>
+      <input id="payInstAmt" class="inp num" inputmode="numeric" placeholder="Số tiền vào trả góp" hidden>
+      <p class="subtle" id="payInstHint"></p>
     </div>
-  </div>
-  <div class="field">
-    <label for="payDate"><span>Ngày trả</span></label>
-    <input id="payDate" class="inp" type="date">
-  </div>
-  <div class="field" id="payCardField" hidden>
-    <label><span>Thẻ</span></label>
-    <div class="chips" id="payCardChips" style="margin-top:0"></div>
-  </div>
-  <div class="field" id="payInstField" hidden>
-    <label><span>Phần trả góp trong lần trả này</span></label>
-    <div class="chips" id="payInstChips" style="margin-top:0"></div>
-    <input id="payInstAmt" class="inp num" inputmode="numeric" placeholder="Số tiền vào trả góp" hidden style="margin-top:8px">
-    <p class="subtle" id="payInstHint" style="margin-top:4px"></p>
-  </div>
-  <div class="field" id="pWField" hidden>
-    <label><span>Trả từ ví</span></label>
-    <div class="chips wchips" id="pWChips" style="margin-top:0"></div>
   </div>
   <div class="sheet-foot">
     <button class="ghost danger" id="payDel" hidden>Xoá</button>
@@ -3958,16 +4063,19 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
 </div>
 
 <div class="sheet-back top" id="rcBack" hidden></div>
-<div class="sheet top" id="rcSheet" role="dialog" aria-modal="true" aria-labelledby="rcTitle" hidden>
+<div class="sheet top dt" id="rcSheet" role="dialog" aria-modal="true" aria-labelledby="rcTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="rcTitle">Khoản định kỳ</h2><button class="x" id="closeRc" aria-label="Đóng">✕</button></div>
-  <div class="field"><label for="rcName"><span>Tên khoản</span></label><input id="rcName" class="inp" maxlength="40" autocomplete="off" placeholder="vd: Tiền nhà"></div>
-  <div class="field"><label for="rcAmt"><span>Số tiền</span></label>
-    <div class="amt-row"><input id="rcAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" placeholder="0đ">
-    <button type="button" class="k000 num" id="rcAmt000" aria-label="Thêm 000">000</button></div></div>
-  <div class="field"><label for="rcDay"><span>Ngày trong tháng</span></label><input id="rcDay" class="inp num" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="vd: 5"></div>
-  <div class="field"><label><span>Nhóm</span></label><div class="chips" id="rcTagChips" style="margin-top:0"></div></div>
-  <div class="field"><label><span>Ghi vào</span></label><div class="chips" id="rcDestChips" style="margin-top:0"></div></div>
+  <div class="field dt-amt">
+    <label for="rcAmt"><span>Số tiền</span></label>
+    <div class="amt-row"><input id="rcAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" data-nox placeholder="0"><button type="button" class="k000 num" id="rcAmt000" aria-label="Thêm 000 vào số tiền">.000</button></div>
+  </div>
+  <div class="field bx dt-tags"><label><span>Nhóm</span></label><div class="chips" id="rcTagChips"></div></div>
+  <div class="dt-g">
+    <div class="field"><label for="rcName"><span>Tên khoản</span></label><input id="rcName" class="inp" maxlength="40" autocomplete="off" placeholder="vd: Tiền nhà"></div>
+    <div class="field"><label for="rcDay"><span>Ngày trong tháng</span></label><input id="rcDay" class="inp num" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="vd: 5"></div>
+    <div class="field dt-x"><label><span>Ghi vào</span></label><div class="chips" id="rcDestChips"></div></div>
+  </div>
   <p class="inline-ok" id="rcMsg" hidden></p>
   <div class="sheet-foot">
     <button class="ghost danger" id="rcDel" hidden>Xoá</button>
@@ -3986,15 +4094,15 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
 </div>
 
 <div class="sheet-back top" id="cardEditBack" hidden></div>
-<div class="sheet top" id="cardEditSheet" role="dialog" aria-modal="true" aria-labelledby="cardEditTitle" hidden>
+<div class="sheet top dt" id="cardEditSheet" role="dialog" aria-modal="true" aria-labelledby="cardEditTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="cardEditTitle">Thêm thẻ</h2><button class="x" id="closeCardEdit" aria-label="Đóng">✕</button></div>
-  <div class="field"><label for="cdName"><span>Tên thẻ</span></label><input id="cdName" class="inp" maxlength="30" autocomplete="off" placeholder="vd: VIB Cash Back"></div>
-  <div class="row2" style="gap:10px; display:flex">
-    <div class="field" style="flex:1; min-width:0"><label for="cdFirst6"><span>6 số đầu</span></label><input id="cdFirst6" class="inp num" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="970436"></div>
-    <div class="field" style="flex:1; min-width:0"><label for="cdLast4"><span>4 số cuối</span></label><input id="cdLast4" class="inp num" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></div>
+  <div class="dt-g">
+    <div class="field"><label for="cdName"><span>Tên thẻ</span></label><input id="cdName" class="inp" maxlength="30" autocomplete="off" placeholder="vd: VIB Cash Back"></div>
+    <div class="field"><label for="cdFirst6"><span>6 số đầu</span></label><input id="cdFirst6" class="inp num" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="970436"></div>
+    <div class="field"><label for="cdLast4"><span>4 số cuối</span></label><input id="cdLast4" class="inp num" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></div>
+    <div class="field"><label for="cdStmt"><span>Ngày sao kê hằng tháng</span></label><input id="cdStmt" class="inp num" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="vd: 15"></div>
   </div>
-  <div class="field"><label for="cdStmt"><span>Ngày sao kê hằng tháng <span class="opt">(không bắt buộc)</span></span></label><input id="cdStmt" class="inp num" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="vd: 15"></div>
   <p class="inline-ok" id="cdMsg" hidden></p>
   <div class="sheet-foot">
     <button class="ghost danger" id="cdDel">Xoá thẻ</button>
@@ -4006,7 +4114,7 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
 <div class="sheet form-sheet" id="formSheet" role="dialog" aria-modal="true" aria-labelledby="formTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
     <section id="formBox" hidden>
-      <div class="form">
+      <div class="form dt">
         <div class="form-head">
           <h2 id="formTitle">Thông tin thanh toán</h2>
           <button class="x" id="cancelForm" aria-label="Huỷ">✕</button>
@@ -4015,23 +4123,21 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
 
         <div class="blk blk-need">
           <p class="blk-h">Cần điền<span class="blk-note need" id="needCount"></span></p>
-        <div class="field">
-          <label for="amt"><span>Số tiền</span><span id="amtSrc"></span></label>
-          <div class="amt-row">
-            <input id="amt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" placeholder="0đ">
-            <button type="button" class="k000 num" id="amt000" aria-label="Thêm 000 vào số tiền">000</button>
+          <div class="field dt-amt">
+    <label for="amt"><span>Số tiền</span><span id="amtSrc"></span></label>
+    <div class="amt-row"><input id="amt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" data-nox placeholder="0"><button type="button" class="k000 num" id="amt000" aria-label="Thêm 000 vào số tiền">.000</button></div><div class="chips" id="amtChips"></div>
+  </div>
+          <div class="field bx dt-tags"><label><span>Tag</span></label><div class="chips" id="catChips" role="group" aria-label="Loại chi tiêu"></div></div>
+          <div class="dt-g">
+            <div class="field"><label for="desc"><span>Ghi chú</span></label><textarea id="desc" class="inp note-ta" rows="1" maxlength="300" autocomplete="off" placeholder="vd: cơm trưa"></textarea><div class="chips sugg" id="descChips" aria-label="Ghi chú gần đây"></div></div>
+            <div class="field"><label for="txDate"><span>Ngày giao dịch</span><span id="txDateHint"></span></label><input id="txDate" class="inp" type="date"></div>
+            <div class="field dt-x" id="fWField" hidden><label><span>Trả từ ví</span></label><div class="chips wchips" id="fWChips"></div></div>
+            <label class="fx-row" id="fFxRow"><span><b>Khoản định kỳ</b><small>Tiền nhà, điện nước, học phí… không trừ vào hạn mức mỗi ngày</small></span><input type="checkbox" id="fFx" class="sw"></label>
           </div>
-          <div class="chips" id="amtChips"></div>
-        </div>
-        <div class="field">
-          <label for="desc"><span>Ghi chú của bạn</span></label>
-          <textarea id="desc" class="inp note-ta" rows="2" maxlength="300" autocomplete="off" placeholder="vd: cơm trưa"></textarea>
-          <div class="chips sugg" id="descChips" aria-label="Ghi chú gần đây"></div>
-        </div>
         </div>
 
         <button type="button" class="linkbtn to-transfer" id="toTransfer" hidden>Chuyển khoản cho ai đó? Nhập số tài khoản ›</button>
-        <div id="bankFields" class="blk blk-info">
+        <div id="bankFields" class="blk blk-info dt-g">
           <p class="blk-h"><span id="bankTitle">Thông tin chuyển khoản</span><span class="blk-note" id="bankAuto"></span><button type="button" class="blk-edit" id="bankEdit" hidden>Sửa</button></p>
           <dl class="sum" id="bankSummary" hidden></dl>
           <div class="field">
@@ -4039,7 +4145,7 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
             <input id="acct" class="inp num" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off">
           </div>
           <div class="field">
-            <label for="holder"><span>Tên tài khoản <span class="opt">(không bắt buộc)</span></span><span id="holderSrc"></span></label>
+            <label for="holder"><span>Tên tài khoản</span><span id="holderSrc"></span></label>
             <input id="holder" class="inp" autocomplete="off" maxlength="50" placeholder="vd: NGUYEN VAN A">
           </div>
           <div class="field">
@@ -4054,21 +4160,6 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
         </div>
 
 
-        <div class="blk blk-more">
-          <p class="blk-h">Bổ sung</p>
-        <div class="field">
-          <label for="txDate"><span>Ngày giao dịch</span><span id="txDateHint"></span></label>
-          <input id="txDate" class="inp" type="date">
-        </div>
-        <div class="field">
-          <label><span>Tag</span></label>
-          <div class="chips" id="catChips" role="group" aria-label="Loại chi tiêu" style="margin-top:0"></div>
-        </div>
-        <div class="field" id="fWField" hidden>
-          <label><span>Trả từ ví</span></label>
-          <div class="chips wchips" id="fWChips" style="margin-top:0"></div>
-        </div>
-        <label class="fx-row" id="fFxRow"><span><b>Khoản chi định kỳ</b><small>Tiền nhà, điện nước, học phí… không trừ vào hạn mức mỗi ngày</small></span><input type="checkbox" id="fFx" class="sw"></label>
 
         <div class="save-contact" id="saveContactBox" hidden>
           <label class="check"><input type="checkbox" id="saveContact"> Lưu vào danh sách người hay chuyển</label>
@@ -4078,8 +4169,9 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
           </div>
         </div>
 
+
         <p class="preview" id="preview"></p>
-        <button class="primary" id="saveBtn" disabled>Ghi khoản chi</button>
+        <div class="dt-foot"><button class="primary" id="saveBtn" disabled>Ghi khoản chi</button></div>
         <p class="scan-msg err" id="saveErr" hidden></p>
 
         <div class="result" id="resultBox" hidden>
@@ -4095,49 +4187,32 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
     </section>
 </div>
 <div class="sheet-back top" id="editBack" hidden></div>
-<div class="sheet top" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="editTitle" hidden>
+<div class="sheet top dt" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="editTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="editTitle">Sửa khoản chi</h2><button class="x" id="closeEdit" aria-label="Đóng">✕</button></div>
   <p class="edit-meta" id="editMeta"></p>
-  <div class="field">
+  <div class="field dt-amt">
     <label for="eAmt"><span>Số tiền</span></label>
-    <div class="amt-row">
-      <input id="eAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" placeholder="0đ">
-      <button type="button" class="k000 num" id="eAmt000" aria-label="Thêm 000 vào số tiền">000</button>
+    <div class="amt-row"><input id="eAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" data-nox placeholder="0"><button type="button" class="k000 num" id="eAmt000" aria-label="Thêm 000 vào số tiền">.000</button></div>
+  </div>
+  <div class="field bx dt-tags" id="eTagField"><label><span>Tag</span></label><div class="chips" id="eTagChips"></div></div>
+  <div class="field bx" id="eIncField" hidden><label><span>Nguồn thu</span></label><div class="chips" id="eIncChips"></div></div>
+  <div class="dt-g">
+    <div class="field"><label for="eNote"><span>Ghi chú</span></label><textarea id="eNote" class="inp note-ta" rows="1" maxlength="300" autocomplete="off" placeholder="vd: cơm trưa"></textarea></div>
+    <div class="field" id="eDateField"><label for="eDate"><span>Ngày</span></label><input id="eDate" class="inp" type="date"></div>
+    <div class="field dt-x" id="eWField" hidden><label><span id="eWLabel">Ví</span></label><div class="chips wchips" id="eWChips"></div></div>
+    <div class="field dt-x" id="eAsField" data-keep hidden>
+      <label><span>Ghi là</span></label>
+      <div class="chips" id="eAsChips" role="group" aria-label="Loại khoản">
+        <button type="button" class="chip" data-as="out" aria-pressed="true">Khoản chi</button>
+        <button type="button" class="chip" data-as="pay" aria-pressed="false">Trả thẻ</button>
+      </div>
+      <p class="edit-hint" id="eAsHint" hidden></p>
+      <div class="chips" id="eAsCards" hidden></div>
     </div>
+    <label class="fx-row" id="eFxRow"><span><b>Khoản định kỳ</b><small>Tiền nhà, điện nước, học phí… không trừ vào hạn mức mỗi ngày</small></span><input type="checkbox" id="eFx" class="sw"></label>
+    <div class="field ph-field"><label><span>Ảnh hoá đơn</span></label><div class="ph-row" id="ePhRow"></div></div>
   </div>
-
-  <div class="field">
-    <label for="eNote"><span>Ghi chú</span></label>
-    <textarea id="eNote" class="inp note-ta" rows="2" maxlength="300" autocomplete="off" placeholder="vd: cơm trưa"></textarea>
-  </div>
-  <div class="field" id="eAsField" hidden>
-    <label><span>Ghi là</span></label>
-    <div class="chips" id="eAsChips" style="margin-top:0" role="group" aria-label="Loại khoản">
-      <button type="button" class="chip" data-as="out" aria-pressed="true">Khoản chi</button>
-      <button type="button" class="chip" data-as="pay" aria-pressed="false">Trả thẻ</button>
-    </div>
-    <p class="edit-hint" id="eAsHint" hidden></p>
-    <div class="chips" id="eAsCards" style="margin-top:8px" hidden></div>
-  </div>
-  <div class="field" id="eDateField">
-    <label for="eDate"><span>Ngày</span></label>
-    <input id="eDate" class="inp" type="date">
-  </div>
-  <div class="field" id="eTagField">
-    <label><span>Tag</span></label>
-    <div class="chips" id="eTagChips" style="margin-top:0"></div>
-  </div>
-  <div class="field" id="eIncField" hidden>
-    <label><span>Nguồn thu</span></label>
-    <div class="chips" id="eIncChips" style="margin-top:0"></div>
-  </div>
-  <div class="field" id="eWField" hidden>
-    <label><span id="eWLabel">Ví</span></label>
-    <div class="chips wchips" id="eWChips" style="margin-top:0"></div>
-  </div>
-  <label class="fx-row" id="eFxRow"><span><b>Khoản chi định kỳ</b><small>Tiền nhà, điện nước, học phí… không trừ vào hạn mức mỗi ngày</small></span><input type="checkbox" id="eFx" class="sw"></label>
-  <div class="field ph-field"><label><span>Ảnh hoá đơn <span class="opt">(không bắt buộc)</span></span></label><div class="ph-row" id="ePhRow"></div></div>
   <p class="edit-hint" id="editHint" hidden>Chỉ sửa trong sổ chi tiêu, không thay đổi giao dịch đã chuyển ở ngân hàng.</p>
   <div class="sheet-foot">
     <button class="ghost danger" id="eDel">Xoá</button>
@@ -4146,19 +4221,18 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
   </div>
 </div>
 <div class="sheet-back top" id="lmBack" hidden></div>
-<div class="sheet top" id="lmSheet" role="dialog" aria-modal="true" aria-labelledby="lmTitle" hidden>
+<div class="sheet top dt" id="lmSheet" role="dialog" aria-modal="true" aria-labelledby="lmTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="lmTitle">Sửa khoản vay</h2><button class="x" id="closeLm" aria-label="Đóng">✕</button></div>
   <p class="edit-meta" id="lmMeta"></p>
-  <div class="field">
+  <div class="field dt-amt">
     <label for="lmAmt"><span>Số tiền</span></label>
-    <div class="amt-row">
-      <input id="lmAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" placeholder="0đ">
-      <button type="button" class="k000 num" id="lmAmt000" aria-label="Thêm 000 vào số tiền">000</button>
-    </div>
+    <div class="amt-row"><input id="lmAmt" class="inp amount-inp num" inputmode="numeric" autocomplete="off" data-nox placeholder="0"><button type="button" class="k000 num" id="lmAmt000" aria-label="Thêm 000 vào số tiền">.000</button></div>
   </div>
-  <div class="field"><label for="lmDate"><span>Ngày</span></label><input id="lmDate" class="inp" type="date"></div>
-  <label class="fx-row" id="lmNwRow" hidden><span><b id="lmNwT">Trừ vào số dư ví</b><small id="lmNwHint">Tắt nếu giao dịch đã nằm trong số dư (ghi bù giao dịch cũ).</small></span><input type="checkbox" id="lmNw" class="sw"></label>
+  <div class="dt-g">
+    <div class="field"><label for="lmDate"><span>Ngày</span></label><input id="lmDate" class="inp" type="date"></div>
+    <label class="fx-row" id="lmNwRow" hidden><span><b id="lmNwT">Trừ vào số dư ví</b><small id="lmNwHint">Tắt nếu giao dịch đã nằm trong số dư (ghi bù giao dịch cũ).</small></span><input type="checkbox" id="lmNw" class="sw"></label>
+  </div>
   <button type="button" class="linkbtn" id="lmGo">Xem khoản vay ›</button>
   <p class="edit-hint" id="lmHint" hidden></p>
   <div class="sheet-foot">
@@ -4224,16 +4298,16 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
 <input type="file" id="phFile" accept="image/*" hidden>
 <div class="ph-view" id="phView" role="dialog" aria-modal="true" aria-label="Ảnh hoá đơn" hidden><img id="phImg" alt="Ảnh hoá đơn"><div class="ph-bar"><button type="button" id="phDel">Bỏ ảnh này</button><button type="button" id="phClose">Đóng</button></div></div>
 <div class="update-bar notif-bar" id="notifBar" role="status" hidden><p>📋 Vừa có thông báo ngân hàng?</p><button id="notifGo" type="button">Ghi</button><button id="notifGo2" type="button" hidden>Chọn tệp</button><button class="nx" id="notifX" type="button" aria-label="Ẩn">✕</button></div>
-<script src="parse-vi.js?v=255"></script>
-<script src="thu-vien-cau.js?v=255"></script>
-<script src="quy-tac.js?v=255"></script>
-<script src="du-lieu.js?v=255"></script>
-<script src="doc-so-tk.js?v=255"></script>
-<script src="doc-khoan-vay.js?v=255"></script>
-<script src="tich-luy.js?v=255"></script>
-<script src="mua-duoc.js?v=255"></script>
-<script src="native.js?v=255"></script>
-<script src="lock.js?v=255"></script>
+<script src="parse-vi.js?v=256"></script>
+<script src="thu-vien-cau.js?v=256"></script>
+<script src="quy-tac.js?v=256"></script>
+<script src="du-lieu.js?v=256"></script>
+<script src="doc-so-tk.js?v=256"></script>
+<script src="doc-khoan-vay.js?v=256"></script>
+<script src="tich-luy.js?v=256"></script>
+<script src="mua-duoc.js?v=256"></script>
+<script src="native.js?v=256"></script>
+<script src="lock.js?v=256"></script>
 <script>
 /* ---------- kho dữ liệu ----------
    Dữ liệu chính nằm trong IndexedDB (cơ sở dữ liệu "ngay50k", bảng "kv"), không còn chung giới hạn 5 MB của localStorage.
@@ -4839,7 +4913,7 @@ function startNgay50k(){
     if(f.hidden) return;
     const add = (key, label) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "chip";
-      b.textContent = label; b.setAttribute("aria-pressed", sel === key ? "true" : "false");
+      icText(b, label); b.setAttribute("aria-pressed", sel === key ? "true" : "false");
       b.onclick = () => wPicker(fieldId, boxId, key, withCards);
       box.appendChild(b);
     };
@@ -4920,7 +4994,7 @@ function startNgay50k(){
   }
   function updateTxHint(){
     const k = txDay(), h = $("txDateHint");
-    h.textContent = k === todayKey() ? "hôm nay" : dayName(k).toLowerCase() === "hôm qua" ? "hôm qua" : "ghi bù";
+    h.textContent = k === todayKey() || dayName(k).toLowerCase() === "hôm qua" ? "" : "ghi bù";   /* v256: ô ngày đã ghi Hôm nay, Hôm qua */
     h.className = k === todayKey() ? "" : "src";
   }
   function updateWho(){
@@ -6254,7 +6328,8 @@ function startNgay50k(){
     if($("lCardChips")) lCardPick(lCard);
   }
   function showLoanView(v){ // "main" | "form" | "detail"
-    $("loansMain").hidden = v !== "main"; $("loanForm").hidden = v !== "form"; $("loanDetail").hidden = v !== "detail";
+    $("loansMain").hidden = v !== "main"; $("loanForm").hidden = v !== "form"; $("loanDetail").hidden = v !== "detail"; document.body.classList.toggle("loan-det", v === "detail");
+    if(v === "form") $("loanForm").querySelectorAll(".dt-x").forEach(f => f._open && f._open(false));
     $("assetsBox").hidden = v !== "main";   /* v203 */
     /* v205: quay về danh sách (từ chi tiết, sau khi lưu / xoá khoản vay) thì về đúng phần Nợ & cho vay, không lên đầu tab Tài sản */
     if(v === "main" && currentTab === "loans") requestAnimationFrame(() => window.scrollTo(0, 0));
@@ -6393,33 +6468,36 @@ function startNgay50k(){
     const back = el("button","back","‹ Tất cả khoản vay"); back.onclick = () => { detailLoanId = null; renderLoans(); showLoanView("main"); };
     box.appendChild(back);
 
-    const card = el("div","detail-card");
-    const top = el("div","loan-top");
-    const t1 = el("div"); t1.appendChild(el("h2",null,loanName(l))); if(l.nick) t1.appendChild(el("small", "subtle", l.who + " · "));
-    t1.appendChild(el("small", l.type==="borrow"?"tag-borrow":"tag-lend", l.type==="borrow" ? "Mình đi vay" : "Mình cho vay"));
-    top.appendChild(t1);
-    card.appendChild(top);
-    card.appendChild(el("div","big-left num", done ? "Đã tất toán" : "Còn " + fmt(left)));
+    $("hLoan").textContent = loanName(l);
+    const card = el("div","detail-card ld-top");
+    const h2 = el("h2", "vh", loanName(l)); card.appendChild(h2);
+    card.appendChild(el("small", null, done ? (l.type === "borrow" ? "Mình đi vay" : "Mình cho vay") : l.type === "borrow" ? "Còn phải trả" : "Còn phải thu"));
+    card.appendChild(el("div", "big-left num" + (done ? "" : l.type === "borrow" ? " neg" : " pos"), done ? "Đã tất toán" : fmt(left)));
     const pr = el("div","progress"); const pi = el("i"); pi.style.width = Math.min(100, paid/Math.max(1,totalOf(l))*100) + "%"; pr.appendChild(pi); card.appendChild(pr);
+    card.appendChild(el("small", null, "Đã " + v + " " + fmt(paid) + " của " + fmt(totalOf(l))));
+    box.appendChild(card);
+    const acts = el("div", "ld-acts"), forms = el("div"); box.append(acts, forms);
+    const sec = (t, n) => { box.append(el("h3", "ld-h", t), n); return n; };
+    const kvN = el("div", "kv"), addN = (k, val, cls) => { kvN.append(el("span", null, k), el("b", cls || "num", val)); };
     const kv = el("div","kv");
     const add = (k, val, cls) => { kv.appendChild(el("span",null,k)); kv.appendChild(el("b",cls||"num",val)); };
     const nd = (l.draws||[]).length;
     add(l.card && Number(l.goc) > 0 && +l.goc < +l.amt && !nd ? "Tổng phải trả" : "Tổng " + (l.type==="borrow" ? "đã vay" : "đã cho vay"), fmt(totalOf(l)));   /* v250: trả góp có phí */
     if(nd) add("Trong đó", fmt(l.amt) + " ban đầu, " + fmt(drawOnly(l)) + " qua " + nd + " lần " + moreWord(l), "");
     else if(l.card && Number(l.goc) > 0 && +l.goc < +l.amt) add("Trong đó", "gốc " + fmt(+l.goc) + " + lãi (phí trả góp) " + fmt(l.amt - l.goc), "");   /* v250 */
-    add("Đã " + v, fmt(paid));
+    add(l.type === "borrow" ? "Bên cho vay" : "Người vay", l.who, "");
     add(l.type==="borrow" ? "Ngày vay" : "Ngày cho vay", fmtDate(l.date));
     if(l.due){ const dt = dueText(l); add("Hạn trả", fmtDate(l.due) + (done ? "" : " · " + dt.txt), dt.late && !done ? "num tag-borrow" : "num"); }
     const nx = nextDue(l);
-    if(nx && nx.card){ add("Kỳ tới", fmt(nx.tot) + " · trừ khi trả thẻ tháng " + nx.month, "num"); if(nx.lai) add("Trong đó", "gốc " + fmt(nx.goc) + " + lãi (phí) " + fmt(nx.lai), ""); }
+    if(nx && nx.card){ addN("Phải trả", fmt(nx.tot) + " · trừ khi trả thẻ tháng " + nx.month, "num"); if(nx.lai) addN("Trong đó", "gốc " + fmt(nx.goc) + " + lãi (phí) " + fmt(nx.lai), ""); }
     else if(nx){
-      add("Kỳ tới" + (nx.date ? " " + fmtDate(nx.date) : ""), fmt(nx.tot) + (nx.grace ? " chỉ lãi" : nx.lai ? "" : " gốc"), "num");
-      if(nx.lai && !nx.grace) add("Trong đó", "gốc " + fmt(nx.goc) + " + lãi ≈ " + fmt(nx.lai) + " (" + nx.days + " ngày, " + String(l.rate).replace(".", ",") + "%/năm)", "");
+      addN("Phải " + (l.type === "lend" ? "thu" : "trả") + (nx.date ? " " + fmtDate(nx.date) : ""), fmt(nx.tot) + (nx.grace ? " chỉ lãi" : nx.lai ? "" : " gốc"), "num");
+      if(nx.lai && !nx.grace) addN("Trong đó", "gốc " + fmt(nx.goc) + " + lãi ≈ " + fmt(nx.lai) + " (" + nx.days + " ngày, " + String(l.rate).replace(".", ",") + "%/năm)", "");
       /* lãi thật kỳ trước: khoản chi nhóm Lãi vay có mã khoản vay trong ghi chú (ghi từ thông báo "Thu lai khe uoc LD…") */
       const code = (String(l.who || "") + " " + String(l.note || "")).match(/LD\d{8,12}/i);
-      if(code){ let last = null; for(const k in state.days) (state.days[k] || []).forEach(x => { if(x.cat === "laivay" && String(x.note || "").toUpperCase().includes(code[0].toUpperCase()) && (!last || k > last.k)) last = { k, amt:+x.amt || 0 }; }); if(last) add("Lãi kỳ trước", fmt(last.amt) + " · " + fmtDate(last.k)); }
+      if(code){ let last = null; for(const k in state.days) (state.days[k] || []).forEach(x => { if(x.cat === "laivay" && String(x.note || "").toUpperCase().includes(code[0].toUpperCase()) && (!last || k > last.k)) last = { k, amt:+x.amt || 0 }; }); if(last) addN("Lãi kỳ trước", fmt(last.amt) + " · " + fmtDate(last.k)); }
     }
-    if(nx) add("Còn", nx.periods + " kỳ" + (nx.endM ? " · xong khoảng " + nx.endM : ""), "");
+    if(nx) addN("Còn", nx.periods + " kỳ" + (nx.endM ? " · xong khoảng " + nx.endM : ""), "");
     if(!l.card && l.per && !nx) add("Gốc mỗi kỳ", fmt(+l.per));
     if(hasGrace(l) && !done){   /* v247 */
       const g = l.grace.slice(5, 7) + "/" + l.grace.slice(0, 4), n = ymDiff(ymNow(), l.grace) + 1;
@@ -6429,10 +6507,11 @@ function startNgay50k(){
     if(l.card) add("Trả góp qua thẻ", (cardName(l.card) || "thẻ đã xoá") + (l.per ? " · " + fmt(+l.per) + "/kỳ" : "") + (l.n ? " × " + l.n + " kỳ" : "") + (l.from ? " · từ " + fmtDate(l.from) : ""), "");
     if(l.card && l.acct) add("Mã khoản trả góp", l.acct, "");   /* v250 */
     if(l.note) add("Ghi chú", l.note, "");
-    card.appendChild(kv);
+    if(kvN.children.length) sec("Kỳ tới", kvN);
+    sec("Khoản vay", kv);
     const LI = loanInterest(l), lv = l.type === "lend" ? "thu" : "trả";   /* v230: lãi theo ngày */
     if(LI){
-      const ib = el("div", "lai-box");
+      const ib = sec("Lãi", el("div", "lai-box"));
       const ik = el("div", "kv");
       const ia = (k, val, cls) => { ik.appendChild(el("span", null, k)); ik.appendChild(el("b", cls || "num", val)); };
       ia("Lãi suất", rateTxtL(LI.rate) + " · theo ngày", "");
@@ -6447,9 +6526,6 @@ function startNgay50k(){
       else LI.segs.forEach(g => line("Còn nợ " + fmt(g.bal) + " · " + fmtDate(g.from) + " → " + fmtDate(g.to) + " · " + g.days + " ngày", fmt(Math.round(g.lai))));
       ul.appendChild(el("li", "lai-f", "Mỗi dòng = số tiền × " + rs + " × số ngày / " + LI.B + ". Lãi đơn, không cộng lãi vào gốc."));
       dt.appendChild(ul); ib.appendChild(dt);
-      const lb = el("button", "mini lai-btn", laiOpen ? "Đóng" : "Ghi lãi đã " + lv); lb.type = "button";
-      lb.onclick = () => { laiOpen = !laiOpen; payOpen = drawOpen = false; renderLoanDetail(); };
-      ib.appendChild(lb);
       if(laiOpen){
         const f = el("div", "pay-form");
         f.innerHTML = `<div class="row">
@@ -6475,34 +6551,28 @@ function startNgay50k(){
           laiOpen = false; persist(true); renderAll();
           flash("detailMsg", "✓ Đã ghi lãi đã " + lv + " " + fmt(x));
         };
-        ib.appendChild(f);
+        forms.appendChild(f);
       }
-      card.appendChild(ib);
     } else if(!l.card && !done){
       const nb = el("button", "mini lai-add", "+ Nhập lãi suất để tính lãi"); nb.type = "button";
       nb.onclick = () => { openLoanForm(l); setTimeout(() => { const r = $("lRate"); r.scrollIntoView({ block:"center" }); r.focus(); }, 60); };
-      card.appendChild(nb);
+      sec("Lãi", nb);
     }
 
-    const acts = el("div","loan-actions");
-    const mk = (txt, cls, fn) => { const b = el("button","mini " + (cls||""), txt); b.onclick = fn; acts.appendChild(b); return b; };
-    if(!done) mk(payOpen ? "Đóng" : "Ghi đã " + v, "main", () => { payOpen = !payOpen; drawOpen = false; laiOpen = false; renderLoanDetail(); });
-    mk(drawOpen ? "Đóng" : "Ghi " + moreWord(l), "", () => { drawOpen = !drawOpen; payOpen = false; laiOpen = false; renderLoanDetail(); });
-    mk("Sửa", "", () => openLoanForm(l));
-    mk("Xoá", "danger", (e) => {
-      if(!armed(e.currentTarget)) return;
-      state.loans = state.loans.filter(x=>x.id!==l.id); detailLoanId = null;
-      persist(); renderAll(); showLoanView("main"); flash("loanMsg", "✓ Đã xoá khoản vay");
-    });
-    card.appendChild(acts);
-
+    const IC = { ok:'<path d="m5 12.500 4.500 4.500L19 7.500"/>', lai:'<path d="M6 18 18 6"/><circle cx="7.500" cy="7.500" r="2"/><circle cx="16.500" cy="16.500" r="2"/>', more:'<path d="M12 5v14M5 12h14"/>', edit:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>' };
+    const mk = (txt, ic, on, fn) => { const b = el("button", ic === "ok" ? "main" : ""); b.type = "button"; b.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[ic] + "</svg></i>"; b.append(txt); if(on != null) b.setAttribute("aria-expanded", on ? "true" : "false"); b.onclick = fn; acts.appendChild(b); };
+    const tgl = w => { const p = payOpen, d = drawOpen, i = laiOpen; payOpen = w === "p" && !p; drawOpen = w === "d" && !d; laiOpen = w === "i" && !i; renderLoanDetail(); };
+    if(!done) mk("Ghi đã " + v, "ok", payOpen, () => tgl("p"));
+    if(LI) mk((l.type === "lend" ? "Thu" : "Trả") + " lãi", "lai", laiOpen, () => tgl("i"));
+    mk(moreWord(l).charAt(0).toUpperCase() + moreWord(l).slice(1), "more", drawOpen, () => tgl("d"));
+    mk("Sửa", "edit", null, () => openLoanForm(l));
     if(payOpen && !done){
       const f = el("div","pay-form");
       f.innerHTML = `<div class="row">
           <div class="field" style="margin-top:0"><label><span>Số tiền</span></label><input class="inp num pAmt" inputmode="numeric"></div>
           <div class="field" style="margin-top:0"><label><span>Ngày</span></label><input class="inp pDate" type="date"></div>
         </div>
-        <div class="field"><label><span>Ghi chú (không bắt buộc)</span></label><textarea class="inp note-ta pNote" rows="2" maxlength="300"></textarea></div>
+        <div class="field"><label><span>Ghi chú </span></label><textarea class="inp note-ta pNote" rows="1" maxlength="300"></textarea></div>
         ` + nwRowHtml(l, "pay", "pNw") + `
         <div class="field" id="pWField" hidden><label><span>` + (l.type === "borrow" ? "Trả từ ví" : "Nhận vào ví") + `</span></label><div class="chips wchips" id="pWChips" style="margin-top:0"></div></div>
         <button class="primary pSave" style="margin-top:10px"></button>`;
@@ -6522,7 +6592,7 @@ function startNgay50k(){
         payOpen = false; persist(true); renderAll();
         flash("detailMsg", leftOf(l) <= 0 ? "✓ Đã tất toán" : "✓ Đã ghi " + fmt(x) + ", còn " + fmt(leftOf(l)));
       };
-      card.appendChild(f);
+      forms.appendChild(f);
     }
 
     if(drawOpen){
@@ -6531,7 +6601,7 @@ function startNgay50k(){
           <div class="field" style="margin-top:0"><label><span>Số tiền ` + moreWord(l) + `</span></label><input class="inp num dAmt" inputmode="numeric" placeholder="0đ"></div>
           <div class="field" style="margin-top:0"><label><span>Ngày</span></label><input class="inp dDate" type="date"></div>
         </div>
-        <div class="field"><label><span>Ghi chú (không bắt buộc)</span></label><textarea class="inp note-ta dNote" rows="2" maxlength="300"></textarea></div>
+        <div class="field"><label><span>Ghi chú </span></label><textarea class="inp note-ta dNote" rows="1" maxlength="300"></textarea></div>
         ` + nwRowHtml(l, "draw", "dNw") + `
         <div class="field" id="dWField" hidden><label><span>` + (l.type === "borrow" ? "Tiền vào ví" : "Lấy từ ví") + `</span></label><div class="chips wchips" id="dWChips" style="margin-top:0"></div></div>
         <button class="primary dSave" style="margin-top:10px" disabled>Nhập số tiền</button>`;
@@ -6556,9 +6626,10 @@ function startNgay50k(){
         drawOpen = false; persist(true); renderAll();
         flash("detailMsg", "✓ Đã ghi " + moreWord(l) + " " + fmt(x) + ", còn " + fmt(leftOf(l)));
       };
-      card.appendChild(f);
+      forms.appendChild(f);
     }
-    box.appendChild(card);
+    forms.querySelectorAll(".pay-form").forEach(f => { f.classList.add("dt-g"); f.querySelectorAll(".chips").forEach(c => c.closest(".field").classList.add("dt-x")); });
+    dtUp(forms);
     const msgEl = el("p","inline-ok"); msgEl.id = "detailMsg"; msgEl.hidden = true; box.appendChild(msgEl);
 
     // history
@@ -6656,7 +6727,14 @@ function startNgay50k(){
       row.appendChild(db_);
       ul.appendChild(row);
     });
-    box.appendChild(ul);
+    ul.className = "ld-hist"; box.appendChild(ul);
+    const dg = el("div", "dt-g ld-del"), db = el("button", null, "Xoá khoản vay"); db.type = "button";
+    db.onclick = e => {
+      if(!armed(e.currentTarget)) return;
+      state.loans = state.loans.filter(x=>x.id!==l.id); detailLoanId = null;
+      persist(); renderAll(); showLoanView("main"); flash("loanMsg", "✓ Đã xoá khoản vay");
+    };
+    dg.appendChild(db); box.appendChild(dg);
   }
 
   /* ----- loan filter ----- */
@@ -7093,7 +7171,7 @@ function startNgay50k(){
     const row = el("div", "amt-row");
     const i = asInput(id, val ? Number(val).toLocaleString("vi-VN") : "", { cls:"amount-inp num", inputmode:"numeric", placeholder:"0đ" });
     i.addEventListener("input", () => { fmtInput(id); if(onChange) onChange(); });
-    const k = el("button", "k000 num", "000"); k.type = "button"; k.setAttribute("aria-label", "Thêm 000 vào số tiền");
+    const k = el("button", "k000 num", ".000"); k.type = "button"; k.setAttribute("aria-label", "Thêm 000 vào số tiền");
     k.addEventListener("pointerdown", e => e.preventDefault());
     k.onclick = () => { const v = balVal(id); if(!v) { i.focus(); return; } i.value = (v * 1000).toLocaleString("vi-VN"); if(onChange) onChange(); };
     row.append(i, k); return row;
@@ -7171,6 +7249,7 @@ function startNgay50k(){
     else if(asUI.mode === "form") asFormUI(a, body, foot);
     else if(asUI.mode === "move") asMoveUI(a, body, foot);
     else if(asUI.mode === "val") asValUI(a, body, foot);
+    $("asSheet").classList.toggle("as-v", asUI.mode === "view"); if(asUI.mode !== "view") dtAs(body);
   }
 
   /* xem một khoản */
@@ -7314,8 +7393,6 @@ function startNgay50k(){
     }
     ["asName", "asRate", "asDate"].forEach(id => { const x = $(id); if(x) x.addEventListener("input", asCheck); });
     if(!a && asUI.nwb && $("asDate")) $("asDate").addEventListener("change", asUI.nwb.upd);
-    if(asUI.from) foot.appendChild(asBtn("Huỷ", "ghost", () => asGo("view", { from:null })));
-    else foot.appendChild(asBtn("Huỷ", "ghost", asClose));
     const sv = asBtn(a ? "Lưu" : "Thêm", "primary", () => asSaveForm(a)); sv.id = "asSave"; sv.style.margin = "0";
     foot.appendChild(sv);
     asCheck();
@@ -7379,8 +7456,7 @@ function startNgay50k(){
     }
     body.appendChild(asField("Ngày", asInput("asDate", todayKey(), { type:"date", max:todayKey() })));
     body.querySelector("#asDate").addEventListener("change", asUI.nwb.upd);
-    body.appendChild(asField("Ghi chú (không bắt buộc)", (t => { t.id = "asNote"; t.className = "inp note-ta"; t.rows = 2; t.maxLength = 300; return t; })(document.createElement("textarea"))));
-    foot.appendChild(asBtn("Huỷ", "ghost", () => asGo("view", { from:null })));
+    body.appendChild(asField("Ghi chú", (t => { t.id = "asNote"; t.className = "inp note-ta"; t.rows = 1; t.maxLength = 300; return t; })(document.createElement("textarea"))));
     const sv = asBtn("Lưu", "primary", () => asSaveMove(a)); sv.id = "asSave"; sv.style.margin = "0"; foot.appendChild(sv);
     asMoveCheck(a);
     if(!asUI.closeAll) setTimeout(() => { const x = $("asAmt"); if(x) x.focus({ preventScroll:true }); }, 260);
@@ -7418,7 +7494,6 @@ function startNgay50k(){
     }
     body.appendChild(asField("Tổng giá trị hiện tại", asMoney("asNow", "", () => asValCheck(a)), "Lần trước: " + fmt(cur) + " · vốn " + fmt(asPrincipal(a))));
     body.appendChild(el("p", "as-calc", "")).id = "asCalc";
-    foot.appendChild(asBtn("Huỷ", "ghost", () => asGo("view", { from:null })));
     const sv = asBtn("Lưu", "primary", () => {
       const v = balVal("asNow"); if(v == null) return;
       (state.assetVal = state.assetVal || []).push({ id:uid(), asset:a.id, v, date:todayKey(), t:Date.now() });
@@ -7752,6 +7827,7 @@ function startNgay50k(){
     return top;
   }
   function renderTagChips(box, sel, onPick){
+    if(box.closest(".dt-tags")){ dtTagRow(box, sel, onPick); return; }
     box.innerHTML = "";
     topTags(sel).forEach(t => {
       const b = document.createElement("button"); b.type = "button"; b.className = "chip";
@@ -7762,11 +7838,95 @@ function startNgay50k(){
     more.textContent = "＋ Tag khác"; more.onclick = () => openTagSheet(sel, onPick); box.appendChild(more);
   }
 
+  /* ---------- v256: trang chi tiết ----------
+     Số tiền to ở giữa (.dt-amt), phần hay đổi hiện sẵn trong thẻ (.bx), phần ít đổi là các dòng trong .dt-g;
+     dòng có lựa chọn (.dt-x) chạm vào mới mở ra tại chỗ. Mã phần tử và cách lưu giữ như cũ. */
+  function dtTagRow(box, sel, onPick){
+    const all = box.dataset.all === "1", x = box.scrollLeft, cnt = tagUse();
+    const list = allTags().slice().sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0));
+    let show = all ? list : list.slice(0, 10);
+    if(sel && !show.some(t => t.id === sel)) show = [tagOf(sel)].concat(all ? show : show.slice(0, 9));
+    box._tg = [sel, onPick]; box.innerHTML = ""; box.classList.toggle("dt-all", all); box.classList.add("dt-row");
+    const add = (icon, label, on, fn, cls) => {
+      const b = el("button", "chip dt-tg" + (cls || "")), i = el("i"); b.type = "button"; icSet(i, icon);
+      b.append(i, el("span", null, label)); if(on != null) b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.onclick = fn; box.appendChild(b);
+    };
+    show.forEach(t => add(t.icon, t.label, t.id === sel, () => { delete box.dataset.all; onPick(t.id); }));
+    if(all) add("＋", "Tag mới", null, () => { openTagSheet(sel, onPick); $("newTagBtn").click(); }, " dt-new");
+    const f = box.closest(".dt-tags"); let m = f.querySelector(".dt-more");
+    if(!m){ m = el("button", "dt-more"); m.type = "button"; f.querySelector("label").appendChild(m);
+      m.onclick = e => { e.preventDefault(); if(box.dataset.all) delete box.dataset.all; else box.dataset.all = "1"; box.scrollLeft = 0; dtTagRow(box, box._tg[0], box._tg[1]); }; }
+    m.textContent = all ? "Thu gọn" : "Xem thêm"; m.setAttribute("aria-expanded", all ? "true" : "false");
+    m.hidden = !all && list.length <= show.length;
+    box.scrollLeft = all ? 0 : x;
+  }
+  /* gõ tay hay gán bằng mã đều gọi fn */
+  function dtOnVal(i, fn){
+    const d = Object.getOwnPropertyDescriptor((i.tagName === "TEXTAREA" ? HTMLTextAreaElement : HTMLInputElement).prototype, "value");
+    Object.defineProperty(i, "value", { configurable:true, get(){ return d.get.call(this); }, set(v){ d.set.call(this, v); fn(i); } });
+    i.addEventListener("input", () => fn(i)); i.addEventListener("change", () => fn(i)); fn(i);
+  }
+  function dtDay(v){ if(!v) return ""; const y = new Date(); y.setDate(y.getDate() - 1); return (v === todayKey() ? "Hôm nay, " : v === keyOf(y) ? "Hôm qua, " : "") + fmtDate(v); }
+  function dtUp(root){
+    if(!root) return;
+    root.querySelectorAll(".dt-amt .amount-inp:not([data-dt])").forEach(i => {   /* ô rộng theo số, chữ đ theo sát */
+      i.dataset.dt = "1"; i.placeholder = "0";
+      const w = el("span", "dt-w"); i.before(w); w.appendChild(i); w.after(el("i", "dt-d", "đ"));
+      dtOnVal(i, () => { w.dataset.v = i.value || "0"; w.parentNode.classList.toggle("sm", i.value.length > 11); w.parentNode.classList.toggle("no", !i.value); });
+      i.closest(".dt-amt").addEventListener("click", e => { if(!e.target.closest("button, label") && e.target !== i) i.focus(); });
+    });
+    root.querySelectorAll('.dt-g input[type="date"]:not([data-dt]), .dt-g input[type="month"]:not([data-dt])').forEach(i => {   /* iPhone: hiện ngày kiểu Việt, chạm vẫn ra bộ chọn của máy */
+      i.dataset.dt = "1"; const w = el("span", "dt-dw"), t = el("span", "dt-dv"); i.before(w); w.append(i, t);
+      dtOnVal(i, () => { t.textContent = i.type === "month" ? (i.value ? i.value.slice(5) + "/" + i.value.slice(0, 4) : "Không có") : dtDay(i.value) || "Chọn ngày"; t.classList.toggle("no", !i.value); });
+    });
+    root.querySelectorAll(".dt-x:not([data-dt])").forEach(f => {
+      f.dataset.dt = "1"; const lb = f.querySelector("label"), box = f.querySelector(".chips"), v = el("b", "dt-v");
+      lb.appendChild(v); lb.setAttribute("role", "button"); lb.tabIndex = 0;
+      const open = on => { f.classList.toggle("op", on); lb.setAttribute("aria-expanded", on ? "true" : "false"); };
+      const upd = () => { const p = box.querySelector('[aria-pressed="true"]'); v.innerHTML = p ? p.innerHTML : "Chọn"; v.classList.toggle("no", !p); };
+      lb.addEventListener("click", e => { e.preventDefault(); open(!f.classList.contains("op")); });
+      lb.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); open(!f.classList.contains("op")); } });
+      box.addEventListener("click", e => { if(e.target.closest(".chip") && !f.hasAttribute("data-keep")) setTimeout(() => open(false), 140); });
+      new MutationObserver(upd).observe(box, { childList:true, subtree:true, attributes:true, attributeFilter:["aria-pressed"] });
+      f._open = open; open(false); upd();
+    });
+  }
+  /* bảng tiết kiệm / đầu tư dựng bằng mã: xếp lại các ô vừa tạo vào đúng khung */
+  function dtAs(body){
+    const F = [...body.children], amt = F.find(f => f.classList.contains("field") && f.querySelector(".amount-inp")), out = document.createDocumentFragment(); let g = null;
+    if(amt){ amt.classList.add("dt-amt"); out.appendChild(amt); }
+    F.forEach((f, i) => {
+      if(f === amt) return;
+      if(f.classList.contains("field") && (f.querySelector(".seg") || (i === 0 && f.querySelector(".chips")))){ f.classList.add("bx"); out.appendChild(f); g = null; }
+      else if(f.matches(".field, .fx-row, .as-check")){
+        if(f.querySelector(".chips")) f.classList.add("dt-x");
+        if(!g){ g = el("div", "dt-g"); out.appendChild(g); } g.appendChild(f);
+      } else { out.appendChild(f); g = null; }
+    });
+    body.appendChild(out); dtUp(body);
+  }
+  /* sửa khoản có sẵn: nút Lưu chỉ sáng khi đã đổi gì đó */
+  function dtDirty(e){ const sh = e.target.closest && e.target.closest(".sheet.clean"); if(sh && (e.type !== "click" || e.target.closest(".dt-g .chip, .bx .chip, .k000, .ph-row button"))) sh.classList.remove("clean"); }
+  ["input", "change", "click"].forEach(t => document.addEventListener(t, dtDirty, true));
+
   /* ---------- generic sheet open/close ---------- */
-  const openSheets = [];
+  const openSheets = []; let sheetTop = 0;
+  /* v256: lớp tối bắt đầu ngay dưới thanh đầu, vì trên iPhone nó không phủ được vùng đồng hồ (đầu trang bị hai màu) */
+  function sheetTopNow(){
+    const h = [...document.querySelectorAll("main > header, .settings.show > .settings-in > .settings-head, .npage:not([hidden]) > .np-h")].pop();
+    if(!h || ($("welcome") && !$("welcome").hidden)) return 0;
+    const b = h.getBoundingClientRect(); return b.top <= 1 && b.bottom > 0 && b.bottom < innerHeight / 3 ? Math.round(b.bottom) : 0;
+  }
   function showSheet(id, backId){
     const lv = openSheets.length;
+    if(!lv) sheetTop = sheetTopNow();
     $(backId).hidden = false; $(id).hidden = false; document.body.style.overflow = "hidden";
+    $(backId).style.top = sheetTop + "px"; $(id).style.setProperty("--sh-top", sheetTop + "px"); document.body.classList.add("sheet-on");
+    $(id).querySelectorAll(".dt-x").forEach(f => f._open && f._open(false));
+    $(id).querySelectorAll(".dt-row").forEach(b => { if(b.dataset.all){ delete b.dataset.all; dtTagRow(b, b._tg[0], b._tg[1]); } b.scrollLeft = 0; });
+    if(!openSheets.includes(id)) $(id).scrollTop = 0;
+    const del = $(id).querySelector(".dt-del"); $(id).classList.toggle("clean", !!del && !del.hidden && id !== "lmSheet");
     $(backId).style.zIndex = String(82 + lv * 2);
     $(id).style.zIndex = String(83 + lv * 2);
     openSheets.push(id);
@@ -7775,6 +7935,7 @@ function startNgay50k(){
   function hideSheet(id, backId){
     $(backId).classList.remove("show"); $(id).classList.remove("show"); $(id).style.transform = "";
     const i = openSheets.lastIndexOf(id); if(i >= 0) openSheets.splice(i, 1);
+    if(!openSheets.length) document.body.classList.remove("sheet-on");
     if(!openSheets.length && !settingsOpenNow()) document.body.style.overflow = "";
     setTimeout(() => {
       if(!$(id).classList.contains("show")){
@@ -11255,7 +11416,7 @@ function startNgay50k(){
     $("wSave").textContent = wKind === "credit" && !wEditId ? "Lưu thẻ" : "Lưu";
     Object.keys(WKINDS).forEach(k => {
       if(k === "credit" && wEditId) return;          /* ví thường không đổi thành thẻ */
-      const b = el("button", "chip", WKINDS[k].icon + " " + WKINDS[k].label); b.type = "button";
+      const b = el("button", "chip"); icText(b, WKINDS[k].icon + " " + WKINDS[k].label); b.type = "button";
       b.setAttribute("aria-pressed", wKind === k ? "true" : "false");
       b.onclick = () => { wKind = k; wKindChips(); };
       box.appendChild(b);
@@ -11332,7 +11493,7 @@ function startNgay50k(){
   function xPick(boxId, sel){
     const box = $(boxId); box.innerHTML = ""; box.dataset.w = sel;
     walletList().forEach(w => {
-      const b = el("button", "chip", w.icon + " " + w.name); b.type = "button";
+      const b = el("button", "chip"); icText(b, w.icon + " " + w.name); b.type = "button";
       b.setAttribute("aria-pressed", w.id === sel ? "true" : "false");
       b.onclick = () => { xPick(boxId, w.id); xCheck(); };
       box.appendChild(b);
@@ -11717,6 +11878,7 @@ function startNgay50k(){
     $("saveEdit").disabled = !eAmtVal();
     phEdit("ePhRow", it.ph);
     showSheet("editSheet", "editBack");
+    if(!$("eAsField").hidden && !$("eAsHint").hidden) $("eAsField")._open(true);
   }
   function closeEdit(){
     editing = null; hideSheet("editSheet", "editBack");
@@ -11772,6 +11934,11 @@ function startNgay50k(){
     persist(true); renderAll(); closeEdit();
   };
   $("cancelEdit").onclick = closeEdit;
+  /* v256: nút Xoá lên góc phải đầu bảng, dấu ✕ thay nút Huỷ (nút Huỷ còn trong mã nhưng ẩn) */
+  [["eDel", "editSheet"], ["cxDel", "cardSheet"], ["xDel", "xSheet"], ["payDel", "paySheet"], ["rcDel", "rcSheet"], ["lmDel", "lmSheet"], ["wDel", "wSheet"], ["cdDel", "cardEditSheet"]].forEach(([b, sh]) => { const x = $(b); x.className = "dt-del"; $(sh).querySelector(".sheet-head").appendChild(x); });
+  ["cancelEdit", "cxCancel", "xCancel", "payCancel", "rcCancel", "lmCancel", "wCancel"].forEach(b => $(b).classList.add("dt-off"));
+  dtUp(document);
+  $("hBack").onclick = () => { const b = $("loanDetail").querySelector(".back"); if(b) b.click(); };
   $("closeEdit").onclick = closeEdit;
   $("editBack").onclick = closeEdit;
 
@@ -11790,7 +11957,7 @@ function startNgay50k(){
   function phRender(rowId){
     const row = $(rowId), list = phEditors[rowId] || []; row.innerHTML = "";
     list.forEach(id => { const b = el("button", "ph-t"); b.type = "button"; b.setAttribute("aria-label", "Xem ảnh hoá đơn"); const im = new Image(); im.src = phSrc(id); im.alt = ""; b.appendChild(im); b.onclick = () => phOpen(rowId, id); row.appendChild(b); });
-    if(list.length < PH_MAX){ const a = el("button", "ph-add"); a.type = "button"; a.innerHTML = "<b>📷</b>Thêm ảnh"; a.onclick = () => { phCur = rowId; $("phFile").value = ""; $("phFile").click(); }; row.appendChild(a); }
+    if(list.length < PH_MAX){ const a = el("button", "ph-add"); a.type = "button"; a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/></svg>Thêm ảnh'; a.onclick = () => { phCur = rowId; $("phFile").value = ""; $("phFile").click(); }; row.appendChild(a); }
   }
   function phShrink(file){
     return new Promise((res, rej) => {
@@ -12947,7 +13114,7 @@ function startNgay50k(){
   $("kpiLoan").onclick = () => { showTab("loans"); setAsV("borrow"); };
   /* v227: ô ghi chú (textarea.note-ta) tự cao theo nội dung: khi gõ, khi chạm vào, và khi màn / bảng chứa nó vừa hiện ra (giá trị gán bằng mã) */
   (function(){
-    const fit = t => { if(!t.offsetParent) return; t.style.height = "auto"; t.style.height = Math.max(64, t.scrollHeight + 3) + "px"; };
+    const fit = t => { if(!t.offsetParent) return; t.style.height = "auto"; t.style.height = Math.max(t.closest(".dt-g, .pay-form, .rec-edit") ? 0 : 64, t.scrollHeight + 3) + "px"; };
     const fitAll = () => document.querySelectorAll("textarea.note-ta").forEach(fit);
     document.addEventListener("input", e => { if(e.target.matches && e.target.matches("textarea.note-ta")) fit(e.target); });
     document.addEventListener("focusin", e => { if(e.target.matches && e.target.matches("textarea.note-ta")) fit(e.target); });
