@@ -1,6 +1,12 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v258, ngày 31/12/2026
+**Phiên bản hiện tại:** v259, ngày 31/12/2026
+
+---
+
+## Có gì mới trong v259 (so với v258)
+
+- **Sửa lỗi (có từ v256):** trên điện thoại, chạm vào chữ ngày không mở bộ chọn ngày, vì ô chọn nằm lệch sang trái. Giờ chạm đâu trên dòng ngày cũng được, ở mọi bảng nhập và sửa.
 
 ---
 

@@ -516,6 +516,12 @@ Ngày kết thúc
     ok("v256: chưa sửa gì thì nút Lưu mờ", await pg.locator("#editSheet").evaluate(e => e.classList.contains("clean")));
     ok("v256: lớp tối bắt đầu dưới thanh đầu", await T(() => { const h = document.querySelector("main > header").getBoundingClientRect().bottom, b = document.querySelector("#editBack").getBoundingClientRect().top; return Math.abs(h - b) < 2; }));
     ok("v256: chân bảng có nền kín, không lộ chữ phía sau", await pg.locator("#editSheet .sheet-foot").evaluate(e => { const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g); return m.length === 3 || +m[3] === 1; }));
+    ok("v259: chạm đúng chữ ngày là trúng ô chọn ngày (màn cảm ứng)", await T(() => {   /* ép luật màn cảm ứng rồi xem phần tử nằm dưới chữ ngày */
+      const css = [...document.styleSheets].flatMap(x => { try{ return [...x.cssRules]; }catch(e){ return []; } }).filter(r => r.conditionText && /coarse/.test(r.conditionText)).map(r => [...r.cssRules].map(y => y.cssText).join("\n")).join("\n");
+      const st = document.createElement("style"); st.textContent = css; document.body.appendChild(st);
+      const i = document.querySelector("#editSheet .dt-dw input"); i.scrollIntoView({ block:"center" });
+      const t = i.parentNode.querySelector(".dt-dv").getBoundingClientRect(), y = (t.top + t.bottom) / 2, hit = [t.left + 4, (t.left + t.right) / 2, t.right - 4].every(x => document.elementFromPoint(x, y) === i);
+      st.remove(); return t.width > 20 && hit; }));
     ok("v256: ngày viết kiểu Việt", /\d{2}\/\d{2}\/\d{4}/.test(await pg.locator("#editSheet").evaluate(e => e.innerText + [...e.querySelectorAll("*")].map(x => x.dataset.vn || "").join(" ") + [...e.querySelectorAll("*")].map(x => getComputedStyle(x, "::before").content + getComputedStyle(x, "::after").content).join(" "))));
     await pg.locator("#eDel").click(); await pg.waitForTimeout(200);
     ok("v256: Xoá vẫn hỏi lại, bấm một lần chưa mất", await T(() => !!__T.state.days[__T.todayKey()].find(i => i.id === "t256")) && /Xác nhận/.test(await pg.locator("#eDel").innerText()));
