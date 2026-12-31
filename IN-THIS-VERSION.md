@@ -1,6 +1,12 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v257, ngày 31/12/2026
+**Phiên bản hiện tại:** v258, ngày 31/12/2026
+
+---
+
+## Có gì mới trong v258 (so với v257)
+
+- **Sửa lỗi của v257:** khoản ghi trọn kỳ (gốc + lãi) bằng nút Trả lãi bị báo quá hạn "đã trả lãi, còn gốc". Giờ số đã ghi đủ cả kỳ thì vẫn gạch.
 
 ---
 

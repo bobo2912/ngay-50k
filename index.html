@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v257";
+  var K = "ngay50k:errlog", VER = "v258";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -3798,7 +3798,7 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
       <div class="st-c st-gap">
         <div class="st-r"><span class="st-x">Dữ liệu của bạn</span><span class="nav-v num" id="storData">–</span></div>
         <div class="st-r"><span class="st-x">Bản lưu để mở khi mất mạng</span><span class="nav-v num" id="storCache">–</span></div>
-        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v257</span></div>
+        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v258</span></div>
       </div>
       <p class="st-f" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
       <h3 class="st-l">Nhật ký lỗi</h3>
@@ -4298,16 +4298,16 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
 <input type="file" id="phFile" accept="image/*" hidden>
 <div class="ph-view" id="phView" role="dialog" aria-modal="true" aria-label="Ảnh hoá đơn" hidden><img id="phImg" alt="Ảnh hoá đơn"><div class="ph-bar"><button type="button" id="phDel">Bỏ ảnh này</button><button type="button" id="phClose">Đóng</button></div></div>
 <div class="update-bar notif-bar" id="notifBar" role="status" hidden><p>📋 Vừa có thông báo ngân hàng?</p><button id="notifGo" type="button">Ghi</button><button id="notifGo2" type="button" hidden>Chọn tệp</button><button class="nx" id="notifX" type="button" aria-label="Ẩn">✕</button></div>
-<script src="parse-vi.js?v=257"></script>
-<script src="thu-vien-cau.js?v=257"></script>
-<script src="quy-tac.js?v=257"></script>
-<script src="du-lieu.js?v=257"></script>
-<script src="doc-so-tk.js?v=257"></script>
-<script src="doc-khoan-vay.js?v=257"></script>
-<script src="tich-luy.js?v=257"></script>
-<script src="mua-duoc.js?v=257"></script>
-<script src="native.js?v=257"></script>
-<script src="lock.js?v=257"></script>
+<script src="parse-vi.js?v=258"></script>
+<script src="thu-vien-cau.js?v=258"></script>
+<script src="quy-tac.js?v=258"></script>
+<script src="du-lieu.js?v=258"></script>
+<script src="doc-so-tk.js?v=258"></script>
+<script src="doc-khoan-vay.js?v=258"></script>
+<script src="tich-luy.js?v=258"></script>
+<script src="mua-duoc.js?v=258"></script>
+<script src="native.js?v=258"></script>
+<script src="lock.js?v=258"></script>
 <script>
 /* ---------- kho dữ liệu ----------
    Dữ liệu chính nằm trong IndexedDB (cơ sở dữ liệu "ngay50k", bảng "kv"), không còn chung giới hạn 5 MB của localStorage.
@@ -6869,7 +6869,9 @@ function startNgay50k(){
         let bal = leftOf(l);
         const gocM = (l.payments || []).filter(p => String(p.date).slice(0, 7) === ym0).reduce((a, p) => a + (Number(p.amt) || 0), 0), laiM = laiInMonth(l, ym0), paid0 = gocM + laiM;
         /* mới trả lãi, kỳ này còn gốc (không ân hạn): chưa gạch, chỉ còn phần gốc */
-        const onlyLai = laiM > 0 && !gocM && !inGrace(l, ym0) && per > 0 && bal > 0;
+        /* v258: số ghi là lãi đã đủ cả gốc + lãi của kỳ (ghi trọn kỳ bằng nút Trả lãi) thì vẫn là xong kỳ */
+        const kyDays = Math.round((new Date(at(0, D) + "T00:00:00") - new Date(at(-1, D) + "T00:00:00")) / 86400000), kyDu = Math.min(per, bal) + bal * r / 100 * kyDays / 360;
+        const onlyLai = laiM > 0 && !gocM && !inGrace(l, ym0) && per > 0 && bal > 0 && laiM < kyDu * .98;
         for(let j = 0; j < PLAN_N; j++){
           const due = at(j, D), prev = at(j - 1, D), days = Math.round((new Date(due + "T00:00:00") - new Date(prev + "T00:00:00")) / 86400000);
           if(j === 0 && onlyLai){ const g0 = Math.min(per, bal); out[0].rows.push({ kind:"bank", l, date:due, amt:g0, done:false, late:due < tk, laiOk:true }); bal -= g0; continue; }

@@ -527,14 +527,16 @@ Ngày kết thúc
     const r257 = await T(() => { const S = __T.state, k = __T.todayKey(), ym = k.slice(0, 7), y2 = (+ym.slice(0, 4) + 1) + "-08";
       const mk = (id, code, x) => Object.assign({ id, type:"borrow", who:code, nick:"Thử " + id, amt:300000000, date:"2026-01-05", rate:8, day:28, payments:[], draws:[], prepaid:0, t:1 }, x);
       const A = mk("t257a", "LD2570000001", { grace:y2, due:(+ym.slice(0, 4) + 5) + "-01-28" }), B = mk("t257b", "LD2570000002", { per:5000000 });
+      const C = mk("t257c", "Thấu chi thử", { amt:12000000, rate:6, per:400000 }); S.loans.push(C);
       S.loans.push(A, B); const n0 = __T.nextDue(A).date;
-      (S.days[k] = S.days[k] || []).push({ id:"t257x", amt:2000000, cat:"laivay", fx:1, note:"Lãi vay LD2570000001", t:1 }, { id:"t257y", amt:1900000, cat:"laivay", fx:1, note:"Lãi vay LD2570000002", t:1 });
+      (S.days[k] = S.days[k] || []).push({ id:"t257x", amt:2000000, cat:"laivay", fx:1, note:"Lãi vay LD2570000001", t:1 }, { id:"t257y", amt:1900000, cat:"laivay", fx:1, note:"Lãi vay LD2570000002", t:1 }, { id:"t257z", amt:462000, cat:"laivay", fx:1, note:"Lãi vay Thấu chi thử", t:1, lid:"t257c", lai:1 });
       __T.persist(); return { ym, n0, n1:__T.nextDue(A).date }; });
     ok("v257: trả lãi khi ân hạn gốc thì kỳ tới sang tháng sau", r257.n1.slice(0, 7) > r257.ym, JSON.stringify(r257));
     await tab("Sổ"); await tab("Tài sản"); await pg.locator("#asSeg [data-asv=borrow]").click(); await pg.waitForTimeout(300); await pg.locator(".lplan .lpb").first().click(); await pg.waitForTimeout(200);
     const lpA = pg.locator(".lplan .lp").filter({ hasText:"Thử t257a" }), lpB = pg.locator(".lplan .lp").filter({ hasText:"Thử t257b" });
     ok("v257: khoản ân hạn đã trả lãi được gạch, hiện số thật đã trả", await lpA.evaluate(e => e.classList.contains("done")) && /2\.000\.000/.test(await lpA.innerText()));
     ok("v257: khoản còn gốc mới trả lãi thì chưa gạch, chỉ còn gốc", !(await lpB.evaluate(e => e.classList.contains("done"))) && /còn gốc/.test(await lpB.innerText()) && /5\.000\.000/.test(await lpB.innerText()));
+    ok("v258: ghi trọn kỳ (gốc + lãi) bằng nút Trả lãi thì vẫn gạch", await pg.locator(".lplan .lp").filter({ hasText:"Thử t257c" }).evaluate(e => e.classList.contains("done")));
     await T(() => { const S = __T.state, k = __T.todayKey(); S.loans = S.loans.filter(l => !/^t257/.test(l.id)); S.days[k] = S.days[k].filter(i => !/^t257/.test(i.id)); __T.persist(); });
 
     ok("không có lỗi JavaScript", !errs.length, errs.slice(0, 5).join("\n   "));
