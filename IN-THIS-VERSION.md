@@ -1,6 +1,13 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v256, ngày 29/12/2026
+**Phiên bản hiện tại:** v257, ngày 31/12/2026
+
+---
+
+## Có gì mới trong v257 (so với v256) – Trả lãi từ thông báo thì tự gạch kỳ trả
+
+- **Sửa lỗi:** khoản "Lãi vay LD…" ghi từ thông báo ngân hàng không được tính là đã trả ở Phải trả tháng này. Giờ app khớp theo mã LD: khoản đang ân hạn gốc trả lãi là gạch, hiện đúng số đã trả, và Kỳ tới sang tháng sau.
+- Khoản phải trả cả gốc mà mới có giao dịch lãi: chưa gạch, ghi "đã trả lãi, còn gốc" và chỉ còn phần gốc.
 
 ---
 

@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v256";
+  var K = "ngay50k:errlog", VER = "v257";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -3798,7 +3798,7 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
       <div class="st-c st-gap">
         <div class="st-r"><span class="st-x">Dữ liệu của bạn</span><span class="nav-v num" id="storData">–</span></div>
         <div class="st-r"><span class="st-x">Bản lưu để mở khi mất mạng</span><span class="nav-v num" id="storCache">–</span></div>
-        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v256</span></div>
+        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v257</span></div>
       </div>
       <p class="st-f" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
       <h3 class="st-l">Nhật ký lỗi</h3>
@@ -4298,16 +4298,16 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
 <input type="file" id="phFile" accept="image/*" hidden>
 <div class="ph-view" id="phView" role="dialog" aria-modal="true" aria-label="Ảnh hoá đơn" hidden><img id="phImg" alt="Ảnh hoá đơn"><div class="ph-bar"><button type="button" id="phDel">Bỏ ảnh này</button><button type="button" id="phClose">Đóng</button></div></div>
 <div class="update-bar notif-bar" id="notifBar" role="status" hidden><p>📋 Vừa có thông báo ngân hàng?</p><button id="notifGo" type="button">Ghi</button><button id="notifGo2" type="button" hidden>Chọn tệp</button><button class="nx" id="notifX" type="button" aria-label="Ẩn">✕</button></div>
-<script src="parse-vi.js?v=256"></script>
-<script src="thu-vien-cau.js?v=256"></script>
-<script src="quy-tac.js?v=256"></script>
-<script src="du-lieu.js?v=256"></script>
-<script src="doc-so-tk.js?v=256"></script>
-<script src="doc-khoan-vay.js?v=256"></script>
-<script src="tich-luy.js?v=256"></script>
-<script src="mua-duoc.js?v=256"></script>
-<script src="native.js?v=256"></script>
-<script src="lock.js?v=256"></script>
+<script src="parse-vi.js?v=257"></script>
+<script src="thu-vien-cau.js?v=257"></script>
+<script src="quy-tac.js?v=257"></script>
+<script src="du-lieu.js?v=257"></script>
+<script src="doc-so-tk.js?v=257"></script>
+<script src="doc-khoan-vay.js?v=257"></script>
+<script src="tich-luy.js?v=257"></script>
+<script src="mua-duoc.js?v=257"></script>
+<script src="native.js?v=257"></script>
+<script src="lock.js?v=257"></script>
 <script>
 /* ---------- kho dữ liệu ----------
    Dữ liệu chính nằm trong IndexedDB (cơ sở dữ liệu "ngay50k", bảng "kv"), không còn chung giới hạn 5 MB của localStorage.
@@ -6251,7 +6251,7 @@ function startNgay50k(){
     }
     const D = Number(l.day) || 0; if(!D) return { goc, lai:0, tot:goc, periods };   /* (trả góp thẻ đã return ở trên) */
     /* đã trả trong tháng này (có lần trả từ ngày 1) → kỳ tới là tháng sau */
-    const ym = ymOf(now), paidM = (l.payments || []).some(p => String(p.date).slice(0, 7) === ym);
+    const ym = ymOf(now), paidM = (l.payments || []).some(p => String(p.date).slice(0, 7) === ym) || (inGrace(l, ym) && laiInMonth(l, ym) > 0);   /* v257: đang ân hạn gốc thì trả lãi là xong kỳ */
     let due = at(now.getFullYear(), now.getMonth(), D);
     if(paidM || due < now) due = at(now.getFullYear(), now.getMonth() + 1, D);
     const prev = at(due.getFullYear(), due.getMonth() - 1, D), days = Math.round((due - prev) / 86400000);
@@ -6272,7 +6272,9 @@ function startNgay50k(){
   /* v249: các lần đã trả / đã thu lãi của một khoản vay, để hiện trong Lịch sử và cộng vào "Đã trả lãi".
      Gồm khoản mang lid = mã khoản vay (nút "Ghi lãi đã …"); khoản đi vay có mã LD thì thêm khoản chi nhóm Lãi vay
      chưa có lid mà ghi chú có mã đó (ghi từ thông báo "thu nợ lãi LD…"). Trả về [{ k:ngày, x:bản ghi, bag }]. */
-  const laiCode = l => l.type === "borrow" ? (((String(l.who || "") + " " + String(l.note || "")).match(/LD\d{8,12}/i) || [""])[0]).toUpperCase() : "";
+  const laiCode = l => l.type === "borrow" ? (((String(l.who || "") + " " + String(l.nick || "") + " " + String(l.note || "")).match(/LD\d{8,12}/i) || [""])[0]).toUpperCase() : "";
+  /* v257: tiền lãi đã trả trong một tháng, gồm cả khoản ghi từ thông báo "thu nợ lãi LD…" (chỉ có mã trong ghi chú, không có lid) */
+  const laiInMonth = (l, ym) => laiRecs(l).reduce((a, r) => a + (r.k.slice(0, 7) === ym ? Number(r.x.amt) || 0 : 0), 0);
   function laiRecs(l){
     const out = [], bag = l.type === "lend" ? state.income : state.days, code = laiCode(l);
     for(const k in bag) (bag[k] || []).forEach(x => {
@@ -6865,10 +6867,12 @@ function startNgay50k(){
       if(k === "bank" && (perOf(l) > 0 || hasGrace(l)) && Number(l.day) > 0){
         const D = Number(l.day), per = perOf(l), r = Number(l.rate) || 0;
         let bal = leftOf(l);
-        const paid0 = (l.payments || []).filter(p => String(p.date).slice(0, 7) === ym0).reduce((a, p) => a + (Number(p.amt) || 0), 0)
-          + (function(){ let a = 0; for(const d in state.days) if(d.slice(0, 7) === ym0) (state.days[d] || []).forEach(x => { if(x && x.lid === l.id) a += Number(x.amt) || 0; }); return a; })();
+        const gocM = (l.payments || []).filter(p => String(p.date).slice(0, 7) === ym0).reduce((a, p) => a + (Number(p.amt) || 0), 0), laiM = laiInMonth(l, ym0), paid0 = gocM + laiM;
+        /* mới trả lãi, kỳ này còn gốc (không ân hạn): chưa gạch, chỉ còn phần gốc */
+        const onlyLai = laiM > 0 && !gocM && !inGrace(l, ym0) && per > 0 && bal > 0;
         for(let j = 0; j < PLAN_N; j++){
           const due = at(j, D), prev = at(j - 1, D), days = Math.round((new Date(due + "T00:00:00") - new Date(prev + "T00:00:00")) / 86400000);
+          if(j === 0 && onlyLai){ const g0 = Math.min(per, bal); out[0].rows.push({ kind:"bank", l, date:due, amt:g0, done:false, late:due < tk, laiOk:true }); bal -= g0; continue; }
           if(j === 0 && paid0 > 0){ out[0].rows.push({ kind:"bank", l, date:due, amt:paid0, done:true }); continue; }
           if(bal <= 0) break;
           const gr = inGrace(l, out[j].ym), goc = gr ? 0 : Math.min(per, bal), lai = r ? Math.round(bal * r / 100 * days / 360) : 0;
@@ -6951,7 +6955,7 @@ function startNgay50k(){
           mid.appendChild(el("small", null, [r.n + " khoản", d ? "ngày " + d : "", fut ? "trừ khi trả thẻ" : r.done ? "đã trừ đủ kỳ" : r.got ? "đã trừ " + fmt(r.got) + ", trừ tiếp khi trả thẻ" : "trừ khi trả thẻ"].filter(Boolean).join(" · ")));
         } else {
           mid.appendChild(el("b", null, loanName(r.l)));
-          mid.appendChild(el("small", null, [d ? (r.late ? "Hạn " + d + ", quá hạn" : (r.done ? "Ngày " : "Hạn ") + d) : "", r.done ? (lend ? "đã thu" : "đã trả") : r.all ? (lend ? "thu hết" : "trả hết") : r.kind === "bank" ? (r.grace ? "chỉ lãi · ân hạn gốc đến " + r.l.grace.slice(5, 7) + "/" + r.l.grace.slice(0, 4) : r.l.rate ? "gốc + lãi ước tính" : "gốc kỳ này") : ""].filter(Boolean).join(" · ")));
+          mid.appendChild(el("small", null, [d ? (r.late ? "Hạn " + d + ", quá hạn" : (r.done ? "Ngày " : "Hạn ") + d) : "", r.done ? (lend ? "đã thu" : "đã trả") : r.all ? (lend ? "thu hết" : "trả hết") : r.kind === "bank" ? (r.laiOk ? "đã trả lãi, còn gốc" : r.grace ? "chỉ lãi · ân hạn gốc đến " + r.l.grace.slice(5, 7) + "/" + r.l.grace.slice(0, 4) : r.l.rate ? "gốc + lãi ước tính" : "gốc kỳ này") : ""].filter(Boolean).join(" · ")));
         }
         const a = el("span", "lp-a num", fmt(r.kind === "card" && !r.done ? r.amt - r.got : r.amt));
         li.append(ck, mid, a);

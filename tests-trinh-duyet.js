@@ -523,6 +523,20 @@ Ngày kết thúc
     ok("v256: sửa số tiền rồi Lưu", await T(() => __T.state.days[__T.todayKey()].find(i => i.id === "t256").amt) === 42000);
     await T(() => { const k = __T.todayKey(); __T.state.days[k] = __T.state.days[k].filter(i => i.id !== "t256"); __T.persist(); });
 
+    /* v257: lãi ghi từ thông báo (không có lid) phải gạch kỳ trả của khoản đang ân hạn gốc */
+    const r257 = await T(() => { const S = __T.state, k = __T.todayKey(), ym = k.slice(0, 7), y2 = (+ym.slice(0, 4) + 1) + "-08";
+      const mk = (id, code, x) => Object.assign({ id, type:"borrow", who:code, nick:"Thử " + id, amt:300000000, date:"2026-01-05", rate:8, day:28, payments:[], draws:[], prepaid:0, t:1 }, x);
+      const A = mk("t257a", "LD2570000001", { grace:y2, due:(+ym.slice(0, 4) + 5) + "-01-28" }), B = mk("t257b", "LD2570000002", { per:5000000 });
+      S.loans.push(A, B); const n0 = __T.nextDue(A).date;
+      (S.days[k] = S.days[k] || []).push({ id:"t257x", amt:2000000, cat:"laivay", fx:1, note:"Lãi vay LD2570000001", t:1 }, { id:"t257y", amt:1900000, cat:"laivay", fx:1, note:"Lãi vay LD2570000002", t:1 });
+      __T.persist(); return { ym, n0, n1:__T.nextDue(A).date }; });
+    ok("v257: trả lãi khi ân hạn gốc thì kỳ tới sang tháng sau", r257.n1.slice(0, 7) > r257.ym, JSON.stringify(r257));
+    await tab("Sổ"); await tab("Tài sản"); await pg.locator("#asSeg [data-asv=borrow]").click(); await pg.waitForTimeout(300); await pg.locator(".lplan .lpb").first().click(); await pg.waitForTimeout(200);
+    const lpA = pg.locator(".lplan .lp").filter({ hasText:"Thử t257a" }), lpB = pg.locator(".lplan .lp").filter({ hasText:"Thử t257b" });
+    ok("v257: khoản ân hạn đã trả lãi được gạch, hiện số thật đã trả", await lpA.evaluate(e => e.classList.contains("done")) && /2\.000\.000/.test(await lpA.innerText()));
+    ok("v257: khoản còn gốc mới trả lãi thì chưa gạch, chỉ còn gốc", !(await lpB.evaluate(e => e.classList.contains("done"))) && /còn gốc/.test(await lpB.innerText()) && /5\.000\.000/.test(await lpB.innerText()));
+    await T(() => { const S = __T.state, k = __T.todayKey(); S.loans = S.loans.filter(l => !/^t257/.test(l.id)); S.days[k] = S.days[k].filter(i => !/^t257/.test(i.id)); __T.persist(); });
+
     ok("không có lỗi JavaScript", !errs.length, errs.slice(0, 5).join("\n   "));
   }catch(e){
     ok("chạy hết các bước", false, e && e.stack ? e.stack.split("\n").slice(0, 3).join("\n   ") : String(e));
