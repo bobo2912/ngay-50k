@@ -450,7 +450,7 @@
     { id:"hd_giaodien", ten:"Giao diện, màn mở đầu", uu_tien:"truoc",
       khop:[" (giao dien|che do toi|dark mode|nen toi|mau nen|pastel|man hinh mo dau|mo app vao) "],
       vi_du:["đổi sang nền tối", "mở app vào thẳng ví được không"],
-      tra_loi:["<b>Cài đặt → Giao diện</b>: tự động, sáng, tối, pastel. <b>Cài đặt → Màn hình mở đầu</b>: mở app vào Chat hay Ví."] },
+      tra_loi:["<b>Cài đặt → Giao diện</b>: tự động, sáng, tối, pastel, mận. <b>Cài đặt → Màn hình mở đầu</b>: mở app vào Chat hay Ví."] },
     { id:"hd_cai", ten:"Cài app, dùng khi mất mạng", uu_tien:"truoc",
       khop:[" (cai (app|ung dung|len)|man hinh chinh|offline|khong co mang|mat mang|cap nhat (app|ban moi)|ban moi) "],
       vi_du:["cài app lên màn hình chính", "không có mạng dùng được không", "cập nhật bản mới thế nào"],

@@ -1,6 +1,16 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v261, ngày 02/01/2027
+**Phiên bản hiện tại:** v262, ngày 02/01/2027
+
+---
+
+## Có gì mới trong v262 (so với v261) – Pastel nền trời, trợ lý rõ hơn
+
+- **Giao diện Pastel mới** (mặc định): nền trời chuyển màu, số dư to ở giữa, thu và chi tháng này, menu nổi màu tối, mỗi giao dịch gần đây một thẻ. Giao diện hồng mận trước đây vẫn còn, tên mới là **Mận** (Cài đặt → Giao diện và mở đầu). Máy đang chọn Pastel sẽ chuyển sang Pastel mới.
+- **Thẻ trợ lý ở Trang chủ** (mọi giao diện): một nhận xét tính trên máy từ sổ; chạm vào là hỏi luôn trong chat.
+- **Màn chào của Trợ lý** khi chưa có tin nhắn, kèm 4 câu gợi ý.
+- **Biểu đồ cột** trong câu trả lời "tiền đi đâu", báo cáo theo nhóm.
+- Kéo trang quá đỉnh không còn hở nền khác màu phía trên thanh đầu.
 
 ---
 

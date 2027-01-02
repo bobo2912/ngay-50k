@@ -60,13 +60,13 @@ const ok = (name, cond, extra) => { n++; console.log((cond ? "✓ " : "✗ ") + 
     }
 
     /* v251: giao diện kiểu ngân hàng */
-    ok("mặc định Pastel", await T(() => document.documentElement.dataset.theme) === "pastel");
+    ok("mặc định Pastel", await T(() => document.documentElement.dataset.theme) === "pastel" && await T(() => document.documentElement.hasAttribute("data-sky")));
     ok("menu 5 ô, ô giữa là Trợ lý", (await pg.locator("nav button").allInnerTexts()).map(x => x.trim()).join("|") === "Trang chủ|Sổ|Trợ lý|Ví|Tài sản");
-    for(const t of ["Trang chủ", "Sổ", "Chat", "Ví", "Tài sản"]){
-      await tab(t);
+    for(const th of ["pastel", "man"]) for(const t of ["Trang chủ", "Sổ", "Chat", "Ví", "Tài sản"]){   /* v262: Pastel có menu nổi cách đáy; Mận menu sát đáy */
+      await T(x => document.querySelector('[data-theme-opt="' + x + '"]').click(), th); await tab(t);
       const e = await T(() => { const h = document.querySelector("main > header"), n = document.querySelector(".tabs"), hr = h.getBoundingClientRect(), nr = n.getBoundingClientRect(), op = x => { const c = getComputedStyle(x); return /^rgb\(/.test(c.backgroundColor) && (c.backdropFilter || "none") === "none"; };
         return { top:hr.top, w:hr.width >= innerWidth - 1, bot:innerHeight - nr.bottom, op:op(h) && op(n), root:parseFloat(getComputedStyle(document.documentElement).paddingTop) }; });
-      ok("tab " + t + ": đầu trang và menu đặc màu, sát hai mép (không hở màu)", Math.abs(e.top) < 1 && e.w && Math.abs(e.bot) < 1 && e.op && e.root === 0, JSON.stringify(e));
+      ok(th + ", tab " + t + ": đầu trang và menu đặc màu, sát mép (không hở màu)", Math.abs(e.top) < 1 && e.w && (th === "pastel" ? e.bot >= 12 && e.bot < 40 : Math.abs(e.bot) < 1) && e.op && e.root === 0, JSON.stringify(e));
     }
     await tab("Chat");
     ok("ô nhắn sát menu, không hở nền ở giữa", Math.abs(await T(() => document.querySelector(".tabs").getBoundingClientRect().top - document.getElementById("chatDock").getBoundingClientRect().bottom)) < 1);
@@ -542,6 +542,17 @@ Ngày kết thúc
         tap(); const a = i.value; tap(); return [a, i.value, document.activeElement === i]; });
       ok("v261: chạm nhanh .000 hai lần: 5 → 5.000 → 5.000.000, con trỏ vẫn ở ô", m[0] === "5.000" && m[1] === "5.000.000" && m[2], JSON.stringify(m)); }
     await pg.locator("#asClose").click(); await pg.waitForTimeout(400);
+    /* v262: Pastel nền trời, thẻ trợ lý, màn chào, biểu đồ trong chat */
+    await T(() => document.querySelector('[data-theme-opt="pastel"]').click());
+    ok("v262: Cài đặt có đủ 5 màu, có Mận", (await T(() => [...document.querySelectorAll("[data-theme-opt]")].map(b => b.textContent.trim()).join("|"))) === "Tự động|Sáng|Tối|Pastel|Mận");
+    await T(() => { const S = __T.state, d = new Date(), y = d.getFullYear(), m = d.getMonth(), K = (a, b) => a.getFullYear() + "-" + String(a.getMonth() + 1).padStart(2, "0") + "-" + String(b).padStart(2, "0"), p = new Date(y, m - 1, 1);
+      (S.days[K(p, 1)] = S.days[K(p, 1)] || []).push({ id:"t262a", amt:50000, cat:"an", note:"Thử 262", t:1 }); const k = __T.todayKey(); (S.days[k] = S.days[k] || []).push({ id:"t262b", amt:90000, cat:"an", note:"Thử 262", t:1 }, { id:"t262c", amt:30000, cat:"xe", note:"Thử 262", t:1 }); __T.persist(); });
+    await tab("Sổ"); await tab("Trang chủ"); await pg.waitForTimeout(200);
+    ok("v262: thẻ trợ lý ở Trang chủ có nhận xét và số tiền", /\d{2}\.000đ/.test(await pg.locator("#hAi").innerText()));
+    ok("v262: trên thanh đầu có lớp cùng màu, kéo quá đỉnh không hở", await T(() => { const h = document.querySelector("main > header"), b = getComputedStyle(h, "::before"); return b.backgroundColor === getComputedStyle(h).backgroundColor && parseFloat(b.height) > 300; }));
+    await pg.locator("#hAi").click(); await pg.waitForTimeout(1500);
+    ok("v262: chạm thẻ trợ lý thì chat trả lời kèm biểu đồ cột", await pg.locator("#chatLog .rpt-c div").count() >= 2);
+    await T(() => { const S = __T.state; Object.keys(S.days).forEach(k => { S.days[k] = S.days[k].filter(i => !/^t262/.test(i.id)); if(!S.days[k].length) delete S.days[k]; }); __T.persist(); });
     /* v257: lãi ghi từ thông báo (không có lid) phải gạch kỳ trả của khoản đang ân hạn gốc */
     const r257 = await T(() => { const S = __T.state, k = __T.todayKey(), ym = k.slice(0, 7), y2 = (+ym.slice(0, 4) + 1) + "-08";
       const mk = (id, code, x) => Object.assign({ id, type:"borrow", who:code, nick:"Thử " + id, amt:300000000, date:"2026-01-05", rate:8, day:28, payments:[], draws:[], prepaid:0, t:1 }, x);

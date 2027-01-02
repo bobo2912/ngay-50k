@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v261";
+  var K = "ngay50k:errlog", VER = "v262";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -66,8 +66,12 @@
 /* giao diện + màu thanh trạng thái iPhone: đặt ngay khi trang bắt đầu tải, vì iPhone lấy màu thanh trạng thái lúc mở app.
    Màu = màu thanh đầu trang của từng giao diện (cùng giá trị --hero trong CSS). iOS 26+ không đọc theme-color mà lấy màu thanh đầu trang đặc màu. */
 window.__themeColor = function(t){
-  var TOP = { light:"#1440B8", dark:"#152C70", pastel:"#A0436A" }, fixed = t === "light" || t === "dark" || t === "pastel";
+  var TOP = { light:"#1440B8", dark:"#152C70", pastel:"#CFD4F3", man:"#A0436A" }, fixed = t === "light" || t === "dark" || t === "pastel" || t === "man";
   var ms = document.querySelectorAll('meta[name="theme-color"]');
+  /* v262: Pastel mới = nền trời (data-sky); giao diện hồng mận cũ tên là Mận, cùng bảng màu pastel nhưng không có data-sky */
+  var R = document.documentElement;
+  if(fixed) R.setAttribute("data-theme", t === "man" ? "pastel" : t); else R.removeAttribute("data-theme");
+  if(t === "pastel") R.setAttribute("data-sky", ""); else R.removeAttribute("data-sky");
   for(var i = 0; i < ms.length; i++){
     var m = ms[i]; if(!m.getAttribute("data-media")) m.setAttribute("data-media", m.getAttribute("media") || "");
     var isDark = /dark/.test(m.getAttribute("data-media"));
@@ -75,7 +79,7 @@ window.__themeColor = function(t){
     else { m.setAttribute("media", m.getAttribute("data-media")); m.setAttribute("content", isDark ? TOP.dark : TOP.light); }
   }
 };
-try{ var t = localStorage.getItem("ngay50k-theme") || "pastel"; if(t === "light" || t === "dark" || t === "pastel") document.documentElement.setAttribute("data-theme", t); window.__themeColor(t); }catch(e){ document.documentElement.setAttribute("data-theme", "pastel"); }   /* v251: chưa chọn thì là Pastel */
+try{ var t = localStorage.getItem("ngay50k-theme") || "pastel"; window.__themeColor(t); }catch(e){ window.__themeColor("pastel"); }   /* v251: chưa chọn thì là Pastel */
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -2423,22 +2427,22 @@ main{padding:0 14px calc(var(--nav-h) + var(--safe-bot) + 22px); max-width:460px
 h2{font-size:1rem}
 
 /* đầu trang */
-main > header, main > header.stuck, body.kb main > header{background:var(--hero)!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; color:#fff; box-shadow:none!important; transition:none}
+main > header, main > header.stuck, body.kb main > header{background:var(--bar)!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; color:var(--bar-ink); box-shadow:none!important; transition:none}
 main > header{margin:0 -14px 12px; padding:calc(var(--safe-top) + 4px) 8px 6px 14px; display:flex; align-items:center; gap:10px; min-height:52px; z-index:45}
 body.searching main > header{display:flex!important}
 body.searching .ledger-head{top:var(--head-h, 60px)!important}
-@media (min-width:461px){ main > header{box-shadow:0 0 0 100vmax var(--hero)!important; clip-path:inset(0 -100vmax)} }
+@media (min-width:461px){ main > header{box-shadow:0 0 0 100vmax var(--bar)!important; clip-path:inset(0 -100vmax)} }
 .h-av{width:34px; height:34px; border-radius:50%; flex:none; background:#fff url(icons/apple-touch-icon.png) center/cover}
 .date-wrap{flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.25}
 header .date-small, header .date-small::after{color:rgba(255,255,255,.86); font-size:.8rem}
-header .date{color:#fff; font-size:1rem; font-weight:700}
+header .date{color:var(--bar-ink); font-size:1rem; font-weight:700}
 .h-title{flex:1; font-size:1.12rem; font-weight:700; padding-left:4px}
 body:not([data-tab="home"]):not([data-tab="chat"]) .h-av, body:not([data-tab="home"]):not([data-tab="chat"]) .date-wrap, body[data-tab="home"] .h-title, body[data-tab="chat"] .h-title{display:none}
 .h-left{font-size:.86rem; font-weight:600; white-space:nowrap}
 body:not([data-tab="chat"]) .h-left{display:none}
-body[data-tab="home"] #headName{display:none} body[data-tab="home"] header .date-small{font-size:1.02rem; color:#fff; letter-spacing:0}
+body[data-tab="home"] #headName{display:none} body[data-tab="home"] header .date-small{font-size:1.02rem; color:var(--bar-ink); letter-spacing:0}
 .head-right{display:flex; gap:2px}
-.gear{width:42px; height:42px; color:#fff; display:grid; place-items:center}
+.gear{width:42px; height:42px; color:var(--bar-ink); display:grid; place-items:center}
 
 /* menu dưới */
 .tab-veil, .chip-veil{display:none!important}
@@ -2464,10 +2468,10 @@ body[data-tab="chat"] .tabs .mid svg{width:15px; height:15px}
 .hsm{font-size:.84rem; color:var(--muted)}
 .hrow{display:flex; align-items:center; justify-content:space-between; gap:10px}
 /* v254: nền màu đáy cong mềm sau thẻ số dư; lên trên 13px để dính liền thanh đầu */
-.h-pad{background:var(--hero); height:104px; margin:-13px -14px -91px; border-radius:0 0 50% 50% / 0 0 26px 26px}
+.h-pad{background:var(--bar); height:104px; margin:-13px -14px -91px; border-radius:0 0 50% 50% / 0 0 26px 26px}
 #tab-home .h-acc{box-shadow:0 10px 26px -14px rgba(60,30,42,.38)}
 :root[data-theme="dark"] #tab-home .h-acc{box-shadow:0 10px 26px -12px rgba(0,0,0,.7)}
-@media (min-width:461px){ .h-pad{height:72px; margin-bottom:-59px; border-radius:0; box-shadow:0 0 0 100vmax var(--hero); clip-path:inset(0 -100vmax)} }
+@media (min-width:461px){ .h-pad{height:72px; margin-bottom:-59px; border-radius:0; box-shadow:0 0 0 100vmax var(--bar); clip-path:inset(0 -100vmax)} }
 #tab-home > #demoSlot{position:relative}
 .h-acc{position:relative}
 .h-big{font-size:1.5rem; font-weight:700; letter-spacing:-.015em; line-height:1.25; margin:0}
@@ -2567,15 +2571,15 @@ body.kb #tab-chat .chat-dock{margin:6px -16px -8px; width:auto; padding:8px 12px
 
 /* trang mở chồng: Cài đặt, Đối chiếu, Tìm kiếm, Tiện ích, Sắp tới */
 .settings{background:var(--bg)}
-.settings-head, .settings-head.stuck{background:var(--hero)!important; color:#fff; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; box-shadow:none!important; padding:calc(var(--safe-top) + 8px) 14px 10px; min-height:52px}
-.settings-head h2, .settings-head .back, .settings-head button{color:#fff}
-.settings-head .x, .settings-head .back{background:rgba(255,255,255,.16); border:0; color:#fff}
+.settings-head, .settings-head.stuck{background:var(--bar)!important; color:var(--bar-ink); -webkit-backdrop-filter:none!important; backdrop-filter:none!important; box-shadow:none!important; padding:calc(var(--safe-top) + 8px) 14px 10px; min-height:52px}
+.settings-head h2, .settings-head .back, .settings-head button{color:var(--bar-ink)}
+.settings-head .x, .settings-head .back{background:var(--bar-x); border:0; color:var(--bar-ink)}
 .settings::after, .settings::before{display:none!important}
 .npage{position:fixed; inset:0; z-index:60; background:var(--bg); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; transform:translateX(100%); transition:transform .28s cubic-bezier(.2,.8,.2,1); padding-bottom:calc(24px + var(--safe-bot))}
 .npage.show{transform:none}
 .npage[hidden]{display:none}
-.np-h{position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:4px; min-height:52px; padding:calc(var(--safe-top) + 4px) 14px 6px 6px; background:var(--hero); color:#fff}
-.np-h button{width:42px; height:42px; border:0; background:none; color:#fff; display:grid; place-items:center}
+.np-h{position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:4px; min-height:52px; padding:calc(var(--safe-top) + 4px) 14px 6px 6px; background:var(--bar); color:var(--bar-ink)}
+.np-h button{width:42px; height:42px; border:0; background:none; color:var(--bar-ink); display:grid; place-items:center}
 .np-h svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 .np-h b{font-size:1.12rem}
 .np-b{max-width:460px; margin:0 auto; padding:12px 14px}
@@ -2589,13 +2593,13 @@ body.kb #tab-chat .chat-dock{margin:6px -16px -8px; width:auto; padding:8px 12px
 .lnk i{display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--note-soft); color:var(--note)}
 
 /* màn khoá, màn chào: đỉnh cũng đặc màu */
-.lock{background:var(--hero); color:#fff}
-.lock .lock-sub, .lock .lock-link, .lock .lk, .lock .lk-bio svg, .lock .lock-forgot p{color:#fff}
+.lock{background:var(--bar); color:var(--bar-ink)}
+.lock .lock-sub, .lock .lock-link, .lock .lk, .lock .lk-bio svg, .lock .lock-forgot p{color:var(--bar-ink)}
 .lock .lk{background:rgba(255,255,255,.14); border-color:transparent; -webkit-backdrop-filter:none; backdrop-filter:none}
 .lock .lk-del, .lock .lk-bio{background:none}
-.lock .lock-dots span{border-color:#fff} .lock .lock-dots span.on{background:#fff} .lock .lock-err{color:#FFD9A0}
+.lock .lock-dots span{border-color:var(--bar-ink)} .lock .lock-dots span.on{background:var(--bar-ink)} .lock .lock-err{color:#FFD9A0}
 .welcome{background:var(--bg); padding-top:calc(var(--safe-top) + 22px)}
-.welcome::before{content:""; position:fixed; top:0; left:0; right:0; height:calc(var(--safe-top) + 8px); background:var(--hero); z-index:1}
+.welcome::before{content:""; position:fixed; top:0; left:0; right:0; height:calc(var(--safe-top) + 8px); background:var(--bar); z-index:1}
 
 /* chỉnh tinh */
 body.has-demo .h-pad{height:162px; margin-top:-71px; margin-bottom:-91px} body.has-demo[data-tab="home"] .demo-bar{position:relative}
@@ -2614,7 +2618,7 @@ body.has-demo .h-pad{height:162px; margin-top:-71px; margin-bottom:-91px} body.h
 .loan-stick{margin-left:-14px; margin-right:-14px; padding-left:14px; padding-right:14px}
 .settings-head .x{display:grid; place-items:center}
 .npage{margin:0}
-.settings-head .done, .settings-head .done.home{color:#fff; background:none; border:0; box-shadow:none}
+.settings-head .done, .settings-head .done.home{color:var(--bar-ink); background:none; border:0; box-shadow:none}
 #calGrid button .cd{flex-direction:row!important; justify-content:center!important; width:auto; gap:2px}
 #calGrid button .cd i{flex:none; margin:0; display:block}
 #loansMain > .ledger{background:var(--surface)!important}
@@ -2625,7 +2629,7 @@ body.has-demo .h-pad{height:162px; margin-top:-71px; margin-bottom:-91px} body.h
 :root[data-theme="dark"] #soSeg button[aria-pressed="true"]{background:#343C50!important}
 .wstrip{margin-left:-14px; margin-right:-14px; padding-left:14px; padding-right:14px}
 .wtabs-box .wstrip, #wStrip{margin-left:-14px!important; margin-right:-14px!important; width:auto!important; padding-left:14px!important; padding-right:14px!important}
-.lock{background:var(--hero)!important}
+.lock{background:var(--bar)!important}
 
 /* ================= v253: ICON TRỢ LÝ, CÀI ĐẶT DẠNG DANH SÁCH NHÓM ================= */
 svg.spk .b{fill:currentColor; stroke:none} svg.spk .k{fill:var(--spk, var(--hero)); stroke:none}
@@ -2638,9 +2642,9 @@ body[data-tab="chat"] .tabs .mid i svg.spk{width:21px; height:21px}
 #settings .settings-head{display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; margin:0 -14px 0; padding:calc(var(--safe-top) + 4px) 4px 6px; min-height:0; border-radius:0}
 #settings .settings-in{padding:0 14px calc(40px + var(--safe-bot))}
 #settings .settings-head h2{grid-column:2; font-size:1.1rem; font-weight:700; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.st-nb{display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:none; color:#fff}
-.st-nb:active{background:rgba(255,255,255,.18)} .st-nb svg{width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
-@media (min-width:461px){ #settings .settings-head{box-shadow:0 0 0 100vmax var(--hero)!important; clip-path:inset(0 -100vmax)} }
+.st-nb{display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:none; color:var(--bar-ink)}
+.st-nb:active{background:var(--bar-x)} .st-nb svg{width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+@media (min-width:461px){ #settings .settings-head{box-shadow:0 0 0 100vmax var(--bar)!important; clip-path:inset(0 -100vmax)} }
 #settings .set-page{padding-top:12px}
 #settings .set-head, #settings .set-now.info:not(.warn), #newTagSet{display:none!important}
 .st-l{margin:18px 14px 7px; font-size:.84rem; font-weight:600; line-height:1.35; color:var(--muted)}
@@ -2678,11 +2682,12 @@ button.st-r:active, label.st-r:active, a.st-r:active, #settings .set-nav:active{
 [aria-checked="true"] > .swi{background:var(--ok)} [aria-checked="true"] > .swi::after{transform:translateX(18px)}
 .st-ck [aria-pressed="true"]{font-weight:600; color:var(--note)}
 .st-ck [aria-pressed="true"]::after{content:""; width:7px; height:13px; margin:-4px 8px 0 auto; border:solid currentColor; border-width:0 2.2px 2.2px 0; transform:rotate(45deg)}
-.st-th{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.st-th{display:grid; grid-template-columns:repeat(5,1fr); gap:7px}
 .st-th button{padding:0; border:0; background:none; font:inherit; font-size:.84rem; text-align:center; color:var(--muted)}
 .st-th i{display:block; height:82px; margin-bottom:7px; border-radius:10px; border:1px solid var(--line); outline:2px solid transparent; outline-offset:2px; overflow:hidden; background:var(--b)}
 .st-th i::before{content:""; display:block; height:24px; background:var(--a)} .st-th i::after{content:""; display:block; height:19px; margin:7px 6px; border-radius:4px; background:var(--c); box-shadow:0 25px 0 var(--c)}
 .t-light{--a:#1440B8; --b:#F1F3F7; --c:#fff} .t-dark{--a:#152C70; --b:#0D1018; --c:#232940} .t-pastel{--a:#A0436A; --b:#FBF4F1; --c:#fff}
+.t-sky{--a:linear-gradient(#CFD4F3,#E4D5EE); --b:linear-gradient(#E4D5EE,#F9DBD9 55%,#FCF4F1); --c:#fff}
 .t-auto{--a:linear-gradient(90deg,#1440B8 50%,#152C70 50%); --b:linear-gradient(90deg,#F1F3F7 50%,#0D1018 50%); --c:#BFC7D8}
 .st-th [aria-pressed="true"]{color:var(--note); font-weight:600} .st-th [aria-pressed="true"] i{outline-color:var(--note)}
 #settings .txv-prev{margin-top:0} #settings .txv-prev button{border-radius:10px; box-shadow:none; background:none} #settings .txv-prev button[aria-pressed="true"]{background:color-mix(in srgb, var(--note-soft) 50%, transparent)}
@@ -2831,7 +2836,7 @@ body.sheet-on main > header, body.sheet-on .settings-head, body.sheet-on .npage 
 .as-v .as-prog, .as-v .as-lines{margin:0 0 10px; padding:12px 14px; border:0; border-radius:14px; background:var(--surface)} .as-v .as-track i{background:var(--btn)} .as-v .as-acts{margin:0 0 4px} .as-v .as-acts button:not(.primary){border:0; background:var(--note-soft); color:var(--note)}
 .as-v .as-h3{margin:16px 14px 7px; font-size:.84rem} .as-v .as-hist{margin:0; border-radius:14px; background:var(--surface); overflow:hidden} .as-v .as-hist li{padding:9px 14px; border:0; box-shadow:0 -1px 0 var(--line)}
 /* chi tiết khoản vay */
-.h-back, #hLoan{display:none} body.loan-det[data-tab="as"] .h-back{display:grid; place-items:center; width:44px; height:44px; margin:-2px -4px -2px -12px; padding:0; border:0; border-radius:50%; background:none; color:#fff} .h-back:active{background:rgba(255,255,255,.18)} .h-back svg{width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+.h-back, #hLoan{display:none} body.loan-det[data-tab="as"] .h-back{display:grid; place-items:center; width:44px; height:44px; margin:-2px -4px -2px -12px; padding:0; border:0; border-radius:50%; background:none; color:var(--bar-ink)} .h-back:active{background:var(--bar-x)} .h-back svg{width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
 body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap} body.loan-det[data-tab="as"] #headTitle, #loanDetail > .back{display:none!important}
 #loanDetail > .ld-top{padding:14px; border:0; border-radius:14px; text-align:center} .ld-top small{display:block; color:var(--muted); font-size:.84rem} .ld-top .big-left{margin:1px 0 11px; font-size:1.8rem; font-weight:700; letter-spacing:-.02em; line-height:1.25} .big-left.neg{color:var(--over)} .big-left.pos{color:var(--ok)} .ld-top .progress{margin:0 0 8px}
 .ld-acts{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; margin:10px 0; padding:13px 4px 11px; border-radius:14px; background:var(--surface)}
@@ -2850,9 +2855,64 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
 .sheet > .sheet-head .x.as-back::before, .sheet > .sheet-head .x.as-back::after{width:10px; margin-left:-1px; border-radius:1px}
 .sheet > .sheet-head .x.as-back::before{transform:translate(-50%, calc(-50% - 3.2px)) rotate(-45deg)} .sheet > .sheet-head .x.as-back::after{transform:translate(-50%, calc(-50% + 3.2px)) rotate(45deg)}
 #asSheet .as-body .edit-hint:empty{display:none}
+/* ================= v262: TRỢ LÝ Ở TRANG CHỦ, MÀN CHÀO, BIỂU ĐỒ TRONG CHAT; GIAO DIỆN PASTEL NỀN TRỜI ================= */
+:root{--bar:var(--hero); --bar-ink:#fff; --bar-x:rgba(255,255,255,.17); --m1:#9DBBFF; --m2:#3E6BE6; --m3:#5A3FC0; --mg:#7F9FFF}
+:root[data-theme="pastel"]{--m1:#F7A9C4; --m2:#C75A8C; --m3:#8A5BB0; --mg:#EE9DBF}
+main > header::before{content:""; position:absolute; left:0; right:0; bottom:100%; height:70vh; background:var(--bar)}   /* kéo quá đỉnh vẫn cùng màu thanh đầu */
+.mk{display:block; flex:none}
+.h-ai{display:flex; align-items:center; gap:12px; width:100%; border:0; color:var(--ink); font:inherit; text-align:left; background:linear-gradient(100deg, var(--surface) 30%, var(--note-soft)) var(--surface)}
+.h-ai .mk{width:52px; height:52px} .h-ai > span{flex:1; min-width:0; font-size:.92rem; line-height:1.4} .h-ai b{display:block; font-size:.97rem} .h-ai em{display:block; margin-top:2px; color:var(--note); font-style:normal; font-weight:600; font-size:.86rem} .h-ai:active{opacity:.75}
+.h-pair{display:none}
+.hi{display:grid; justify-items:center; align-content:center; gap:6px; min-height:calc(100svh - var(--head-h, 100px) - var(--nav-h) - 210px); padding:10px 0; text-align:center}
+.hi .mk{width:108px; height:108px; animation:mkf 4s ease-in-out infinite} @keyframes mkf{50%{transform:translateY(-5px)}}
+.hi h2{margin:0; font-size:1.5rem; line-height:1.25; letter-spacing:-.015em} .hi p{max-width:310px; margin:0; color:var(--muted); font-size:.95rem; line-height:1.5} .hi p b{color:var(--ink)}
+.hi-q{display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; margin-top:14px} .hi-q button{min-height:62px; padding:10px 13px; border:0; border-radius:14px; background:var(--surface); color:var(--ink); font:inherit; font-size:.92rem; line-height:1.35; text-align:left} .hi-q button:active{background:var(--note-soft)}
+.chat-dock.hi-on .chat-sugg{display:none}
+body.kb #tab-chat .hi{min-height:0; flex:1} body.kb .hi .mk{display:none} body.kb .hi-q{display:none}
+.rpt-c{display:flex; align-items:flex-end; gap:7px; height:142px; margin:12px 0 4px} .rpt-c div{flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; text-align:center; font-size:.78rem; color:var(--muted)}
+.rpt-c b{font-weight:600; color:var(--ink)} .rpt-c i{display:block; margin:3px 0 5px; border-radius:7px 7px 3px 3px; background:color-mix(in srgb, var(--note) 28%, var(--surface))} .rpt-c div:first-child i{background:var(--note)} .rpt-c span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rpt-c + .rpt-g .bar{display:none} .rpt-c + .rpt-g summary{grid-template-rows:auto}
+@media (prefers-reduced-motion: reduce){ .hi .mk{animation:none} }
+
+/* Pastel: nền trời, đồi, menu nổi, mỗi giao dịch một thẻ */
+:root[data-sky]{--sky:#CFD4F3; --bar:var(--sky); --bar-ink:#3A2C32; --bar-x:rgba(255,255,255,.69); --bg:#FCF4F1; --top-c:#FCF4F1; --nav-h:62px; --nb:max(12px, calc(var(--safe-bot) - 12px));
+  --sky-bg:linear-gradient(#CFD4F3 0 100px, #E6D5ED 240px, #F9DBD9 400px, #FCF4F1 540px)}
+:root[data-sky] body{background:var(--sky-bg) 0 0/100% 560px no-repeat, var(--bg)}
+:root[data-sky] body[data-tab="home"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 402 190' preserveAspectRatio='none'%3E%3Cpath fill='%23EBC3DD' fill-opacity='.55' d='M0 95C70 40 130 60 200 92s140 10 202-30v128H0z'/%3E%3Cpath fill='%23F7C4C0' fill-opacity='.55' d='M0 135c80-46 150-20 220-6s120-14 182-40v101H0z'/%3E%3Cpath fill='%23FCF4F1' d='M0 165c90-30 190-22 402-10v35H0z'/%3E%3C/svg%3E") 0 calc(var(--head-h, 100px) + 200px)/100% 190px no-repeat, var(--sky-bg) 0 0/100% 560px no-repeat, var(--bg)}
+:root[data-sky] .settings, :root[data-sky] .npage{background:linear-gradient(#CFD4F3 0 100px, #F3DDE6 300px, #FCF4F1 480px)}
+:root[data-sky] body.kb #tab-chat::before, :root[data-sky] body.kb #tab-chat:not([hidden]){background:linear-gradient(#CFD4F3 0 100px, #F3DDE6 300px, #FCF4F1 480px)!important}
+:root[data-sky] .welcome{background:linear-gradient(#CFD4F3 70px, #F3DDE6 45%, #FCF4F1)!important}
+:root[data-sky] .lock{background:linear-gradient(#CFD4F3 120px, #F3DDE6 60%, #FCF4F1)!important} :root[data-sky] .lock .lk:not(.lk-del):not(.lk-bio){background:rgba(255,255,255,.7)} :root[data-sky] .lock .lock-err{color:#A8321F}
+:root[data-sky] .head-right{gap:8px} :root[data-sky] .gear{width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.69)}
+:root[data-sky] header .date-small, :root[data-sky] header .date-small::after{color:var(--bar-ink)}
+:root[data-sky] .h-pad{display:none}
+:root[data-sky] #tab-home .h-acc{padding:6px 2px 2px; background:none; box-shadow:none; text-align:center}
+:root[data-sky] .h-acc .hrow{justify-content:center; position:relative} :root[data-sky] .h-acc .h-eye{position:absolute; right:0; top:-10px; margin:0}
+:root[data-sky] .h-big{font-size:2.15rem} :root[data-sky] .h-acc .hsm{color:#66555C}
+:root[data-sky] #tab-home .note, :root[data-sky] #tab-home .note.over{margin-top:12px; padding:11px 14px; border-radius:14px; background:rgba(255,255,255,.72)!important; text-align:left}
+:root[data-sky] .h-pair{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; text-align:left} .h-pair button{min-width:0; padding:9px 14px; border:0; border-radius:14px; background:rgba(255,255,255,.72); color:var(--ink); font:inherit; text-align:left} .h-pair b{display:block; font-size:1.02rem; overflow:hidden; text-overflow:ellipsis} .h-pair .in{color:var(--ok)}
+:root[data-sky] .h-ai{background:linear-gradient(100deg, #F9C9DD, #E3D3F6 60%, #CFDDF8); box-shadow:0 8px 22px rgba(122,90,154,.15)}
+:root[data-sky] .hc, :root[data-sky] .note, :root[data-sky] .ledger{border-radius:16px} :root[data-sky] .ug i{border-radius:50%}
+:root[data-sky] #hListC{padding:6px 0 0; background:none} :root[data-sky] #hListC .hx{padding:0 6px}
+:root[data-sky] #hList .day-head{margin:8px 6px 0; border:0} :root[data-sky] #hList .item{margin-top:7px; padding:9px 12px; border:0; border-radius:14px; background:var(--surface)}
+:root[data-sky] .tabs, :root[data-sky] body.nav-hide .tabs{left:14px; right:14px; bottom:var(--nb); width:auto; max-width:432px; height:var(--nav-h); margin:0 auto; padding:0 8px; border:0; border-radius:31px; background:#3A2633; box-shadow:0 10px 26px rgba(58,38,51,.3)}
+:root[data-sky] .tabs button, :root[data-sky] .tabs button[aria-selected="true"]{color:#DCC9D2} :root[data-sky] .tabs button[aria-selected="true"]{color:#fff}
+:root[data-sky] .tabs .mid{--spk:#3A2633} :root[data-sky] .tabs .mid i, :root[data-sky] body[data-tab="chat"] .tabs .mid i{width:26px; height:24px; margin:-2px 0 -1px; background:none; color:#F3A9C6; box-shadow:none} :root[data-sky] .tabs .mid i svg.spk, :root[data-sky] body[data-tab="chat"] .tabs .mid i svg.spk{width:25px; height:25px}
+:root[data-sky] main > .tab-veil{display:block!important; position:fixed; z-index:38; left:0; right:0; top:auto; bottom:0; width:auto; height:calc(var(--nav-h) + var(--nb) + 4px); margin:0; pointer-events:none; -webkit-mask:none; mask:none; -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(rgba(252,244,241,0), #FCF4F1 70%)}
+:root[data-sky] body.kb main > .tab-veil{display:none!important}
+:root[data-sky] main{padding-bottom:calc(var(--nav-h) + var(--nb) + 22px)}
+:root[data-sky] .chat-dock{bottom:calc(var(--nav-h) + var(--nb))!important; padding-top:14px; padding-bottom:10px; border:0; background:linear-gradient(rgba(252,244,241,0), #FCF4F1 16px)}
+:root[data-sky] .chat-dock::after{content:""; position:absolute; z-index:-1; left:0; right:0; top:100%; height:130px; background:#FCF4F1}
+:root[data-sky] .chat-dock .chat-bar{background:var(--surface); box-shadow:0 4px 16px rgba(122,90,154,.13)} :root[data-sky] .chat-dock .chat-sugg button{background:var(--surface)}
+:root[data-sky] body.kb #tab-chat .chat-dock{background:none} :root[data-sky] body.kb .chat-dock::after{display:none}
+:root[data-sky] .msg.me{background:#E5DCF7; color:var(--ink)}
+:root[data-sky] #tab-chat > #chatToWallet{--chip-bg:#fff; background:#fff}
+:root[data-sky] .so-seg, :root[data-sky] #soSeg, :root[data-sky] #asSeg{background:rgba(255,255,255,.5)!important}
+:root[data-sky] .hi{min-height:calc(100svh - var(--head-h, 100px) - var(--nav-h) - 190px)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--m1)"/><stop offset=".5" style="stop-color:var(--m2)"/><stop offset="1" style="stop-color:var(--m3)"/></linearGradient><radialGradient id="mkH"><stop offset=".35" stop-opacity=".5" style="stop-color:var(--mg)"/><stop offset="1" stop-opacity="0" style="stop-color:var(--mg)"/></radialGradient></defs><symbol id="mk" viewBox="0 0 60 60"><circle cx="30" cy="30" r="30" fill="url(#mkH)"/><path fill="url(#mkG)" d="M30 12c-11.500 0-20 7.400-20 17.200 0 5.400 2.600 10 6.700 13.100-.2 2-1 4-2.500 5.700-.6.800 0 1.800 1 1.700 3.600-.4 6.900-1.900 9.400-3.900 1.700.3 3.500.5 5.400.5 11.500 0 20-7.400 20-17.100S41.500 12 30 12z"/><path d="M14 25c3-7 9-10 16-10" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/><path fill="#fff" d="M30 18.500l2.900 7.800 7.800 2.900-7.800 2.900L30 40l-2.900-7.900-7.800-2.900 7.800-2.900z"/></symbol></svg>
 <main>
   <header>
     <h1 class="vh">Tiêu Gọn</h1>
@@ -2895,7 +2955,9 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
       <div class="hero-bar"><div class="spent-mask" id="mask"></div></div>
       <p class="status" id="status"></p>
       <span id="heroBal" hidden></span><span id="heroCard" hidden></span><b id="heroBalSum" hidden></b><b id="heroCardSum" hidden></b>    </div>
+      <div class="h-pair"><button type="button" data-nh="ds"><span class="hsm">Thu tháng này</span><b class="num in hb" id="hIn">0đ</b></button><button type="button" data-nh="ds"><span class="hsm">Chi tháng này</span><b class="num hb" id="hOut">0đ</b></button></div>
     </div>
+    <button type="button" class="hc h-ai" id="hAi"><svg class="mk" aria-hidden="true"><use href="#mk"/></svg><span><b id="hAiT"></b><span id="hAiS"></span><em id="hAiG"></em></span></button>
     <button type="button" class="miss-nudge" id="missNudge" hidden></button>
     <div class="backup-nudge" id="backupNudge" hidden>
       <p id="nudgeText"></p>
@@ -2904,7 +2966,7 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
     </div>
     <div class="hc" id="hGrid"></div>
     <div class="hc">
-      <h2>Trợ lý</h2>
+      <h2>Hôm nay</h2>
       <p id="hBrief" style="margin:6px 0 0"></p>
       <button type="button" class="h-ask" id="hAsk"><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M12 3.400c-5.300 0-9.400 3.500-9.400 8.100 0 2.500 1.200 4.700 3.200 6.200-.100 1-.500 1.900-1.200 2.700-.300.400 0 .900.500.800 1.700-.200 3.200-.900 4.400-1.800.800.100 1.600.200 2.500.200 5.300 0 9.400-3.500 9.400-8.100s-4.100-8.100-9.400-8.100z"/><path class="k" d="M12 6.600l1.300 3.600 3.600 1.300-3.600 1.300L12 16.400l-1.300-3.600-3.600-1.300 3.600-1.300z"/></svg>Ghi khoản chi hoặc hỏi sổ</button>
       <div class="h-chips hscroll"><button type="button" data-nh="soon">Sắp tới có khoản nào?</button><button type="button" data-ask="Ai còn nợ mình?">Ai còn nợ mình?</button><button type="button" data-ask="mua?">Mua … được không?</button><button type="button" data-ask="Hôm nay tiêu bao nhiêu?">Hôm nay tiêu bao nhiêu?</button></div>
@@ -2916,7 +2978,7 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
     <div class="hc" id="hDueC" hidden><div class="hx"><h2>Sắp tới</h2><button type="button" class="hlk" data-nh="soon">Xem hết</button></div><div id="hDue"></div></div>
     <div class="hc h-two"><button type="button" data-nh="bor"><span class="hsm">Mình đang nợ</span><b class="num out hb" id="hOwe">0đ</b></button><button type="button" data-nh="len"><span class="hsm">Người khác nợ mình</span><b class="num in hb" id="hOwed">0đ</b></button></div>
     <div class="hc"><div class="hx"><h2>7 ngày qua</h2><button type="button" class="hlk" data-nh="lich">Xem lịch</button></div><div class="h-wk" id="hWk"></div><p class="hsm" style="margin:6px 0 0">Cột vàng: ngày vượt hạn mức</p></div>
-    <div class="hc"><div class="hx"><h2>Giao dịch gần đây</h2><button type="button" class="hlk" data-nh="ds">Xem hết</button></div><div id="hList"></div></div>
+    <div class="hc" id="hListC"><div class="hx"><h2>Giao dịch gần đây</h2><button type="button" class="hlk" data-nh="ds">Xem hết</button></div><div id="hList"></div></div>
   </div>
   <!-- ================= TAB: TRÒ CHUYỆN ================= -->
   <div id="tab-chat" role="tabpanel">
@@ -3424,9 +3486,10 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
         <button data-theme-opt="auto" aria-pressed="false"><i class="t-auto"></i>Tự động</button>
         <button data-theme-opt="light" aria-pressed="false"><i class="t-light"></i>Sáng</button>
         <button data-theme-opt="dark" aria-pressed="false"><i class="t-dark"></i>Tối</button>
-        <button data-theme-opt="pastel" aria-pressed="false"><i class="t-pastel"></i>Pastel</button>
+        <button data-theme-opt="pastel" aria-pressed="false"><i class="t-sky"></i>Pastel</button>
+        <button data-theme-opt="man" aria-pressed="false"><i class="t-pastel"></i>Mận</button>
       </div></div>
-      <p class="st-f">Tự động đổi theo sáng, tối của iPhone. Pastel luôn sáng.</p>
+      <p class="st-f">Tự động đổi theo sáng, tối của iPhone. Pastel và Mận luôn sáng.</p>
       <h3 class="st-l">Cách hiện giao dịch</h3>
       <div class="st-c st-p">
       <div class="txv-prev" id="txvSeg" role="group" aria-label="Cách hiện giao dịch">
@@ -3799,7 +3862,7 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
       <div class="st-c st-gap">
         <div class="st-r"><span class="st-x">Dữ liệu của bạn</span><span class="nav-v num" id="storData">–</span></div>
         <div class="st-r"><span class="st-x">Bản lưu để mở khi mất mạng</span><span class="nav-v num" id="storCache">–</span></div>
-        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v261</span></div>
+        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v262</span></div>
       </div>
       <p class="st-f" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
       <h3 class="st-l">Nhật ký lỗi</h3>
@@ -4299,16 +4362,16 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
 <input type="file" id="phFile" accept="image/*" hidden>
 <div class="ph-view" id="phView" role="dialog" aria-modal="true" aria-label="Ảnh hoá đơn" hidden><img id="phImg" alt="Ảnh hoá đơn"><div class="ph-bar"><button type="button" id="phDel">Bỏ ảnh này</button><button type="button" id="phClose">Đóng</button></div></div>
 <div class="update-bar notif-bar" id="notifBar" role="status" hidden><p>📋 Vừa có thông báo ngân hàng?</p><button id="notifGo" type="button">Ghi</button><button id="notifGo2" type="button" hidden>Chọn tệp</button><button class="nx" id="notifX" type="button" aria-label="Ẩn">✕</button></div>
-<script src="parse-vi.js?v=261"></script>
-<script src="thu-vien-cau.js?v=261"></script>
-<script src="quy-tac.js?v=261"></script>
-<script src="du-lieu.js?v=261"></script>
-<script src="doc-so-tk.js?v=261"></script>
-<script src="doc-khoan-vay.js?v=261"></script>
-<script src="tich-luy.js?v=261"></script>
-<script src="mua-duoc.js?v=261"></script>
-<script src="native.js?v=261"></script>
-<script src="lock.js?v=261"></script>
+<script src="parse-vi.js?v=262"></script>
+<script src="thu-vien-cau.js?v=262"></script>
+<script src="quy-tac.js?v=262"></script>
+<script src="du-lieu.js?v=262"></script>
+<script src="doc-so-tk.js?v=262"></script>
+<script src="doc-khoan-vay.js?v=262"></script>
+<script src="tich-luy.js?v=262"></script>
+<script src="mua-duoc.js?v=262"></script>
+<script src="native.js?v=262"></script>
+<script src="lock.js?v=262"></script>
 <script>
 /* ---------- kho dữ liệu ----------
    Dữ liệu chính nằm trong IndexedDB (cơ sở dữ liệu "ngay50k", bảng "kv"), không còn chung giới hạn 5 MB của localStorage.
@@ -8160,6 +8223,12 @@ function startNgay50k(){
       let groups = [...map.values()];
       if(q.group === "day" || q.group === "week" || q.group === "month") groups.sort((x, y) => x.key < y.key ? 1 : -1); else groups.sort((x, y) => y.sum - x.sum);
       const max = Math.max(...groups.map(g => g.sum)), openAll = q.list && list.length <= 30;
+      /* v262: biểu đồ cột cho câu hỏi theo nhóm: 4 nhóm lớn nhất, còn lại gộp một cột */
+      if(q.group === "tag" && !tags && groups.length > 1){
+        const cs = groups.slice(0, groups.length > 5 ? 4 : 5).map(g => [rptGroupLabel(g.key, "tag", g.items[0], kind).label, g.sum]); if(groups.length > 5) cs.push(["Còn lại", groups.slice(4).reduce((t, g) => t + g.sum, 0)]);
+        const mx = Math.max(...cs.map(c => c[1]));
+        h += '<div class="rpt-c" aria-hidden="true">' + cs.map(c => "<div><b>" + Math.round(c[1] / total * 100) + '%</b><i style="height:' + Math.max(4, Math.round(c[1] / mx * 84)) + 'px"></i><span>' + esc(c[0]) + "</span></div>").join("") + "</div>";
+      }
       h += '<div class="rpt-g">' + groups.map(g => {
         const L = rptGroupLabel(g.key, q.group, g.items[0], kind), pct = Math.round(g.sum / total * 100);
         let delta = "";
@@ -9441,10 +9510,13 @@ function startNgay50k(){
     const log = $("chatLog"), y = window.scrollY;
     log.innerHTML = "";
     if(!chat.msgs.length){
-      const d = document.createElement("div"); d.className = "msg bot";
-      d.innerHTML = nhHello() + ". " + nhBrief();
+      /* v262: màn chào khi chưa có tin nhắn */
+      const d = document.createElement("div"); d.className = "hi";
+      d.innerHTML = '<svg class="mk" aria-hidden="true"><use href="#mk"/></svg><h2>' + nhHello() + "</h2><p>" + nhBrief() + '</p><div class="hi-q"></div>';
+      ["Tháng này tiền đi đâu?", "Sắp tới có khoản nào?", "Mua … được không?", "Hôm nay tiêu bao nhiêu?"].forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => t.startsWith("Mua …") ? buyPrefill() : chatSend(t); d.lastChild.appendChild(b); });
       log.appendChild(d);
     }
+    $("chatDock").classList.toggle("hi-on", !chat.msgs.length);
     let lastDay = "";
     chat.msgs.forEach(m => {
       const dk = keyOf(new Date(m.t || Date.now()));
@@ -12100,10 +12172,7 @@ function startNgay50k(){
   /* ---------- theme choice (per device) ---------- */
   const THEME_KEY = "ngay50k-theme";
   function applyTheme(t){
-    const root = document.documentElement;
-    const fixed = t === "light" || t === "dark" || t === "pastel";
-    if(fixed) root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
-    if(window.__themeColor) window.__themeColor(fixed ? t : "auto");
+    window.__themeColor(t);
     document.querySelectorAll("#themeSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeOpt === (t || "auto") ? "true" : "false"));
   }
   let curTheme = "pastel";   /* v251: mặc định Pastel; Tự động thì lưu hẳn "auto" */
@@ -14278,7 +14347,7 @@ function startNgay50k(){
   };
   function renderSetHome(){
     $("navLock").textContent = N50KLock.isOn() ? (N50KLock.meta().pk ? "PIN, Face ID" : "Mã PIN") : "Tắt";
-    $("navTheme").textContent = ({ auto:"Tự động", light:"Sáng", dark:"Tối", pastel:"Pastel" }[curTheme] || "Tự động") + " · " + ({ chat:"Trợ lý", wallet:"Sổ", home:"Trang chủ" }[homeTab()]);
+    $("navTheme").textContent = ({ auto:"Tự động", light:"Sáng", dark:"Tối", pastel:"Pastel", man:"Mận" }[curTheme] || "Tự động") + " · " + ({ chat:"Trợ lý", wallet:"Sổ", home:"Trang chủ" }[homeTab()]);
     $("navAI").textContent = aiNav();
     $("navLearn").textContent = (state.learn || []).length ? state.learn.length + " câu" : "chưa có";
     $("navLib").textContent = (state.thuvien || []).length ? state.thuvien.length + " quy tắc" : "chưa có";
@@ -15171,6 +15240,28 @@ function startNgay50k(){
   function monthEnd(n){ const d = new Date(); return keyOf(new Date(d.getFullYear(), d.getMonth() + 1 + (n || 0), 0)); }
   function nhHello(){ const h = new Date().getHours(); return "Chào buổi " + (h < 11 ? "sáng" : h < 14 ? "trưa" : h < 18 ? "chiều" : "tối"); }
   /* tóm tắt trong ngày: chỉ nói điều có thật trong sổ */
+  /* v262: thẻ trợ lý ở Trang chủ. Một nhận xét tính trên máy từ sổ: nhóm tăng nhiều nhất so với cùng kỳ tháng trước
+     (từ ngày 5, không tính khoản định kỳ), không có thì nhóm chi nhiều nhất; 4 ngày đầu tháng thì nhìn lại tháng trước. Chạm là hỏi luôn trong chat. */
+  let nhAiGo = null;
+  function nhInsight(){
+    const tk = todayKey(), day = +tk.slice(8), ym = tk.slice(0, 7), a0 = ym + "-01", sum = l => l.reduce((t, x) => t + x.amt, 0);
+    const by = l => { const o = {}; l.forEach(x => { const g = rptGroupKey(x, "tag"); o[g] = (o[g] || 0) + x.amt; }); return o; }, Q = { group:"tag", src:"all", kind:"out" };
+    const lab = (g, l) => rptGroupLabel(g, "tag", l.find(x => rptGroupKey(x, "tag") === g) || {}, "out").label, hb = v => '<b class="num hb" style="display:inline;font-size:inherit">' + fmt(v) + "</b>";
+    const cur = rptTx(a0, tk, Q); $("hOut").textContent = fmt(sum(cur)); $("hIn").textContent = fmt(sum(rptTx(a0, tk, { kind:"in", src:"all" })));
+    const [pa, pb] = prevRange(a0, tk), set = (t, s, g, fn) => { $("hAiT").textContent = t; $("hAiS").innerHTML = s; $("hAiG").textContent = g; nhAiGo = fn; };
+    const ask = q => () => { showTab("chat"); chatSend(q); };
+    const most = (l, head, q) => { const o = by(l), k = Object.keys(o).sort((x, y) => o[y] - o[x])[0], n = sum(l); set(head, "Đã chi " + hb(n) + ", " + Math.round(o[k] / n * 100) + "% là " + esc(lab(k, l).toLowerCase()) + ".", "Xem tiền đi đâu", ask(q)); };
+    if(day >= 5 && cur.length){
+      const c = rptTx(a0, tk, Object.assign({ fx:"no" }, Q)), p = rptTx(pa, pb, Object.assign({ fx:"no" }, Q)), co = by(c), po = by(p);
+      const up = p.length ? Object.keys(co).map(k => [k, co[k] - (po[k] || 0), po[k] || 0]).filter(x => x[2] > 0 && x[1] >= 50000 && x[1] >= x[2] * .1).sort((x, y) => y[1] - x[1])[0] : null;
+      if(up) return set(lab(up[0], c) + " đang tăng", "Hơn cùng kỳ tháng trước " + hb(up[1]) + ".", "Xem tiền đi đâu", ask("Tháng này tiền đi đâu?"));
+      return most(cur, "Tháng này tiền đi đâu", "Tháng này tiền đi đâu?");
+    }
+    const pm = new Date(+ym.slice(0, 4), +ym.slice(5) - 2, 1), prev = rptTx(keyOf(pm), keyOf(new Date(pm.getFullYear(), pm.getMonth() + 1, 0)), Q);
+    if(prev.length) return most(prev, "Nhìn lại tháng " + (pm.getMonth() + 1), "Tháng trước tiền đi đâu?");
+    if(cur.length) return most(cur, "Tháng này tiền đi đâu", "Tháng này tiền đi đâu?");
+    set("Chào bạn, mình là trợ lý", "Kể như nhắn tin, ví dụ: trưa ăn phở 45k.", "Ghi khoản đầu tiên", () => showTab("chat"));
+  }
   function nhBrief(){
     const tk = todayKey(), n = (state.days[tk] || []).length + ((state.cardTx || {})[tk] || []).length + (state.income[tk] || []).length, left = state.budget - dayLimit(tk);
     let h = (n ? "Hôm nay đã ghi " + n + " khoản" : "Hôm nay chưa ghi khoản nào") + (state.budget > 0 ? ", " + (left < 0 ? "vượt" : "còn") + " <b>" + fmt(Math.abs(left)) + "</b>." : ".");
@@ -15190,7 +15281,7 @@ function startNgay50k(){
     $("hBal").textContent = T.any ? sMoney(T.cash) : "Chưa có số dư";
     $("hBalSub").textContent = T.any ? (T.debt ? "Nợ thẻ " + fmt(T.debt) + ", trừ đi còn " + sMoney(T.net) : "") : "Chạm Đối chiếu để nhập số đang có"; $("hBalSub").hidden = !$("hBalSub").textContent;
     $("hLeft").textContent = state.budget > 0 ? (left < 0 ? "Vượt " : "Còn ") + fmt(Math.abs(left)) : "";
-    $("hBrief").innerHTML = nhBrief();
+    $("hBrief").innerHTML = nhBrief(); nhInsight();
     const up = dueItems(tk, monthEnd(1), true), box = $("hDue"); box.innerHTML = "";
     up.slice(0, 4).forEach(x => box.appendChild(dueRow(x))); $("hDueC").hidden = !up.length;
     let owe = 0, owed = 0; state.loans.forEach(l => { const r = leftOf(l); if(l.type === "borrow") owe += r; else owed += r; });
@@ -15281,6 +15372,7 @@ function startNgay50k(){
   (function(){
     $("hGrid").appendChild(nhGrid(["chi","thu","tim","vi","bor","len","tra","all"]));
     $("openFind").onclick = () => npOpen("find"); $("npBk").onclick = npBack;
+    $("hAi").onclick = () => nhAiGo && nhAiGo();
     $("hAsk").onclick = () => { showTab("chat"); $("chatIn").focus(); };
     document.querySelectorAll("[data-ask]").forEach(b => b.onclick = () => { showTab("chat"); if(b.dataset.ask === "mua?") buyPrefill(); else chatSend(b.dataset.ask); });
     document.querySelectorAll("[data-nh]").forEach(b => b.onclick = () => nhFn()[b.dataset.nh][2]());
