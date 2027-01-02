@@ -1,6 +1,12 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v260, ngày 02/01/2027
+**Phiên bản hiện tại:** v261, ngày 02/01/2027
+
+---
+
+## Có gì mới trong v261 (so với v260)
+
+- **Sửa lỗi (có từ v256):** trên iPhone, chạm nút .000 không thêm số 0, vì nút ẩn mất trước khi nhận cú bấm. Giờ chạm nhanh, chạm liên tiếp đều ăn, bàn phím không đóng. Tối đa 12 chữ số.
 
 ---
 

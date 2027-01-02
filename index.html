@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v260";
+  var K = "ngay50k:errlog", VER = "v261";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -223,7 +223,7 @@ input[type="date"].inp::-webkit-date-and-time-value, input[type="month"].inp::-w
 .amt-row{display:flex; gap:8px; align-items:stretch}
 .amt-row .inp{flex:1; min-width:0}
 .k000{flex:none; min-width:64px; border:1.5px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font-size:1.05rem; font-weight:700; padding:0 12px; touch-action:manipulation}
-.k000:active{background:var(--note-soft)}
+.k000:active{background:var(--note-soft)} .k000.pr{background:color-mix(in srgb, var(--note) 24%, transparent)!important}
 .k000:disabled{opacity:.4}
 .opt{font-weight:400; color:var(--muted)}
 .chips.sugg{margin-top:6px; gap:6px}
@@ -3799,7 +3799,7 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
       <div class="st-c st-gap">
         <div class="st-r"><span class="st-x">Dữ liệu của bạn</span><span class="nav-v num" id="storData">–</span></div>
         <div class="st-r"><span class="st-x">Bản lưu để mở khi mất mạng</span><span class="nav-v num" id="storCache">–</span></div>
-        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v260</span></div>
+        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v261</span></div>
       </div>
       <p class="st-f" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
       <h3 class="st-l">Nhật ký lỗi</h3>
@@ -4299,16 +4299,16 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
 <input type="file" id="phFile" accept="image/*" hidden>
 <div class="ph-view" id="phView" role="dialog" aria-modal="true" aria-label="Ảnh hoá đơn" hidden><img id="phImg" alt="Ảnh hoá đơn"><div class="ph-bar"><button type="button" id="phDel">Bỏ ảnh này</button><button type="button" id="phClose">Đóng</button></div></div>
 <div class="update-bar notif-bar" id="notifBar" role="status" hidden><p>📋 Vừa có thông báo ngân hàng?</p><button id="notifGo" type="button">Ghi</button><button id="notifGo2" type="button" hidden>Chọn tệp</button><button class="nx" id="notifX" type="button" aria-label="Ẩn">✕</button></div>
-<script src="parse-vi.js?v=260"></script>
-<script src="thu-vien-cau.js?v=260"></script>
-<script src="quy-tac.js?v=260"></script>
-<script src="du-lieu.js?v=260"></script>
-<script src="doc-so-tk.js?v=260"></script>
-<script src="doc-khoan-vay.js?v=260"></script>
-<script src="tich-luy.js?v=260"></script>
-<script src="mua-duoc.js?v=260"></script>
-<script src="native.js?v=260"></script>
-<script src="lock.js?v=260"></script>
+<script src="parse-vi.js?v=261"></script>
+<script src="thu-vien-cau.js?v=261"></script>
+<script src="quy-tac.js?v=261"></script>
+<script src="du-lieu.js?v=261"></script>
+<script src="doc-so-tk.js?v=261"></script>
+<script src="doc-khoan-vay.js?v=261"></script>
+<script src="tich-luy.js?v=261"></script>
+<script src="mua-duoc.js?v=261"></script>
+<script src="native.js?v=261"></script>
+<script src="lock.js?v=261"></script>
 <script>
 /* ---------- kho dữ liệu ----------
    Dữ liệu chính nằm trong IndexedDB (cơ sở dữ liệu "ngay50k", bảng "kv"), không còn chung giới hạn 5 MB của localStorage.
@@ -13127,6 +13127,24 @@ function startNgay50k(){
     document.addEventListener("focusin", e => { if(e.target.matches && e.target.matches("textarea.note-ta")) fit(e.target); });
     let q = 0; new MutationObserver(() => { if(q) return; q = requestAnimationFrame(() => { q = 0; fitAll(); }); })
       .observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:["hidden", "class"] });
+  })();
+  /* v261: nút .000 trên điện thoại. Nút chỉ hiện khi ô số đang được gõ; iPhone rời con trỏ khỏi ô ngay khi chạm nút nên nút ẩn mất
+     trước khi kịp nhận cú bấm. Giữ con trỏ ở lại ô từ lúc chạm xuống, rồi tự bấm nút khi nhấc ngón tay; bấm liên tiếp cũng ăn. */
+  (function(){
+    let b = null;
+    const hit = e => { const k = e.target.closest && e.target.closest(".k000.num"); return k && !k.disabled ? k : null; };
+    const off = () => { if(b) b.classList.remove("pr"); b = null; };
+    document.addEventListener("touchstart", e => { off(); const k = hit(e); if(!k || !e.cancelable) return; e.preventDefault(); b = k; k.classList.add("pr"); }, { passive:false, capture:true });
+    document.addEventListener("touchend", e => {
+      const k = b; off(); if(!k) return; e.preventDefault();
+      const t = e.changedTouches[0], r = k.getBoundingClientRect();
+      if(t.clientX > r.left - 14 && t.clientX < r.right + 14 && t.clientY > r.top - 14 && t.clientY < r.bottom + 14) k.click();
+    }, { passive:false, capture:true });
+    document.addEventListener("touchcancel", off, true);
+    document.addEventListener("click", e => {   /* không cho vượt 12 chữ số khi bấm liên tiếp */
+      const k = hit(e), i = k && k.closest(".amt-row") && k.closest(".amt-row").querySelector("input");
+      if(i && digits(i.value).length > 9){ e.preventDefault(); e.stopPropagation(); }
+    }, true);
   })();
   /* v165: nút ✕ ở cuối ô nhập chữ: hiện khi đang gõ trong ô và ô có chữ, bấm là xoá sạch (bàn phím vẫn mở).
      Một nút dùng chung, gắn vào khung chứa ô đang gõ. Bỏ qua ô chat, ô ngày giờ, ô có data-nox. */

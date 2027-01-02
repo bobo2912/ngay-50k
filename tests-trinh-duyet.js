@@ -535,6 +535,12 @@ Ngày kết thúc
     { const i = pg.locator("#asSheet .dt-amt .amount-inp").first(); await i.click(); await pg.keyboard.type("5"); await pg.waitForTimeout(150);
       const m1 = await i.evaluate(e => [e.value, getComputedStyle(e).paddingRight, e.scrollWidth <= e.clientWidth + 1, e.closest(".amt-row").querySelectorAll(".inp-x:not([hidden])").length]);
       ok("v260: gõ số tiền ở bảng tích luỹ hiện đủ số, không bị nút ✕ che", m1[0] === "5" && m1[1] === "0px" && m1[2] && m1[3] === 0, JSON.stringify(m1)); }
+    { /* v261: chạm .000 kiểu iPhone: rời con trỏ khỏi ô khi chạm xuống (nếu app không giữ lại), bấm nhanh hai lần */
+      const m = await T(() => { const i = document.querySelector("#asSheet .dt-amt .amount-inp"), k = i.closest(".amt-row").querySelector(".k000"), r = k.getBoundingClientRect(); i.value = "5"; i.focus();
+        const tap = () => { const mk = (t, end) => { const o = new Touch({ identifier:1, target:k, clientX:r.left + r.width / 2, clientY:r.top + r.height / 2 }); return new TouchEvent(t, { bubbles:true, cancelable:true, touches:end ? [] : [o], changedTouches:[o] }); };
+          if(k.dispatchEvent(mk("touchstart"))) i.blur(); k.dispatchEvent(mk("touchend", true)); };
+        tap(); const a = i.value; tap(); return [a, i.value, document.activeElement === i]; });
+      ok("v261: chạm nhanh .000 hai lần: 5 → 5.000 → 5.000.000, con trỏ vẫn ở ô", m[0] === "5.000" && m[1] === "5.000.000" && m[2], JSON.stringify(m)); }
     await pg.locator("#asClose").click(); await pg.waitForTimeout(400);
     /* v257: lãi ghi từ thông báo (không có lid) phải gạch kỳ trả của khoản đang ân hạn gốc */
     const r257 = await T(() => { const S = __T.state, k = __T.todayKey(), ym = k.slice(0, 7), y2 = (+ym.slice(0, 4) + 1) + "-08";
