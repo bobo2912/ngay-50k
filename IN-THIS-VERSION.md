@@ -1,6 +1,12 @@
 # Tiêu Gọn – In this version
 
-**Phiên bản hiện tại:** v259, ngày 31/12/2026
+**Phiên bản hiện tại:** v260, ngày 02/01/2027
+
+---
+
+## Có gì mới trong v260 (so với v259)
+
+- **Sửa lỗi (có từ v256):** ở các bảng Tích luỹ (Gửi thêm, Rút, Thêm sổ, Mua thêm, Bán), gõ số tiền không thấy số vì nút ✕ che mất.
 
 ---
 

@@ -529,6 +529,13 @@ Ngày kết thúc
     ok("v256: sửa số tiền rồi Lưu", await T(() => __T.state.days[__T.todayKey()].find(i => i.id === "t256").amt) === 42000);
     await T(() => { const k = __T.todayKey(); __T.state.days[k] = __T.state.days[k].filter(i => i.id !== "t256"); __T.persist(); });
 
+    /* v260: gõ số tiền trong mọi bảng phải nhìn thấy số (nút ✕ từng che mất số ở Gửi thêm tích luỹ) */
+    await T(() => { __T.state.assets = __T.state.assets || []; });
+    await tab("Tài sản"); await pg.locator("#asSeg [data-asv=save]").click(); await pg.waitForTimeout(300); await pg.locator("#asAddSave").click(); await pg.waitForTimeout(500);
+    { const i = pg.locator("#asSheet .dt-amt .amount-inp").first(); await i.click(); await pg.keyboard.type("5"); await pg.waitForTimeout(150);
+      const m1 = await i.evaluate(e => [e.value, getComputedStyle(e).paddingRight, e.scrollWidth <= e.clientWidth + 1, e.closest(".amt-row").querySelectorAll(".inp-x:not([hidden])").length]);
+      ok("v260: gõ số tiền ở bảng tích luỹ hiện đủ số, không bị nút ✕ che", m1[0] === "5" && m1[1] === "0px" && m1[2] && m1[3] === 0, JSON.stringify(m1)); }
+    await pg.locator("#asClose").click(); await pg.waitForTimeout(400);
     /* v257: lãi ghi từ thông báo (không có lid) phải gạch kỳ trả của khoản đang ân hạn gốc */
     const r257 = await T(() => { const S = __T.state, k = __T.todayKey(), ym = k.slice(0, 7), y2 = (+ym.slice(0, 4) + 1) + "-08";
       const mk = (id, code, x) => Object.assign({ id, type:"borrow", who:code, nick:"Thử " + id, amt:300000000, date:"2026-01-05", rate:8, day:28, payments:[], draws:[], prepaid:0, t:1 }, x);

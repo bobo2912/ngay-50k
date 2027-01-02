@@ -25,7 +25,7 @@
    Mở app sau 9 giây vẫn chưa xong (mà không phải đang chờ nhập mã PIN) thì hiện nút Tải lại và Tải bản mới nhất,
    thay vì để màn hình đơ. Tải bản mới nhất chỉ xoá bộ nhớ đệm của app, không đụng tới dữ liệu. */
 (function(){
-  var K = "ngay50k:errlog", VER = "v259";
+  var K = "ngay50k:errlog", VER = "v260";
   window.__boot = { stage:"html", t:Date.now() };
   function log(kind, msg){
     try{ var a = JSON.parse(localStorage.getItem(K) || "[]"); a.push({ t:Date.now(), v:VER, k:kind, s:window.__boot.stage, m:String(msg || "").slice(0, 400) }); localStorage.setItem(K, JSON.stringify(a.slice(-30))); }catch(e){}
@@ -2758,6 +2758,7 @@ body.sheet-on main > header, body.sheet-on .settings-head, body.sheet-on .npage 
 .dt-w::after{content:attr(data-v); visibility:hidden; white-space:pre; padding-right:3px}
 :is(#dtx, .dt) .dt-w .amount-inp{position:absolute; inset:0; width:100%; scroll-margin:120px; min-width:0; height:auto; padding:0; border:0; border-radius:0; background:none!important; box-shadow:none!important; outline:0; color:var(--ink); font:inherit; letter-spacing:inherit; text-align:right; caret-color:var(--note)}
 .dt-w .amount-inp::placeholder{color:var(--muted); opacity:.6} .dt-w .amount-inp.missing{color:var(--over)}
+.dt-w .amount-inp.x-on{padding-right:0!important}   /* v260 */
 .dt-d{font-style:normal}
 :is(#dtx, .dt) .dt-amt .k000{position:absolute; right:0; top:50%; min-width:0; height:34px; padding:0 12px; border:0; border-radius:17px; background:var(--note-soft); color:var(--note); font-size:.85rem; font-weight:600; letter-spacing:0; transform:translateY(-50%); opacity:0; pointer-events:none; transition:opacity .15s}
 .dt-amt:focus-within .k000{opacity:1!important; pointer-events:auto!important}
@@ -3798,7 +3799,7 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
       <div class="st-c st-gap">
         <div class="st-r"><span class="st-x">Dữ liệu của bạn</span><span class="nav-v num" id="storData">–</span></div>
         <div class="st-r"><span class="st-x">Bản lưu để mở khi mất mạng</span><span class="nav-v num" id="storCache">–</span></div>
-        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v259</span></div>
+        <div class="st-r"><span class="st-x">Bản đang dùng</span><span class="nav-v" id="appVersion">Phiên bản v260</span></div>
       </div>
       <p class="st-f" id="syncLabel">Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào. App lưu bằng IndexedDB nên không còn bị giới hạn khoảng 5 MB dùng chung với các mini app khác.</p>
       <h3 class="st-l">Nhật ký lỗi</h3>
@@ -4298,16 +4299,16 @@ body.loan-det[data-tab="as"] #hLoan{display:block; flex:1; min-width:0; overflow
 <input type="file" id="phFile" accept="image/*" hidden>
 <div class="ph-view" id="phView" role="dialog" aria-modal="true" aria-label="Ảnh hoá đơn" hidden><img id="phImg" alt="Ảnh hoá đơn"><div class="ph-bar"><button type="button" id="phDel">Bỏ ảnh này</button><button type="button" id="phClose">Đóng</button></div></div>
 <div class="update-bar notif-bar" id="notifBar" role="status" hidden><p>📋 Vừa có thông báo ngân hàng?</p><button id="notifGo" type="button">Ghi</button><button id="notifGo2" type="button" hidden>Chọn tệp</button><button class="nx" id="notifX" type="button" aria-label="Ẩn">✕</button></div>
-<script src="parse-vi.js?v=259"></script>
-<script src="thu-vien-cau.js?v=259"></script>
-<script src="quy-tac.js?v=259"></script>
-<script src="du-lieu.js?v=259"></script>
-<script src="doc-so-tk.js?v=259"></script>
-<script src="doc-khoan-vay.js?v=259"></script>
-<script src="tich-luy.js?v=259"></script>
-<script src="mua-duoc.js?v=259"></script>
-<script src="native.js?v=259"></script>
-<script src="lock.js?v=259"></script>
+<script src="parse-vi.js?v=260"></script>
+<script src="thu-vien-cau.js?v=260"></script>
+<script src="quy-tac.js?v=260"></script>
+<script src="du-lieu.js?v=260"></script>
+<script src="doc-so-tk.js?v=260"></script>
+<script src="doc-khoan-vay.js?v=260"></script>
+<script src="tich-luy.js?v=260"></script>
+<script src="mua-duoc.js?v=260"></script>
+<script src="native.js?v=260"></script>
+<script src="lock.js?v=260"></script>
 <script>
 /* ---------- kho dữ liệu ----------
    Dữ liệu chính nằm trong IndexedDB (cơ sở dữ liệu "ngay50k", bảng "kv"), không còn chung giới hạn 5 MB của localStorage.
@@ -13131,7 +13132,7 @@ function startNgay50k(){
      Một nút dùng chung, gắn vào khung chứa ô đang gõ. Bỏ qua ô chat, ô ngày giờ, ô có data-nox. */
   (function(){
     const X_TYPES = /^(text|search|url|email|tel|password|number|)$/;
-    const ok = el => el && !el.disabled && !el.readOnly && el.id !== "chatIn" && !el.hasAttribute("data-nox") &&
+    const ok = el => el && !el.disabled && !el.readOnly && el.id !== "chatIn" && !el.hasAttribute("data-nox") && !el.closest(".dt-amt") &&   /* v260: ô số tiền to chỉ rộng bằng số, ✕ sẽ che mất số */
       (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && X_TYPES.test((el.getAttribute("type") || "").toLowerCase())));
     const x = document.createElement("button");
     x.type = "button"; x.className = "inp-x"; x.hidden = true; x.tabIndex = -1;
